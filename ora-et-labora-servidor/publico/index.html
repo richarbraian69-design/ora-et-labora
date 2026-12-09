@@ -1984,6 +1984,16 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .sd-santos .sc-vida{font-size:14px;line-height:1.55}
 .sd-santos .sc-cab b{font-size:16px;font-weight:650}
 @media (max-width:860px){ .cli-busca{width:100%} .cli-vista .barra-dir{flex-wrap:nowrap} }
+
+/* Santo do dia: a pintura ou foto do santo */
+#lit-hoje{cursor:pointer}
+#lit-hoje:hover b{text-decoration:underline;text-underline-offset:3px}
+.sd-img{margin:0 0 10px;display:grid;gap:5px}
+.sd-img img{width:100%;max-height:min(46vh,380px);object-fit:cover;object-position:50% 20%;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#0b0b0d;animation:pop .4s var(--mola)}
+.sd-santos.com-img .sc-palco{display:none}
+.sd-santos:has(.sc-it + .sc-it) .sd-img img{max-height:200px}
+.sd-img figcaption{font-size:11px;color:var(--tx3)}
+.sd-img figcaption a{color:var(--tx3);text-decoration:underline;text-underline-offset:2px}
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -4589,7 +4599,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       if (dia) sub = hoje.slice(5)==='11-01' ? L('Todos os Santos','All Saints','Todos los Santos','Omnes Sancti') : L('Hoje é dia de festa','Feast day today','Hoy es su fiesta','Hodie festum');
       else { var ate = new Date(state.visita.ate); sub = L('Visitando até as ','Visiting until ','De visita hasta las ','Visitat usque ad ')+pad(ate.getHours())+':'+pad(ate.getMinutes()); }
       var vida = VIDAS[x.id] || '';
-      return '<div class="sc-it"><div class="sc-cab"><b>'+esc(tr(nomeSantoHoje(x)))+'</b><span class="sc-sub">'+esc(sub)+'</span></div>'+(vida ? '<p class="sc-vida">'+esc(vida)+'</p>' : '')+'</div>';
+      return '<div class="sc-it">'+(lst ? '<figure class="sd-img" data-simg="'+esc(x.id)+'" hidden><figcaption>'+L('Imagem: ','Image: ','Imagen: ','Imago: ')+'<a target="_blank" rel="noopener">Wikipédia</a></figcaption></figure>' : '')+'<div class="sc-cab"><b>'+esc(tr(nomeSantoHoje(x)))+'</b><span class="sc-sub">'+esc(sub)+'</span></div>'+(vida ? '<p class="sc-vida">'+esc(vida)+'</p>' : '')+'</div>';
     }).join('');
   }
   function svgSantinho(x){
@@ -6590,6 +6600,32 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var oferta = function(){ if (!ofertaDoDia() && !lsGet('ora-ofdia-'+eu+'-'+hoje)) abrirOfertaDia(seguir, true); else seguir(); };
     abrirSantoDia(oferta);
   }
+  /* Imagem do santo (pintura clássica ou foto): a imagem principal do artigo dele na Wikipédia (Wikimedia Commons) */
+  var SANTO_WIKI = {"francisco": "Francis of Assisi", "bento": "Benedict of Nursia", "teresinha": "Thérèse of Lisieux", "jose": "Saint Joseph", "bosco": "John Bosco", "madre": "Mother Teresa", "pio": "Padre Pio", "antonio": "Anthony of Padua", "jorge": "Saint George", "judas": "Jude the Apostle", "rita": "Rita of Cascia", "luzia": "Saint Lucy", "sebastiao": "Saint Sebastian", "expedito": "Saint Expeditus", "dulce": "pt:Irmã Dulce", "pedro": "Saint Peter", "paulo": "Paul the Apostle", "agostinho": "Augustine of Hippo", "tomas": "Thomas Aquinas", "teresa-avila": "Teresa of Ávila", "jp2": "Pope John Paul II", "inacio": "Ignatius of Loyola", "xavier": "Francis Xavier", "domingos": "Saint Dominic", "clara": "Clare of Assisi", "carlo": "Carlo Acutis", "faustina": "Faustina Kowalska", "josemaria": "Josemaría Escrivá", "gianna": "Gianna Beretta Molla", "camilo": "Camillus de Lellis", "luis-gonzaga": "Aloysius Gonzaga", "joana-darc": "Joan of Arc", "tomas-moro": "Thomas More", "monica": "Saint Monica", "lourenco": "Saint Lawrence", "catarina-sena": "Catherine of Siena", "bernardo": "Bernard of Clairvaux", "afonso": "Alphonsus Liguori", "vicente-paulo": "Vincent de Paul", "filipe-neri": "Philip Neri", "bernadete": "Bernadette Soubirous", "vianney": "John Vianney", "kolbe": "Maximilian Kolbe", "frassati": "Pier Giorgio Frassati", "edith-stein": "Edith Stein", "bakhita": "Josephine Bakhita", "damiao": "Father Damien", "benedito": "Benedict the Moor", "rosa-lima": "Rose of Lima", "charbel": "Charbel Makhlouf", "catarina-laboure": "Catherine Labouré", "gregorio": "Pope Gregory I", "patricio": "Saint Patrick", "basilio": "Basil of Caesarea", "pedro-claver": "Peter Claver", "la-salle": "Jean-Baptiste de La Salle", "jeronimo": "Jerome", "escolastica": "Saint Scholastica", "ana-joaquim": "Saint Anne", "goretti": "Maria Goretti", "domingos-savio": "Dominic Savio", "ines": "Agnes of Rome", "bras": "Saint Blaise", "atanasio": "Athanasius of Alexandria", "gema": "Gemma Galgani", "anchieta": "José de Anchieta", "paulina": "pt:Madre Paulina", "miguel": "Michael (archangel)", "joao-xxiii": "Pope John XXIII", "paulo-vi": "Pope Paul VI", "newman": "John Henry Newman", "bonifacio": "Saint Boniface", "martin": "Louis and Zélie Martin", "pio-x": "Pope Pius X", "nossa-senhora": "Mary, mother of Jesus", "edwiges": "Hedwig of Silesia", "margarida-maria": "Margaret Mary Alacoque", "inacio-antioquia": "Ignatius of Antioch", "lucas": "Luke the Evangelist", "paulo-cruz": "Paul of the Cross", "brebeuf": "Jean de Brébeuf", "capistrano": "John of Capistrano", "claret": "Anthony Mary Claret", "frei-galvao": "Frei Galvão", "simao": "Simon the Zealot", "martinho-porres": "Martin de Porres", "carlos-borromeu": "Charles Borromeo", "leao": "Pope Leo I", "martinho-tours": "Martin of Tours", "josafa": "Josaphat Kuntsevych", "alberto": "Albertus Magnus", "margarida-escocia": "Saint Margaret of Scotland", "gertrudes": "Gertrude the Great", "isabel-hungria": "Elizabeth of Hungary", "cecilia": "Saint Cecilia", "clemente": "Pope Clement I", "columbano": "Columbanus", "dung-lac": "Vietnamese Martyrs", "catarina-alexandria": "Catherine of Alexandria", "andre": "Andrew the Apostle", "joao-damasceno": "John of Damascus", "nicolau": "Saint Nicholas", "ambrosio": "Ambrose", "juan-diego": "Juan Diego", "damaso": "Pope Damasus I", "joao-cruz": "John of the Cross", "canisio": "Peter Canisius", "joao-kanty": "John Cantius", "estevao": "Saint Stephen", "joao-evangelista": "John the Apostle", "becket": "Thomas Becket", "silvestre": "Pope Sylvester I"};
+  function santoImg(id, cb){
+    var t = SANTO_WIKI[id]; if (!t || !window.fetch){ cb(null); return; }
+    var k = 'ora-simg2-'+id, c = lsGet(k);
+    if (c){ try { var o0 = JSON.parse(c); if (o0 && o0.u){ cb(o0); return; } } catch(e){} }
+    var lg = 'en'; if (t.indexOf('pt:')===0){ lg = 'pt'; t = t.slice(3); }
+    fetch('https://'+lg+'.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=720&titles='+encodeURIComponent(t))
+      .then(function(r){ return r.json(); }).then(function(d){
+        var ps = d && d.query && d.query.pages, o = null;
+        for (var pid in ps) if (ps[pid] && ps[pid].thumbnail) o = {u:ps[pid].thumbnail.source, p:ps[pid].title, l:lg};
+        if (o) lsSet(k, JSON.stringify(o)); cb(o);
+      }).catch(function(){ cb(null); });
+  }
+  function santoImgs(box){
+    var temImg = false;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-simg]'), function(f){
+      santoImg(f.getAttribute('data-simg'), function(o){
+        if (!o || !f.isConnected) return;
+        var img = new Image(); img.alt = ''; img.decoding = 'async';
+        img.onload = function(){ if (!f.isConnected) return; f.insertBefore(img, f.firstChild); f.hidden = false; if (!temImg){ temImg = true; box.classList.add('com-img'); } };
+        img.src = o.u;
+        var a = f.querySelector('a'); a.href = 'https://'+o.l+'.wikipedia.org/wiki/'+encodeURIComponent(o.p.replace(/ /g,'_'));
+      });
+    });
+  }
   /* 09/12: o santo do dia aparece uma vez por dia, na primeira vez que a pessoa entra */
   function abrirSantoDia(depois, forcar){
     var l = santosDoDia(hoje), pe = prefsEu();
@@ -6601,7 +6637,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       '<h2 id="sd-tit">'+(l.length>1 ? L('Santos do dia','Saints of the day','Santos del día','Sancti diei') : L('Santo do dia','Saint of the day','Santo del día','Sanctus diei'))+'</h2>'+
       '<div class="santos-card sd-santos" data-sem-tr>'+htmlSantosCard(l)+'</div>'+
       '<div class="acoes"><button class="btn btn-escuro btn-grande" type="button" data-sd-ok>'+L('Amém','Amen','Amén','Amen')+'</button></div></div>';
-    v.hidden = false; palcoIniciar();
+    v.hidden = false; palcoIniciar(); santoImgs(v.querySelector('.sd-santos'));
     var b = v.querySelector('[data-sd-ok]'), feito = false;
     var fechar = function(){ if (feito) return; feito = true; pe.santoVisto = hoje; lsSet('ora-santo-'+eu+'-'+hoje, '1'); salvar(); v.hidden = true; v.innerHTML = ''; document.removeEventListener('keydown', esc1, true); depois(); };
     var esc1 = function(e){ if (e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fechar(); } };
@@ -6609,6 +6645,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     setTimeout(function(){ b.focus(); }, 60);
   }
   document.getElementById('comecar').addEventListener('click', entrar);
+  /* a linha do dia, lá em cima, reabre o santo do dia */
+  document.getElementById('lit-hoje').addEventListener('click', function(){ if (santosDoDia(hoje).length) abrirSantoDia(function(){}, true); });
   document.addEventListener('change', function(e){ if (e.target && e.target.id==='pes-area-sel'){ areaSel = e.target.value || null; renderPessoal(); } });
   document.getElementById('ab-eu').addEventListener('change', function(e){ eu = e.target.value; lsSet(KEY_EU, eu); });
   document.getElementById('marca').addEventListener('click', function(){
