@@ -1929,6 +1929,61 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
 .tp-nova input,.sub-nova input{border:1px solid rgba(255,255,255,.12)!important;border-radius:10px;background:var(--painel-2);padding:7px 10px}
 .tp-nova input:focus,.sub-nova input:focus{border-color:rgba(255,255,255,.35)!important}
 .btn:disabled,.btn[aria-disabled="true"]{opacity:.38;cursor:not-allowed;transform:none}
+
+/* ══ 09/12 · pedidos do Richar: menu que some inteiro, aba Clientes, sem banner nem painel da direita, santo do dia na entrada ══ */
+#nav-tags,.nav-rot-tg[data-nav-sec="tags"]{display:none!important}
+.banner,.lado{display:none!important}
+/* menu recolhido: some tudo, fica só o botão de abrir */
+@media (min-width:861px){
+  .app.recolhido{grid-template-columns:62px minmax(0,1fr)}
+  .app.recolhido .lateral{padding:14px 0 0 14px;align-items:flex-start;gap:0;overflow:visible}
+  .app.recolhido .lateral > :not(.marca-linha){display:none!important}
+  .app.recolhido .marca{display:none}
+  .app.recolhido .marca-linha{flex-direction:row}
+  .app.recolhido .menu-recolher{width:36px;height:36px;border-radius:11px}
+  .app.recolhido #menu-recolher svg{transform:scaleX(-1)}
+}
+/* Clientes */
+.cli-vista{display:grid;gap:14px}
+.cli-busca{width:min(240px,50vw);min-height:32px;padding:5px 12px;font-size:13px}
+.cli-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.cli-card{position:relative;display:grid;gap:10px;padding:14px 16px 13px;background:var(--painel);border:1px solid rgba(255,255,255,.09);border-radius:14px;
+  transition:transform .3s var(--mola),border-color .18s,background .18s,box-shadow .25s}
+.cli-card:hover{background:#1A1A1D;border-color:rgba(255,255,255,.2);transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.5)}
+.cli-card:active{transform:scale(.985);transition-duration:.1s}
+.cli-card:focus-within{border-color:rgba(255,255,255,.35)}
+.cli-card.vazio-cli{opacity:.62}
+.cli-cab{display:flex;align-items:center;gap:10px;min-width:0}
+.cli-cab .ponto{width:12px;height:12px;border-radius:4px;flex:none}
+.cli-abrir{all:unset;flex:1;min-width:0;font-size:15px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.cli-abrir::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.cli-abrir:focus-visible{outline:none}
+.cli-n{min-width:22px;height:22px;padding:0 7px;border-radius:7px;background:rgba(255,255,255,.09);font-size:12px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.cli-nums{margin:0;display:flex;flex-wrap:wrap;gap:2px 6px;font-size:12.5px;color:var(--tx2)}
+.cli-nums i{font-style:normal;color:var(--tx3)}
+.cli-nums .alerta{color:var(--alerta);font-weight:600}
+.cli-prox{list-style:none;margin:0;padding:8px 0 0;border-top:1px solid var(--linha);display:grid;gap:6px}
+.cli-prox li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;min-width:0}
+.cli-tit{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cli-prox .r-prazo{flex:none;font-size:11.5px}
+.cli-mais{color:var(--tx3);font-size:12px!important}
+.cli-pe{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px}
+.cli-sem{font-size:11.5px;color:var(--tx3)}
+html[data-mov="vista"] .cli-card{animation:cartao-entra .42s var(--suave) backwards}
+html[data-mov="vista"] .cli-card:nth-child(2){animation-delay:35ms} html[data-mov="vista"] .cli-card:nth-child(3){animation-delay:70ms}
+html[data-mov="vista"] .cli-card:nth-child(4){animation-delay:105ms} html[data-mov="vista"] .cli-card:nth-child(5){animation-delay:140ms}
+html[data-mov="vista"] .cli-card:nth-child(6){animation-delay:175ms} html[data-mov="vista"] .cli-card:nth-child(n+7){animation-delay:210ms}
+/* Minha área: as áreas numa caixa */
+/* cartões que flutuam esperam a janela aberta fechar */
+body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus{visibility:hidden}
+.area-sel{width:auto;min-width:200px;min-height:32px;padding:5px 12px;font-size:13px;font-weight:600}
+/* Santo do dia */
+.sd-cartao{max-width:460px}
+.sd-santos{padding:0;gap:12px;background:none;border:0}
+.sd-santos .sc-tit{display:none}
+.sd-santos .sc-vida{font-size:14px;line-height:1.55}
+.sd-santos .sc-cab b{font-size:16px;font-weight:650}
+@media (max-width:860px){ .cli-busca{width:100%} .cli-vista .barra-dir{flex-wrap:nowrap} }
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -1996,12 +2051,8 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
             <svg class="seta" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>
           </button>
           <div class="menu-lista" id="menu-novo" role="menu" hidden>
-            <button type="button" role="menuitem" data-novo="foco"><span id="ic-foco"></span><b>Bloco de foco</b><small>90 minutos, depois uma caminhada</small></button>
-            <button type="button" role="menuitem" data-novo="captura"><span id="ic-captura"></span><b>Captura rápida</b><small>Escreva numa linha só · tecla N</small></button>
             <button type="button" role="menuitem" data-novo="missao"><span id="ic-missao"></span><b>Missão</b><small>Uma demanda com responsável e data</small></button>
             <button type="button" role="menuitem" data-novo="reuniao"><span id="ic-reuniao"></span><b>Reunião</b><small>Marcar um horário na agenda</small></button>
-            <button type="button" role="menuitem" data-novo="modelo"><span id="ic-modelo"></span><b>A partir de um modelo</b><small>Missão pronta, com sub-missões</small></button>
-            <button type="button" role="menuitem" data-novo="pessoal"><span id="ic-pessoal"></span><b>Missão pessoal</b><small>Só você vê, na sua área privada</small></button>
             <button type="button" role="menuitem" data-novo="gravar"><span id="ic-gravar"></span><b>Gravar reunião agora</b><small>Grava, transcreve e separa as demandas</small></button>
           </div>
         </div>
@@ -2116,6 +2167,11 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
               <input class="cri-busca" id="rh-busca" type="search" placeholder="Buscar reunião, decisão ou demanda" aria-label="Buscar reunião"></div></div>
           <div id="rh-ia" data-sem-tr></div>
           <div id="rh-lista" style="display:grid;gap:22px"></div>
+        </section>
+
+        <section id="vista-clientes" class="cli-vista" hidden>
+          <div class="barra-lista"><h3 class="rotulo-vista">Clientes</h3><div class="barra-dir"><input class="campo cli-busca" id="cli-busca" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"><button class="btn btn-claro btn-p" type="button" data-cli-novo>Novo cliente</button></div></div>
+          <div class="cli-grade" id="cli-grade"></div>
         </section>
 
         <section id="vista-criativos" class="pl-vista" style="display:grid;gap:14px" hidden data-sem-tr>
@@ -2609,7 +2665,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
   var ICO_MENU = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M8 3.5v13M13.5 8l-2 2 2 2"/></svg>';
   function menuRecolhido(){ return lsGet('ora-menu')==='recolhido'; }
   function renderMenu(){
-    var r = menuRecolhido(), b = document.getElementById('menu-recolher'), t = r ? L('Expandir menu','Expand menu','Expandir menú','Menu explicare') : L('Recolher menu','Collapse menu','Contraer menú','Menu contrahere');
+    var r = menuRecolhido(), b = document.getElementById('menu-recolher'), t = r ? L('Mostrar menu','Show menu','Mostrar menú','Menu ostendere') : L('Esconder menu','Hide menu','Ocultar menú','Menu celare');
     document.getElementById('app').classList.toggle('recolhido', r);
     b.innerHTML = ICO_MENU; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!r));
   }
@@ -3713,6 +3769,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
 
   function svgIcone(d, w){ return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="'+(w||1.5)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
   var ICONES = {
+    clientes:'<rect x="3" y="6.5" width="14" height="10" rx="2"/><path d="M7.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 12.5 5v1.5M3 11h14"/>',
     hoje:'<circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3L6 14M14 6l1.3-1.3"/>',
     todas:'<path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="4" cy="5.5" r=".9" fill="currentColor"/><circle cx="4" cy="10" r=".9" fill="currentColor"/><circle cx="4" cy="14.5" r=".9" fill="currentColor"/>',
     atrasadas:'<circle cx="10" cy="10" r="7"/><path d="M10 6v4.3l2.8 1.7"/>',
@@ -3730,7 +3787,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
   };
   var VISTAS = [ ['hoje','Hoje','Missões de hoje'], ['todas','Todas as missões','Todas as missões'], ['atrasadas','Atrasadas','Atrasadas'],
     ['proximas','Próximos dias','Próximos dias'], ['cumpridas','Cumpridas','Cumpridas'], ['aprovar','Para aprovar','Aprovações'], ['agenda','Agenda','Agenda'], ['reunioes','Reuniões','Histórico de reuniões'],
-    ['criativos','Criativos','Controle de copies das Dras'], ['pessoal','Minha área','Minha área'], ['ajustes','Ajustes','Ajustes'] ];
+    ['clientes','Clientes','Clientes'], ['criativos','Criativos','Controle de copies das Dras'], ['pessoal','Minha área','Minha área'], ['ajustes','Ajustes','Ajustes'] ];
   var I_REPETE = svgIcone('<path d="M4 8.5A6 6 0 0 1 15 6.2M16 11.5A6 6 0 0 1 5 13.8"/><path d="M15.5 3v3.4h-3.4M4.5 17v-3.4h3.4"/>',1.6);
   var I_ESCUDO = svgIcone(ICONES.aprovar,1.6), I_CADEADO = svgIcone(ICONES.pessoal,1.6);
   var CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
@@ -4430,7 +4487,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     var ap = aprovacoes(), pes = minhasPessoais().filter(function(m){ return !m.feita && m.data && m.data<=hoje; }).length;
     /* Hoje conta só as missões por fazer de hoje e as atrasadas (como a lista) */
     var qtd = { hoje:s.atras.length+s.hoje.length+((filtro==='todos' || filtro===eu) && !filtroTag ? pes : 0), todas:s.atras.length+s.hoje.length+s.prox.length+s.sem.length, atrasadas:s.atras.length, proximas:s.prox.length+s.sem.length, cumpridas:s.feitas.length,
-      agenda:reunioesFiltradas().filter(function(r){ return r.data>=hoje; }).length, aprovar:ap.minhas.length+ap.ajustes.length, pessoal:pes||null };
+      agenda:reunioesFiltradas().filter(function(r){ return r.data>=hoje; }).length, aprovar:ap.minhas.length+ap.ajustes.length, pessoal:pes||null, clientes:state.tags.length||null };
     var GRUPO_MISSOES = ['hoje','todas','atrasadas','proximas','cumpridas','aprovar'];
     var itemNav = function(v){
       var q = qtd[v[0]], nome = nomeVista(v);
@@ -4458,7 +4515,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
   var qtdNav = {};
   function nomeVista(v){ return v[0]==='cidade' ? L('Sítio','Farm','Granja','Villa') : v[1]; }
   /* ---------- Celular: barra de baixo (Hoje, Missões, Agenda, Minha área, Novo) ---------- */
-  var VISTAS_MENU_INF = ['todas','atrasadas','proximas','cumpridas','aprovar','reunioes','criativos','cidade'];
+  var VISTAS_MENU_INF = ['todas','atrasadas','proximas','cumpridas','aprovar','reunioes','clientes','criativos','cidade'];
   function renderBarraInf(){
     var bi = document.getElementById('barra-inf'); if (!bi) return;
     var it = function(k, ic, nome, atual){ return '<button type="button" data-inf="'+k+'" aria-current="'+atual+'">'+ic+'<span>'+nome+'</span></button>'; };
@@ -4518,8 +4575,8 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     var nm = hoje.slice(5)==='12-08' ? 'Nossa Senhora da Imaculada Conceição' : ltv.fes && /^(Nossa Senhora|Santa Maria)/.test(ltv.fes.nome) ? ltv.fes.nome.split(',')[0] : '';
     return nm || x.nome;
   }
-  function htmlSantosCard(){
-    var l = santosPresentes(), fd = santosDoDia(hoje).map(function(x){ return x.id; }), ltv = liturgia(hoje);
+  function htmlSantosCard(lst){
+    var l = lst || santosPresentes(), fd = santosDoDia(hoje).map(function(x){ return x.id; }), ltv = liturgia(hoje);
     var h = '<p class="sc-tit">'+L('Santos de hoje','Saints today','Santos de hoy','Sancti hodie')+'</p>';
     if (!l.length) return h + '<p class="sc-vazio">'+(ltv.fes ? esc(ltv.fes.nome)+'. ' : '')+L('Os santos aparecem no dia deles e, de vez em quando, visitam quando alguém cumpre uma missão.','Saints show up on their feast days and sometimes visit when someone completes a mission.','Los santos aparecen en su día y a veces visitan cuando alguien cumple una misión.','Sancti in festo suo apparent.')+'</p>';
     h += '<div class="sc-palco" id="sc-palco" aria-hidden="true">'+l.map(function(x){
@@ -4601,7 +4658,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
       '<div class="num'+(s.atras.length?' alerta':'')+'"><b>'+s.atras.length+'</b><span>'+(s.atras.length===1?'atrasada':'atrasadas')+'</span></div>'+
       '<div class="num"><b>'+rh+'</b><span>'+(rh===1?'reunião hoje':'reuniões hoje')+'</span></div>'+
       '<div class="num"><b>'+s.feitasHoje.length+'</b><span>'+(s.feitasHoje.length===1?'cumprida hoje':'cumpridas hoje')+'</span></div>';
-    document.getElementById('santos-card').innerHTML = htmlSantosCard(); palcoIniciar();
+    document.getElementById('santos-card').innerHTML = '';
   }
 
   /* ---------- Lista ---------- */
@@ -5414,8 +5471,6 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
       return;
     }
     if (!app || app.hidden || !logado) return;
-    if ((e.ctrlKey || e.metaKey) && (e.key==='k' || e.key==='K') && !modal){ e.preventDefault(); abrirCaptura(); return; }
-    if (!campo && !modal && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key==='n' || e.key==='N')){ e.preventDefault(); abrirCaptura(); return; }
     if (e.key==='Enter' && (e.ctrlKey || e.metaKey) && t && t.closest && t.closest('[data-coment-add]')){ e.preventDefault(); t.closest('form').requestSubmit(); }
   }, true);
   document.getElementById('cap-in').addEventListener('input', function(){ pintarCaptura(); crescer(this); });
@@ -5673,7 +5728,6 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
         return '<div class="nota-ajustes" data-sem-tr><span><b>'+esc(pessoa(k).nome)+'</b> '+L('pediu ajustes em ','asked for changes on ','pidió ajustes en ','emendationes petivit in ')+nMissoes(porQuem[k], true)+'.</span><span class="acoes"><button class="btn btn-claro btn-p" type="button" data-vista-ir="aprovar">'+L('Ver','See','Ver','Videre')+'</button></span></div>';
       }).join('');
     }
-    if (vista==='hoje' && !q && ritualAtivo() && prefsEu().ritualFeito===hoje && prefsEu().ritualHora) html += '<p class="dia-liberado" data-sem-tr>'+svgIcone(ICONES.cumpridas)+L('Dia liberado às ','Day unlocked at ','Día liberado a las ','Dies apertus hora ')+esc(prefsEu().ritualHora)+'.</p>';
     if (vista==='hoje' && !q){
       html += htmlRotinaAgora();
       if (usaRevisao() && revisaoPendente()) html += '<div class="nota-rev" data-sem-tr><span><b>'+L('Revisão semanal pendente','Weekly review pending','Revisión semanal pendiente','Recognitio hebdomadalis')+'</b> · '+esc(faixaSemana(segundaDaSemana()))+'</span><button class="btn btn-escuro btn-p" type="button" data-abrir-revisao>'+L('Fazer agora','Do it now','Hacer ahora','Nunc facere')+'</button></div>';
@@ -6380,7 +6434,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     var fezHoje = state.missoes.some(function(m){ return meuM(m) && m.feita && new Date(m.feitaEm).getTime()>=inicioDia(); });
     fd.hidden = !(ex || h>=16 || (!restam && fezHoje));
     /* o banner some na Agenda, no Sítio e em Ajustes; o painel da direita some no Sítio */
-    var semBanner = ['agenda','cidade','ajustes','reunioes','criativos'].indexOf(vista)>=0, semLado = vista==='cidade' || vista==='criativos' || quadroAtivo();
+    /* 09/12: sem a frase de santo no topo e sem o painel da direita */ var semBanner = true, semLado = true;
     bannerEl.hidden = semBanner; document.querySelector('.lado').hidden = semLado;
     var ct = document.querySelector('.conteudo'); ct.classList.toggle('sem-banner', semBanner); ct.classList.toggle('sem-lado', semLado);
     var lista = ['hoje','todas','atrasadas','proximas','cumpridas','aprovar'].indexOf(vista)>=0;
@@ -6389,6 +6443,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     document.getElementById('vista-cidade').hidden = vista!=='cidade';
     document.getElementById('vista-ajustes').hidden = vista!=='ajustes';
     document.getElementById('vista-criativos').hidden = vista!=='criativos';
+    document.getElementById('vista-clientes').hidden = vista!=='clientes';
     document.getElementById('vista-reunioes').hidden = vista!=='reunioes';
     document.getElementById('vista-pessoal').hidden = vista!=='pessoal';
     var rot = ''; VISTAS.forEach(function(v){ if (v[0]===vista) rot = v[2]; });
@@ -6401,9 +6456,43 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     else if (vista==='cidade') renderCidade();
     else if (vista==='ajustes' && !document.getElementById('vista-ajustes').contains(document.activeElement)) renderAjustes();
     else if (vista==='criativos') renderPlanilha();
+    else if (vista==='clientes') renderClientes();
     else if (vista==='reunioes') renderReunioes();
     else if (vista==='pessoal') renderPessoal();
   }
+  /* ---------- Clientes: um cartão por cliente ---------- */
+  var cliBusca = '';
+  function renderClientes(){
+    var g = document.getElementById('cli-grade'); if (!g) return;
+    var base = state.missoes.filter(function(m){ return trabalho(m) && (filtro==='todos' || m.resp===filtro); }), semana = Date.now()-7*864e5;
+    var q = cliBusca.trim().toLowerCase();
+    var cs = state.tags.filter(function(t){ return !q || t.nome.toLowerCase().indexOf(q)>=0; }).map(function(t){
+      var ms = base.filter(function(m){ return temTag(m, t.id); }), sp = separar(ms);
+      return {t:t, s:sp, abertas:sp.atras.length+sp.hoje.length+sp.prox.length+sp.sem.length, semana:sp.feitas.filter(function(m){ return new Date(m.feitaEm).getTime()>=semana; }).length,
+        resp:ms.filter(function(m){ return !m.feita; }).map(function(m){ return m.resp; }).filter(function(x,i,a){ return x && a.indexOf(x)===i; })};
+    }).sort(function(a,b){ return (b.s.atras.length-a.s.atras.length) || (b.abertas-a.abertas) || a.t.nome.localeCompare(b.t.nome); });
+    if (!state.tags.length){ g.innerHTML = '<p class="vazio">'+L('Nenhum cliente ainda. Crie o primeiro em Novo cliente.','No clients yet.','Ningún cliente todavía.','Nulli clientes.')+'</p>'; return; }
+    if (!cs.length){ g.innerHTML = '<p class="vazio">'+L('Nenhum cliente com esse nome.','No client with that name.','Ningún cliente con ese nombre.','Nullus.')+'</p>'; return; }
+    g.innerHTML = cs.map(function(c){
+      var cor = corTag(c.t.cor), prox = c.s.atras.concat(c.s.hoje, c.s.prox, c.s.sem).slice(0,3), n = c.abertas;
+      var nums = [];
+      if (c.s.atras.length) nums.push('<span class="alerta">'+c.s.atras.length+' '+(c.s.atras.length===1?L('atrasada','late','atrasada','sera'):L('atrasadas','late','atrasadas','serae'))+'</span>');
+      if (c.s.hoje.length) nums.push('<span>'+c.s.hoje.length+' '+L('para hoje','today','para hoy','hodie')+'</span>');
+      if (c.s.prox.length+c.s.sem.length) nums.push('<span>'+(c.s.prox.length+c.s.sem.length)+' '+L('depois','later','después','postea')+'</span>');
+      return '<article class="cli-card'+(n?'':' vazio-cli')+'"'+(cor?' style="--t:'+cor+'"':'')+'>'+
+        '<div class="cli-cab"><span class="ponto'+(cor?'':' cinza')+'"></span><button type="button" class="cli-abrir" data-cli="'+esc(c.t.id)+'">'+esc(c.t.nome)+'</button><span class="cli-n">'+n+'</span></div>'+
+        '<p class="cli-nums">'+(nums.length ? nums.join('<i>·</i>') : L('Nenhuma missão aberta','No open missions','Ninguna misión abierta','Nulla missio'))+'</p>'+
+        (prox.length ? '<ul class="cli-prox">'+prox.map(function(m){ return '<li><span class="cli-tit">'+esc(m.titulo)+'</span>'+rotuloPrazo(m)+'</li>'; }).join('')+(n>3 ? '<li class="cli-mais">+'+(n-3)+' '+L('missões','missions','misiones','missiones')+'</li>' : '')+'</ul>' : '')+
+        '<div class="cli-pe"><span class="avs">'+c.resp.slice(0,4).map(av).join('')+'</span><span class="cli-sem">'+(c.semana ? c.semana+' '+(c.semana===1?L('cumprida na semana','done this week','cumplida esta semana','perfecta'):L('cumpridas na semana','done this week','cumplidas esta semana','perfectae')) : '')+'</span></div>'+
+      '</article>';
+    }).join('');
+  }
+  document.getElementById('vista-clientes').addEventListener('click', function(e){
+    var b = e.target.closest('[data-cli]');
+    if (b){ filtroTag = b.getAttribute('data-cli'); vista = 'todas'; render(); window.scrollTo(0,0); return; }
+    if (e.target.closest('[data-cli-novo]')){ vista = 'ajustes'; render(); setTimeout(function(){ var c = document.querySelector('#vista-ajustes input[placeholder="Novo cliente"]'); if (c){ c.scrollIntoView({block:'center'}); c.focus(); } }, 80); }
+  });
+  document.getElementById('cli-busca').addEventListener('input', function(e){ cliBusca = e.target.value; renderClientes(); });
   function renderAbertura(){
     var s = separar(state.missoes.filter(trabalho)), rh = state.reunioes.filter(function(r){ return r.data===hoje; }).length;
     document.getElementById('ab-info').innerHTML = '<span data-sem-tr>'+esc(fmt(new Date(), {weekday:'long',day:'numeric',month:'long'}))+' · <b>'+plural(s.hoje.length,'missão','missões')+L(' para hoje',' for today',' para hoy',' hodie')+'</b>'+
@@ -6498,9 +6587,29 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     chegadaInfo.novas = nv.length - chegadaInfo.aprov;
     if (nv.length){ marcarVistas(eu, nv.map(chaveAviso)); render(); }
     var seguir = function(){ checarAngelus(); checarHoras(); checarRevisao(); checarHabitos(); };
-    if (!ofertaDoDia() && !lsGet('ora-ofdia-'+eu+'-'+hoje)) abrirOfertaDia(seguir, true); else seguir();
+    var oferta = function(){ if (!ofertaDoDia() && !lsGet('ora-ofdia-'+eu+'-'+hoje)) abrirOfertaDia(seguir, true); else seguir(); };
+    abrirSantoDia(oferta);
+  }
+  /* 09/12: o santo do dia aparece uma vez por dia, na primeira vez que a pessoa entra */
+  function abrirSantoDia(depois, forcar){
+    var l = santosDoDia(hoje), pe = prefsEu();
+    if (!l.length || (!forcar && (pe.santoVisto===hoje || lsGet('ora-santo-'+eu+'-'+hoje)))){ depois(); return; }
+    var v = document.getElementById('veu-santo');
+    if (!v){ v = document.createElement('div'); v.className = 'veu'; v.id = 'veu-santo'; document.body.appendChild(v); }
+    v.innerHTML = '<div class="cartao sd-cartao" role="dialog" aria-modal="true" aria-labelledby="sd-tit">'+
+      '<p class="rot" data-sem-tr>'+esc(fmt(new Date(), {weekday:'long', day:'numeric', month:'long'}))+'</p>'+
+      '<h2 id="sd-tit">'+(l.length>1 ? L('Santos do dia','Saints of the day','Santos del día','Sancti diei') : L('Santo do dia','Saint of the day','Santo del día','Sanctus diei'))+'</h2>'+
+      '<div class="santos-card sd-santos" data-sem-tr>'+htmlSantosCard(l)+'</div>'+
+      '<div class="acoes"><button class="btn btn-escuro btn-grande" type="button" data-sd-ok>'+L('Amém','Amen','Amén','Amen')+'</button></div></div>';
+    v.hidden = false; palcoIniciar();
+    var b = v.querySelector('[data-sd-ok]'), feito = false;
+    var fechar = function(){ if (feito) return; feito = true; pe.santoVisto = hoje; lsSet('ora-santo-'+eu+'-'+hoje, '1'); salvar(); v.hidden = true; v.innerHTML = ''; document.removeEventListener('keydown', esc1, true); depois(); };
+    var esc1 = function(e){ if (e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); fechar(); } };
+    b.addEventListener('click', fechar); document.addEventListener('keydown', esc1, true);
+    setTimeout(function(){ b.focus(); }, 60);
   }
   document.getElementById('comecar').addEventListener('click', entrar);
+  document.addEventListener('change', function(e){ if (e.target && e.target.id==='pes-area-sel'){ areaSel = e.target.value || null; renderPessoal(); } });
   document.getElementById('ab-eu').addEventListener('change', function(e){ eu = e.target.value; lsSet(KEY_EU, eu); });
   document.getElementById('marca').addEventListener('click', function(){
     app.hidden = true; abertura.hidden = false; pararCitacoes(); montarAbertura(); renderAbertura();
@@ -6550,7 +6659,7 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
   buscaIn.addEventListener('input', function(){ busca = buscaIn.value; renderLista(); });
   buscaIn.addEventListener('blur', function(){ if (!buscaIn.value) buscaCaixa.classList.remove('aberta'); });
   var btnNovo = document.getElementById('abrir-novo'), menuNovo = document.getElementById('menu-novo');
-  document.getElementById('ic-missao').innerHTML = svgIcone(ICONES.missao); document.getElementById('ic-reuniao').innerHTML = svgIcone(ICONES.reuniao); document.getElementById('ic-pessoal').innerHTML = svgIcone(ICONES.pessoal); document.getElementById('ic-gravar').innerHTML = I_REC; document.getElementById('ic-foco').innerHTML = svgIcone('<circle cx="10" cy="11" r="6.5"/><path d="M10 7.5V11l2.5 1.5M8 2.5h4"/>',1.6); document.getElementById('ic-captura').innerHTML = svgIcone('<path d="M4 10h9M10 6l4 4-4 4"/><path d="M16.5 4v12"/>',1.6); document.getElementById('ic-modelo').innerHTML = svgIcone('<rect x="4" y="3.5" width="12" height="13" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',1.6); document.querySelector('[data-novo="gravar"]').hidden = !SERVIDOR;
+  document.getElementById('ic-missao').innerHTML = svgIcone(ICONES.missao); document.getElementById('ic-reuniao').innerHTML = svgIcone(ICONES.reuniao); (document.getElementById('ic-pessoal')||{}).innerHTML = svgIcone(ICONES.pessoal); document.getElementById('ic-gravar').innerHTML = I_REC; (document.getElementById('ic-foco')||{}).innerHTML = svgIcone('<circle cx="10" cy="11" r="6.5"/><path d="M10 7.5V11l2.5 1.5M8 2.5h4"/>',1.6); (document.getElementById('ic-captura')||{}).innerHTML = svgIcone('<path d="M4 10h9M10 6l4 4-4 4"/><path d="M16.5 4v12"/>',1.6); (document.getElementById('ic-modelo')||{}).innerHTML = svgIcone('<rect x="4" y="3.5" width="12" height="13" rx="2"/><path d="M7 7.5h6M7 10.5h6M7 13.5h3"/>',1.6); document.querySelector('[data-novo="gravar"]').hidden = !SERVIDOR;
   function fecharMenu(){ menuNovo.hidden = true; menuNovo.classList.remove('rodape'); btnNovo.setAttribute('aria-expanded','false'); }
   btnNovo.addEventListener('click', function(e){ e.stopPropagation(); var abre = menuNovo.hidden; menuNovo.hidden = !abre; menuNovo.classList.remove('rodape'); btnNovo.setAttribute('aria-expanded', String(abre)); if (abre) menuNovo.querySelector('button').focus(); });
   document.addEventListener('click', function(e){ if (!menuNovo.hidden && !e.target.closest('.menu-novo')) fecharMenu(); });
@@ -7662,7 +7771,9 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     var areas = areasEu();
     document.getElementById('hb-area').innerHTML = '<option value="">Sem área</option>'+areas.map(function(a){ return '<option value="'+esc(a)+'">'+esc(a)+'</option>'; }).join('');
     if (areaSel && areas.indexOf(areaSel)<0) areaSel = null;
-    document.getElementById('pes-areas').innerHTML = '<button class="area-chip" type="button" data-area="" aria-pressed="'+(!areaSel)+'">Todas</button>'+areas.map(function(a){ return '<button class="area-chip" type="button" data-area="'+esc(a)+'" aria-pressed="'+(areaSel===a)+'">'+esc(a)+'</button>'; }).join('');
+    var abertasArea = function(a){ return minhasPessoais().filter(function(m){ return !m.feita && (!a || m.area===a); }).length; };
+    document.getElementById('pes-areas').innerHTML = '<select class="campo area-sel" id="pes-area-sel" aria-label="'+esc(L('Área da vida','Area of life','Área de la vida','Pars vitae'))+'"><option value="">'+esc(L('Todas as áreas','All areas','Todas las áreas','Omnes partes'))+' · '+abertasArea(null)+'</option>'+
+      areas.map(function(a){ return '<option value="'+esc(a)+'"'+(areaSel===a?' selected':'')+'>'+esc(a)+' · '+abertasArea(a)+'</option>'; }).join('')+'</select>';
     var ms = minhasPessoais().filter(function(m){ return !areaSel || m.area===areaSel; }), s = separar(ms), semana = Date.now()-7*864e5;
     var feitas7 = s.feitas.filter(function(m){ return new Date(m.feitaEm).getTime()>=semana; });
     var g = [['Atrasadas',s.atras,1],['Hoje',s.hoje]].concat(gruposProximos(s.prox), [['Sem data',s.sem]]).concat(verFeitas ? [['Cumpridas nos últimos 7 dias',feitas7]] : []);
@@ -8083,7 +8194,6 @@ html[data-mov="dia"] .dia-painel{animation:cartao-entra .36s var(--suave) backwa
     }).join('')+'</div>'+htmlConjFaixa(f)+'<div class="horas-pe"><a class="link" href="'+esc(LANG==='pt' ? LH_PT : IB+'ufficio_delle_letture')+'" target="_blank" rel="noopener">'+L('Ofício das Leituras','Office of Readings','Oficio de Lectura','Officium lectionis')+'</a>'+
       '<label class="check"><input type="checkbox" id="horas-lembrar"'+(horasAtivas()?' checked':'')+'> '+L('Lembrar em cada hora','Remind me at each hour','Recordarme en cada hora','Singulis horis monere')+'</label>'+
       '<label class="check"><input type="checkbox" id="horas-conjugal"'+(conjugalAtiva()?' checked':'')+'> '+L('Oração conjugal','Marital prayer','Oración conyugal','Oratio coniugalis')+'</label></div>'+
-      htmlVersiculos()+
       '<p class="dica-hora" style="padding:0 18px 16px">'+dicaSite()+'</p></div>';
   }
   function htmlConjFaixa(f){
