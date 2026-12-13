@@ -192,6 +192,7 @@ app.get('/api/anexos/:id', exigir, rota((req, res) => {
   res.set('Cache-Control', 'private, max-age=86400');
   res.sendFile(path.join(ANEXOS, req.params.id));
 }));
+app.post('/api/jarvis/missoes/:id/anexos/arquivo', exigirJarvis, express.raw({ type: () => true, limit: '50mb' }), rota((req, res) => anexoArquivoJarvis(req, res)));
 app.delete('/api/anexos/:id', exigir, rota((req, res) => {
   const aid = req.params.id;
   if (/^a[\w-]+$/.test(aid) && db.anexos[aid]) { try { fs.unlinkSync(path.join(ANEXOS, aid)); } catch (e) {} delete db.anexos[aid]; gravar(); }
@@ -541,7 +542,8 @@ app.post('/api/ia/extrair', exigir, rota(async (req, res) => {
  * que fica só no Mac do JARVIS; assim o servidor nunca guarda a chave em si. JARVIS_TOKEN (a chave
  * inteira, 32+ caracteres) também serve. Sem nenhuma das duas, nada disto existe.
  * O JARVIS age como JARVIS_USUARIO (nome de alguém da equipe; padrão: o administrador).
- * De propósito, não apaga nada e não conclui missão (concluir dá as obras e visitas da cidade no app). */
+ * Desde 13/12/2026 a porta faz tudo o que a tela faz no dia a dia, inclusive apagar (missão, reunião,
+ * hábito, anexo); o JARVIS só apaga com a palavra-código do Richar ou quando ele pede aquele item. */
 const JARVIS_TOKEN = String(process.env.JARVIS_TOKEN || ''), JARVIS_SHA = String(process.env.JARVIS_TOKEN_SHA256 || '').trim().toLowerCase();
 function hashToken(t) { return crypto.createHash('sha256').update(String(t)).digest(); }
 const JARVIS_HASH = /^[0-9a-f]{64}$/.test(JARVIS_SHA) ? Buffer.from(JARVIS_SHA, 'hex') : JARVIS_TOKEN.length >= 32 ? hashToken(JARVIS_TOKEN) : null;
@@ -581,12 +583,14 @@ function missaoItem(mid, u) {
   return i;
 }
 function registrarHist(m, u, t) { m.historico = m.historico || []; m.historico.push({ em: new Date().toISOString(), por: u.id, t: t + ' (pelo JARVIS)' }); if (m.historico.length > 60) m.historico = m.historico.slice(-60); }
-function gravarMissao(m, i, u) { db.itens['missoes|' + m.id] = { col: 'missoes', id: m.id, dono: i ? i.dono : u.id, privado: !!m.privada, apagado: false, dados: m, seq: ++db.seq }; gravar(); }
+function gravarMissao(m, i, u) { db.itens['missoes|' + m.id] = { col: 'missoes', id: m.id, dono: m.privada ? (m.dono || (i ? i.dono : u.id)) : i ? i.dono : u.id, privado: !!m.privada, apagado: false, dados: m, seq: ++db.seq }; gravar(); }
 function resumoMissao(m, cli, hoje, completa) {
   const r = { id: m.id, titulo: m.titulo, resp: nomePessoa(m.resp), data: m.data || null, feita: !!m.feita, atrasada: !m.feita && !!m.data && m.data < hoje,
     peso: m.peso || 'media', tipo: m.tipo || null, clientes: (m.tags || []).map(t => cli[t]).filter(Boolean), privada: !!m.privada,
     aprovador: m.aprovador ? nomePessoa(m.aprovador) : null, aprovacao: m.aprov ? m.aprov.estado || null : null,
     subtarefas: (m.subs || []).length, comentarios: (m.comentarios || []).length, repete: m.recorrencia || null };
+  if (m.area) r.area = m.area;
+  if ((m.anexos || []).length) r.anexos = m.anexos.length;
   if (!completa) { if (m.descricao) r.descricao = String(m.descricao).slice(0, 280); return r; }
   return Object.assign(r, { descricao: m.descricao || '', feitaEm: m.feitaEm || null, criadaPor: nomePessoa(m.criadaPor), criadaEm: m.criadaEm || null,
     subs: (m.subs || []).map(s => ({ titulo: s.titulo, resp: nomePessoa(s.resp), feita: !!s.feita })),
@@ -613,6 +617,8 @@ jarvis.get('/missoes', rota((req, res) => {
   const de = q.de ? dataOk(q.de) : null, ate = q.ate ? dataOk(q.ate) : null, busca = normNome(q.busca || '');
   const limite = Math.max(1, Math.min(200, parseInt(q.limite, 10) || 50));
   let l = itensVisiveis('missoes', u).filter(m => m && m.id && (estado === 'todas' || (estado === 'feitas') === !!m.feita));
+  if (q.privadas === '1') l = l.filter(m => m.privada && m.dono === u.id);
+  if (q.area) { const a = normNome(q.area); l = l.filter(m => m.area && normNome(m.area) === a); }
   if (resp) l = l.filter(m => m.resp === resp);
   if (cliente) l = l.filter(m => (m.tags || []).includes(cliente));
   if (de) l = l.filter(m => m.data && m.data >= de);
@@ -648,7 +654,12 @@ function aplicarCampos(m, b, u) {
   if (b.clientes !== undefined) m.tags = clientesIds(b.clientes, u);
   if (b.aprovador !== undefined) m.aprovador = b.aprovador ? pessoaId(b.aprovador) : null;
   if (b.recorrencia !== undefined) m.recorrencia = recOk(b.recorrencia);
+  if (b.area !== undefined) m.area = b.area ? areaOk(b.area, u) : null;
 }
+/* áreas da vida (Minha área): as da pessoa (prefs.areas) ou as padrão da tela */
+const AREAS_PADRAO = ['Saúde', 'Trabalho', 'Vida espiritual', 'Estudos', 'Hobbies', 'Casamento', 'Crianças'];
+function areasDe(u) { const a = prefsDe(u).areas; return Array.isArray(a) && a.length ? a : AREAS_PADRAO.slice(); }
+function areaOk(v, u) { const n = normNome(v), a = areasDe(u).find(x => normNome(x) === n); if (!a) throw new Erro('Área "' + v + '" não existe. Áreas: ' + areasDe(u).join(', ') + '.'); return a; }
 const PESOS_OK = new Set(['minima', 'leve', 'media', 'ardua', 'heroica']);
 // O dono (primeiro administrador) aprova toda missão de equipe cujo responsável é outra pessoa.
 function aprovDono(m) { const d = db.usuarios.find(x => x.admin); if (d && !m.privada && !m.feita && m.resp && m.resp !== d.id) m.aprovador = d.id; }
@@ -658,7 +669,7 @@ jarvis.post('/missoes', rota((req, res) => {
     feita: false, feitaEm: null, tags: [], anexos: [], subs: [], recorrencia: null, tipo: null, aprovador: null, aprov: null,
     privada: !!b.privada, dono: b.privada ? u.id : null, area: null, criadaPor: u.id, criadaEm: agora };
   aplicarCampos(m, Object.assign({ titulo: '' }, b), u);
-  if (m.privada) m.resp = u.id;
+  if (m.privada) m.resp = u.id; else m.area = null;
   aprovDono(m);
   registrarHist(m, u, 'criou a missão');
   gravarMissao(m, null, u);
@@ -666,12 +677,21 @@ jarvis.post('/missoes', rota((req, res) => {
 }));
 jarvis.patch('/missoes/:id', rota((req, res) => {
   const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados)), b = req.body || {};
-  const mudou = ['titulo', 'descricao', 'resp', 'data', 'peso', 'tipo', 'clientes', 'aprovador', 'recorrencia'].filter(k => b[k] !== undefined);
-  if (!mudou.length) throw new Erro('Nada para mudar. Campos: titulo, descricao, resp, data, peso, tipo, clientes, aprovador, recorrencia.');
+  const mudou = ['titulo', 'descricao', 'resp', 'data', 'peso', 'tipo', 'clientes', 'aprovador', 'recorrencia', 'area', 'privada'].filter(k => b[k] !== undefined);
+  if (!mudou.length) throw new Erro('Nada para mudar. Campos: titulo, descricao, resp, data, peso, tipo, clientes, aprovador, recorrencia, privada, area.');
   if (b.recorrencia !== undefined && b.recorrencia && !m.data && b.data === undefined) throw new Erro('Missão que se repete precisa de data.');
   if (m.feita) throw new Erro('Essa missão já foi cumprida; reabra pelo app se precisar mudar.');
+  // levar para a Minha área e de volta, como a tela (paraPessoal / paraEquipe)
+  if (b.privada === true && !m.privada) {
+    if (m.resp !== u.id) throw new Erro('Só dá para levar para a Minha área as missões em que ' + u.nome + ' é o responsável.', 409);
+    m.privada = true; m.dono = u.id; m.resp = u.id; m.aprovador = null; m.aprov = null;
+  } else if (b.privada === false && m.privada) {
+    if (m.dono !== u.id) throw new Erro('Essa missão pessoal não é sua.', 403);
+    m.privada = false; m.resp = m.dono || u.id; m.dono = null; m.area = null;
+  }
+  if (b.area !== undefined && !m.privada && b.area) throw new Erro('Área só vale em missão pessoal (privada).');
   aplicarCampos(m, b, u);
-  if (m.privada) m.resp = m.dono;
+  if (m.privada) m.resp = m.dono; else m.area = null;
   aprovDono(m);
   registrarHist(m, u, 'mudou ' + mudou.join(', '));
   gravarMissao(m, i, u);
@@ -1070,6 +1090,250 @@ jarvis.post('/foco', rota((req, res) => {
   } else throw new Erro('Ação do foco: iniciar, pausar, retomar, caminhar, encerrar ou check.');
   gravarPrefs(u, p);
   res.json(respostaFoco(u));
+}));
+/* ── Acesso total pela porta (13/12/2026): apagar missão e reunião, hábitos, rotina da semana,
+   áreas da vida, revisão semanal e anexos. Faz o mesmo que a tela; quem decide quando apagar é o
+   JARVIS (só com a palavra-código ou quando o Richar pede aquele item). ── */
+function apagarItem(col, iid) {
+  const k = col + '|' + iid, i = db.itens[k];
+  db.itens[k] = { col, id: iid, dono: i.dono, privado: i.privado, apagado: true, dados: null, seq: ++db.seq };
+  gravar();
+}
+jarvis.delete('/missoes/:id', rota((req, res) => {
+  const i = missaoItem(req.params.id, req.u), titulo = i.dados.titulo;
+  apagarItem('missoes', i.id);   // como a tela: os arquivos anexados ficam no disco
+  res.json({ apagada: true, id: i.id, titulo });
+}));
+jarvis.delete('/reunioes/:id', rota((req, res) => {
+  const i = reuniaoItem(req.params.id), r = i.dados;
+  apagarItem('reunioes', i.id);
+  res.json({ apagada: true, id: i.id, titulo: r.titulo, data: r.data, repetia: !!(r.serie && r.recorrencia) });
+}));
+
+/* Hábitos (Minha área): o hábito {id, dono, nome, minimo, area, folga} e um registro por dia {id: hid|data, hab, tipo} */
+const DIAS_NOMES = ['domingo', 'segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado'];
+function diaDaSemana(ds) { return new Date(ds + 'T00:00:00Z').getUTCDay(); }
+function folgaDe(v) {   // "dias em que vale" → folga (o complemento), como os botões D S T Q Q S S da tela
+  if (v === null || v === undefined || v === '') return [];
+  let vale = [];
+  const lista = Array.isArray(v) ? v : [v];
+  for (const x of lista) {
+    if (typeof x === 'number') { vale.push(x); continue; }
+    const n = normNome(x);
+    if (['todos', 'todo dia', 'todos os dias', 'diario', 'diaria'].includes(n)) { vale.push(0, 1, 2, 3, 4, 5, 6); continue; }
+    if (['uteis', 'dias uteis', 'segunda a sexta', 'seg a sex'].includes(n)) { vale.push(1, 2, 3, 4, 5); continue; }
+    if (['fim de semana', 'fins de semana'].includes(n)) { vale.push(0, 6); continue; }
+    if (/^\d$/.test(n)) { vale.push(+n); continue; }
+    const fx = /^(\w+)\s+a\s+(\w+)$/.exec(n);
+    const qual = w => DIAS_NOMES.findIndex(d => d.slice(0, 3) === w.slice(0, 3));
+    if (fx && qual(fx[1]) >= 0 && qual(fx[2]) >= 0) { for (let k = qual(fx[1]); ; k = (k + 1) % 7) { vale.push(k); if (k === qual(fx[2])) break; } continue; }
+    const k = n.length >= 3 ? qual(n) : -1;
+    if (k < 0) throw new Erro('Dia "' + x + '" não entendido. Use nomes (segunda...), números 0-6 (0 = domingo), "uteis" ou "todos".');
+    vale.push(k);
+  }
+  vale = vale.filter(d => d >= 0 && d <= 6);
+  if (!vale.length) throw new Erro('O hábito precisa valer em pelo menos um dia.');
+  return [0, 1, 2, 3, 4, 5, 6].filter(d => !vale.includes(d));
+}
+function resumoDias(folga) {
+  const on = [0, 1, 2, 3, 4, 5, 6].filter(d => !(folga || []).includes(d));
+  if (on.length === 7) return 'Todos os dias';
+  if (on.join() === '1,2,3,4,5') return 'Segunda a sexta';
+  if (on.join() === '1,2,3,4,5,6') return 'Segunda a sábado';
+  return on.map(d => ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d]).join(', ');
+}
+function habitosDe(u) { return itensVisiveis('habitos', u).filter(h => h && h.id && h.dono === u.id); }
+function registrosDe(u, hid) { const o = {}; itensVisiveis('registros', u).forEach(r => { if (r && r.hab === hid && r.dono === u.id) o[r.data] = r; }); return o; }
+function habitoItem(chave, u) {
+  const l = habitosDe(u), h = l.find(x => x.id === chave) || acharPorNome(l, chave, 'Hábito');
+  return db.itens['habitos|' + h.id];
+}
+function sequenciaHab(h, regs, hoje) {   // a mesma conta da tela: folga não quebra; feito na folga conta
+  let d = hoje, n = 0, k = 0;
+  if (!regs[d]) d = maisDias(d, -1);
+  while (k++ < 3650) {
+    if (regs[d]) n++; else if (!(h.folga || []).includes(diaDaSemana(d))) break;
+    d = maisDias(d, -1);
+    if ((h.folga || []).length >= 7) break;
+  }
+  return n;
+}
+function resumoHabito(h, u, hoje) {
+  const regs = registrosDe(u, h.id), r = regs[hoje], ult = [];
+  for (let i = 6; i >= 0; i--) { const d = maisDias(hoje, -i), x = regs[d]; ult.push({ data: d, feito: x ? x.tipo : (h.folga || []).includes(diaDaSemana(d)) ? 'folga' : null }); }
+  return { id: h.id, nome: h.nome, minimo: h.minimo || '', area: h.area || '', dias: resumoDias(h.folga), folgaHoje: (h.folga || []).includes(diaDaSemana(hoje)),
+    hoje: r ? r.tipo : null, sequencia: sequenciaHab(h, regs, hoje), ultimos7: ult };
+}
+function gravarPrivado(col, x, u) { db.itens[col + '|' + x.id] = { col, id: x.id, dono: u.id, privado: true, apagado: false, dados: x, seq: ++db.seq }; gravar(); }
+function camposHabito(h, b, u) {
+  if (b.nome !== undefined) { h.nome = texto(b.nome, 120); if (!h.nome) throw new Erro('O hábito precisa de um nome.'); }
+  if (b.minimo !== undefined) h.minimo = texto(b.minimo, 200);
+  if (b.area !== undefined) h.area = b.area ? areaOk(b.area, u) : '';
+  if (b.dias !== undefined) h.folga = folgaDe(b.dias);
+}
+jarvis.get('/habitos', rota((req, res) => {
+  const u = req.u, hoje = agoraNoFuso().data;
+  res.json({ hoje, areas: areasDe(u), habitos: habitosDe(u).map(h => resumoHabito(h, u, hoje)) });
+}));
+jarvis.post('/habitos', rota((req, res) => {
+  const u = req.u, b = req.body || {};
+  const h = { id: 'h' + 'm' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex').slice(0, 4), dono: u.id, nome: '', minimo: '', area: '', folga: [], criadoEm: new Date().toISOString(), via: 'jarvis' };
+  camposHabito(h, Object.assign({ nome: '' }, b), u);
+  if (habitosDe(u).some(x => normNome(x.nome) === normNome(h.nome))) throw new Erro('Já existe o hábito "' + h.nome + '".', 409);
+  gravarPrivado('habitos', h, u);
+  res.json(resumoHabito(h, u, agoraNoFuso().data));
+}));
+jarvis.patch('/habitos/:id', rota((req, res) => {
+  const u = req.u, i = habitoItem(req.params.id, u), h = JSON.parse(JSON.stringify(i.dados)), b = req.body || {};
+  if (!['nome', 'minimo', 'area', 'dias'].some(k => b[k] !== undefined)) throw new Erro('Nada para mudar. Campos: nome, minimo, area, dias.');
+  camposHabito(h, b, u);
+  gravarPrivado('habitos', h, u);
+  res.json(resumoHabito(h, u, agoraNoFuso().data));
+}));
+jarvis.post('/habitos/:id/registro', rota((req, res) => {
+  const u = req.u, h = habitoItem(req.params.id, u).dados, b = req.body || {}, hoje = agoraNoFuso().data;
+  const tipo = String(b.tipo || 'completo'), data = b.data ? dataOk(b.data) : hoje;
+  if (data > hoje) throw new Erro('Não dá para marcar um dia que ainda não chegou.');
+  const rid = h.id + '|' + data, atual = db.itens['registros|' + rid];
+  if (tipo === 'desfazer') { if (atual && !atual.apagado) apagarItem('registros', rid); }
+  else if (tipo === 'completo' || tipo === 'minimo') {
+    if (tipo === 'minimo' && !h.minimo) throw new Erro('Esse hábito não tem versão mínima.');
+    gravarPrivado('registros', { id: rid, hab: h.id, dono: u.id, data, tipo, em: new Date().toISOString(), via: 'jarvis' }, u);
+  } else throw new Erro('Tipo: completo, minimo ou desfazer.');
+  res.json(resumoHabito(h, u, hoje));
+}));
+jarvis.delete('/habitos/:id', rota((req, res) => {
+  const u = req.u, i = habitoItem(req.params.id, u), h = i.dados;
+  let regs = 0;
+  for (const k in db.itens) { const x = db.itens[k]; if (x.col === 'registros' && !x.apagado && x.dados && x.dados.hab === h.id && x.dono === u.id) { apagarItem('registros', x.id); regs++; } }
+  apagarItem('habitos', h.id);
+  res.json({ apagado: true, id: h.id, nome: h.nome, registrosApagados: regs });
+}));
+
+/* Rotina da semana (prefs.rotina, o mesmo texto da tela) e áreas da vida (prefs.areas) */
+const DIAS3 = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
+function rotinaParse(txt) {   // a mesma leitura da tela
+  const dias = [[], [], [], [], [], [], []]; let atuais = null;
+  String(txt || '').split(/\r?\n/).forEach(lin => {
+    const l = lin.trim(); if (!l) return;
+    const m = l.match(/^(\d{1,2})(?:[:h]\s?(\d{2})|h)?\s*[-–·]?\s*(.+)$/i);
+    if (m && +m[1] < 24) { if (atuais) { const min = (+m[1]) * 60 + (+(m[2] || 0)); atuais.forEach(d => dias[d].push({ min, t: m[3].trim() })); } return; }
+    const ws = normNome(l).match(/[a-z]+/g) || []; if (!ws.length || DIAS3.indexOf(ws[0].slice(0, 3)) < 0) return;
+    const sel = []; let ult = -1, faixa = false;
+    ws.forEach(w => {
+      if (w === 'a' || w === 'ate') { faixa = true; return; }
+      const i = w.length >= 3 ? DIAS3.indexOf(w.slice(0, 3)) : -1; if (i < 0) return;
+      if (faixa && ult >= 0) { for (let k = (ult + 1) % 7; k !== i; k = (k + 1) % 7) sel.push(k); }
+      sel.push(i); ult = i; faixa = false;
+    });
+    atuais = sel.filter((x, j) => sel.indexOf(x) === j);
+  });
+  dias.forEach(d => { d.forEach((b, j) => { b.o = j; }); d.sort((a, b) => a.min - b.min || a.o - b.o); });
+  return dias;
+}
+function hm(m) { return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+function respostaRotina(u) {
+  const txt = prefsDe(u).rotina || '', { data, hora } = agoraNoFuso(), dias = rotinaParse(txt), n = minutos(hora);
+  const ehEncerrar = t => /^(encerrar|fim d[oe]|parar o)\s+(o\s+)?(expediente|trabalho)/i.test(normNome(t));
+  const hojeBl = dias[diaDaSemana(data)], bl = hojeBl.filter(b => !ehEncerrar(b.t));
+  let agora = null, depois = null;
+  bl.forEach(b => { if (b.min <= n) agora = b; else if (!depois) depois = b; });
+  const enc = hojeBl.find(b => ehEncerrar(b.t));
+  return { texto: txt, hoje: data, hora,
+    agora: agora ? { hora: hm(agora.min), t: agora.t } : null, depois: depois ? { hora: hm(depois.min), t: depois.t } : null,
+    encerrar: enc ? hm(enc.min) : null,
+    dias: dias.map((d, k) => ({ dia: DIAS_NOMES[k], blocos: d.map(b => ({ hora: hm(b.min), t: b.t })) })) };
+}
+jarvis.get('/rotina', rota((req, res) => res.json(respostaRotina(req.u))));
+jarvis.put('/rotina', rota((req, res) => {
+  const u = req.u, b = req.body || {};
+  if (typeof b.texto !== 'string') throw new Erro('Mande a rotina inteira em "texto" (o mesmo formato da tela).');
+  const p = prefsDe(u); p.rotina = String(b.texto).replace(/\r/g, '').trim().slice(0, 20000);
+  gravarPrefs(u, p);
+  res.json(respostaRotina(u));
+}));
+jarvis.put('/areas', rota((req, res) => {
+  const u = req.u, b = req.body || {};
+  const l = (Array.isArray(b.areas) ? b.areas : String(b.areas || '').split(',')).map(x => texto(x, 60)).filter(Boolean).slice(0, 12);
+  const p = prefsDe(u); p.areas = l.length ? l : AREAS_PADRAO.slice();
+  gravarPrefs(u, p);
+  res.json({ areas: p.areas });
+}));
+
+/* Revisão da semana: uma por semana (a segunda da semana; segunda e terça ainda revisam a semana anterior) */
+function segundaDaSemana(hoje) { const dw = diaDaSemana(hoje); return maisDias(hoje, -((dw + 6) % 7) - (dw === 1 || dw === 2 ? 7 : 0)); }
+function revisoesDe(u) { return itensVisiveis('revisoes', u).filter(r => r && r.dono === u.id); }
+function respostaRevisao(u) {
+  const hoje = agoraNoFuso().data, sem = segundaDaSemana(hoje), r = revisoesDe(u).find(x => x.semana === sem) || null, areas = areasDe(u);
+  return { semana: sem, ate: maisDias(sem, 6), areas,
+    atual: r ? { id: r.id, concluida: !!r.concluida, concluidaEm: r.concluidaEm || null, areas: r.areas || {}, faltam: areas.filter(a => !(r.areas || {})[a]) } : null,
+    anteriores: revisoesDe(u).filter(x => x.concluida && x.semana !== sem).sort((a, b) => a.semana < b.semana ? 1 : -1).slice(0, 5)
+      .map(x => ({ semana: x.semana, areas: x.areas || {} })) };
+}
+jarvis.get('/revisao', rota((req, res) => res.json(respostaRevisao(req.u))));
+jarvis.post('/revisao', rota((req, res) => {
+  const u = req.u, b = req.body || {}, sem = segundaDaSemana(agoraNoFuso().data);
+  let r = revisoesDe(u).find(x => x.semana === sem);
+  r = r ? JSON.parse(JSON.stringify(r)) : { id: 'm' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex').slice(0, 4), dono: u.id, semana: sem, areas: {}, concluida: false, criadaEm: new Date().toISOString() };
+  if (!b.area && !b.concluir) throw new Erro('Mande "area" com "percebi" e "decidi", ou "concluir": true.');
+  if (b.area) {
+    const a = areaOk(b.area, u), x = Object.assign({}, (r.areas || {})[a] || {});
+    if (b.percebi !== undefined) x.percebi = texto(b.percebi, 3000);
+    if (b.decidi !== undefined) x.decidi = texto(b.decidi, 3000);
+    r.areas = r.areas || {}; r.areas[a] = { percebi: x.percebi || '', decidi: x.decidi || '' };
+  }
+  if (b.concluir) { r.concluida = true; r.concluidaEm = new Date().toISOString(); }
+  r.via = 'jarvis';
+  gravarPrivado('revisoes', r, u);
+  res.json(respostaRevisao(u));
+}));
+
+/* Anexos de missão: listar, anexar link, subir arquivo (como o /api/anexos da tela) e tirar */
+function resumoAnexo(a) { const r = { id: a.id, nome: a.nome, tipo: a.tipo || '' }; if (a.tam) r.tam = a.tam; if (a.url) r.url = a.url; if (a.srv || db.anexos[a.id]) r.noServidor = true; return r; }
+jarvis.get('/missoes/:id/anexos', rota((req, res) => {
+  const m = missaoItem(req.params.id, req.u).dados;
+  res.json({ id: m.id, titulo: m.titulo, anexos: (m.anexos || []).map(resumoAnexo),
+    subtarefas: (m.subs || []).map((s, k) => ({ n: k + 1, titulo: s.titulo, anexos: (s.anexos || []).map(resumoAnexo) })).filter(s => s.anexos.length) });
+}));
+jarvis.post('/missoes/:id/anexos', rota((req, res) => {
+  const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados)), b = req.body || {};
+  const url = texto(b.url, 1000);
+  if (!/^https:\/\//i.test(url)) throw new Erro('Mande "url" com um link https (Google Drive ou outro).');
+  const mime = /\/document\//.test(url) ? 'document' : /\/spreadsheets\//.test(url) ? 'spreadsheet' : /\/presentation\//.test(url) ? 'presentation' : /\/folders\//.test(url) ? 'folder' : '';
+  const mg = /\/d\/([\w-]{10,})/.exec(url) || /[?&]id=([\w-]{10,})/.exec(url) || /folders\/([\w-]{10,})/.exec(url);
+  const gid = 'g' + (mg ? mg[1] : 'm' + Date.now().toString(36) + crypto.randomBytes(3).toString('hex').slice(0, 4));
+  m.anexos = m.anexos || [];
+  if (m.anexos.some(a => a.id === gid)) throw new Erro('Esse link já está anexado.', 409);
+  const nome = texto(b.nome, 200) || 'Link';
+  m.anexos.push({ id: gid, nome, tipo: 'drive', mime, url });
+  registrarHist(m, u, 'anexou o link "' + nome + '"');
+  gravarMissao(m, i, u);
+  res.json({ ok: true, anexo: resumoAnexo(m.anexos[m.anexos.length - 1]), anexos: m.anexos.length });
+}));
+/* subir arquivo: a rota fica registrada lá em cima, junto do /api/anexos, antes do leitor de JSON (aceita qualquer tipo) */
+function anexoArquivoJarvis(req, res) {
+  const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados));
+  if (!Buffer.isBuffer(req.body) || !req.body.length) throw new Erro('Arquivo vazio.');
+  const aid = id('a'), nome = (() => { try { return decodeURIComponent(req.get('X-Nome') || '') || 'arquivo'; } catch (e) { return 'arquivo'; } })().slice(0, 200);
+  const tipo = String(req.get('Content-Type') || 'application/octet-stream').slice(0, 100);
+  fs.writeFileSync(path.join(ANEXOS, aid), req.body);
+  db.anexos[aid] = { nome, tipo, tam: req.body.length, dono: u.id, em: new Date().toISOString() };
+  m.anexos = m.anexos || [];
+  m.anexos.push({ id: aid, nome, tipo, tam: req.body.length, srv: true });
+  registrarHist(m, u, 'anexou o arquivo "' + nome + '"');
+  gravarMissao(m, i, u);
+  res.json({ ok: true, anexo: resumoAnexo(m.anexos[m.anexos.length - 1]), anexos: m.anexos.length });
+}
+jarvis.delete('/missoes/:id/anexos/:aid', rota((req, res) => {
+  const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados)), aid = req.params.aid;
+  let a = (m.anexos || []).find(x => x.id === aid);
+  if (a) m.anexos = m.anexos.filter(x => x !== a);
+  else (m.subs || []).forEach(s => { const y = (s.anexos || []).find(x => x.id === aid); if (y) { a = y; s.anexos = s.anexos.filter(x => x !== y); } });
+  if (!a) throw new Erro('Anexo não encontrado nessa missão.', 404);
+  if (/^a[\w-]+$/.test(aid) && db.anexos[aid]) { try { fs.unlinkSync(path.join(ANEXOS, aid)); } catch (e) {} delete db.anexos[aid]; }
+  registrarHist(m, u, 'tirou o anexo "' + a.nome + '"');
+  gravarMissao(m, i, u);
+  res.json({ ok: true, removido: resumoAnexo(a), anexos: (m.anexos || []).length });
 }));
 app.use('/api/jarvis', jarvis);
 
