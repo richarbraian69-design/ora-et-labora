@@ -1985,6 +1985,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .sd-santos .sc-cab b{font-size:16px;font-weight:650}
 @media (max-width:860px){ .cli-busca{width:100%} .cli-vista .barra-dir{flex-wrap:nowrap} }
 
+/* Todas as missões por dia da semana */
+.grupo-rot .g-data{margin-left:6px;font-weight:500;color:var(--tx3)}
+.g-semana{margin:12px 0 -8px;padding-top:14px;border-top:1px solid var(--linha);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)}
 /* Santo do dia: a pintura ou foto do santo */
 #lit-hoje{cursor:pointer}
 #lit-hoje:hover b{text-decoration:underline;text-underline-offset:3px}
@@ -4265,6 +4268,28 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (depois.length) g.push([L('Semana que vem em diante','Next week onward','La próxima semana en adelante','Ab hebdomada proxima'), depois, 0, 'semana-que-vem']);
     return g;
   }
+  /* Todas as missões: um grupo por dia da semana (segunda, terça...) até o domingo da semana que vem; depois, "Mais adiante" */
+  function gruposSemana(deHoje, prox){
+    var h = paraData(hoje), dom = new Date(h); dom.setDate(h.getDate() + ((7 - h.getDay()) % 7) + 7);
+    var fim = iso(dom), amanha = dia(1), domEsta = new Date(h); domEsta.setDate(h.getDate() + ((7 - h.getDay()) % 7));
+    var fimEsta = iso(domEsta), porDia = {}, depois = [];
+    prox.forEach(function(m){ if (m.data <= fim) (porDia[m.data] = porDia[m.data] || []).push(m); else depois.push(m); });
+    var rot = function(d){
+      var dt = paraData(d), sem = fmt(dt, {weekday:'long'}), cur = fmt(dt, {day:'numeric', month:'short'}).replace('.', '');
+      sem = sem.charAt(0).toUpperCase()+sem.slice(1);
+      var pre = d===hoje ? L('Hoje','Today','Hoy','Hodie')+' · ' : d===amanha ? L('Amanhã','Tomorrow','Mañana','Cras')+' · ' : '';
+      return pre+sem+' <span class="g-data">'+esc(cur)+'</span>';
+    };
+    var g = [[rot(hoje), deHoje, 0, 'dia-hoje']], marcouProx = false;
+    Object.keys(porDia).sort().forEach(function(d){
+      var t = rot(d);
+      var antes = '';
+      if (d > fimEsta && !marcouProx){ marcouProx = true; antes = '<p class="g-semana" data-sem-tr>'+L('Semana que vem','Next week','La próxima semana','Proxima hebdomada')+'</p>'; }
+      g.push([t, porDia[d], 0, 'dia-'+d.slice(5), antes]);
+    });
+    if (depois.length) g.push([L('Mais adiante','Later','Más adelante','Postea'), depois, 0, 'mais-adiante']);
+    return g;
+  }
   function separar(lista){
     var pend = lista.filter(function(m){ return !m.feita; }), ini = inicioDia();
     var feitas = lista.filter(function(m){ return m.feita; }).sort(function(a,b){ return a.feitaEm<b.feitaEm?1:-1; });
@@ -5716,7 +5741,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         .concat([[L('Minhas missões pessoais','My personal missions','Mis misiones personales','Missiones meae privatae')+' <span class="so-voce">· '+L('só você vê','only you see','solo tú ves','tu solus vides')+'</span>', pesHoje, pesHoje.some(function(m){ return m.data<hoje; }) ? 1 : 0, 'pessoais-hoje']])
         .concat(verFeitas ? [['Cumpridas hoje',s.feitasHoje]] : []);
     }
-    else if (vista==='todas') g = [['Atrasadas',s.atras,1],['Hoje',s.hoje]].concat(gruposProximos(s.prox), [['Sem data',s.sem]]);
+    else if (vista==='todas') g = [['Atrasadas',s.atras,1]].concat(gruposSemana(s.hoje, s.prox), [['Sem data',s.sem]]);
     else if (vista==='atrasadas') g = [['Atrasadas',s.atras,1]];
     else if (vista==='proximas') g = gruposProximos(s.prox).concat([['Sem data',s.sem]]);
     else g = [['Cumpridas',s.feitas]];
@@ -5748,7 +5773,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     html += g.filter(function(x){ return x[1].length || x[4]; }).map(function(x){
       /* tipo sem missões: só uma linha fina, que aparece enquanto se arrasta */
       if (!x[1].length) return '<section class="grupo grupo-fino" data-grupo-sec="'+x[3]+'"><h3 class="grupo-rot">'+x[0]+' · '+L('solte aqui','drop here','suelta aquí','hic dimitte')+'</h3></section>';
-      return htmlGrupo(x[0], x[1].length, x[1].map(function(m){ return linha(m, m.id===ultimaNova); }).join(''), x[2], x[3]);
+      return (x[4]||'')+htmlGrupo(x[0], x[1].length, x[1].map(function(m){ return linha(m, m.id===ultimaNova); }).join(''), x[2], x[3]);
     }).join('');
     var bfeitas = vista==='hoje' && !q ? botoesFeitas(s.feitasHoje.length, nReunFeitas) : '';
     if (!g.some(function(x){ return x[1].length; }) && !(vista==='hoje' && !q && rh && rh.length)){
