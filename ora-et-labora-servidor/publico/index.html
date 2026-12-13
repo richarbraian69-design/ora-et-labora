@@ -1998,6 +1998,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .sd-img figcaption{font-size:11px;color:var(--tx3)}
 .sd-img figcaption a{color:var(--tx3);text-decoration:underline;text-underline-offset:2px}
 
+.rit-lembrete{display:flex;align-items:center;gap:10px;margin:2px 0 6px;padding:10px 14px;border-radius:12px;background:var(--laranja-suave);color:#fff;font-size:14px}
+.rit-lembrete svg{width:18px;height:18px;flex:none;color:var(--laranja)}
+.rit-lembrete b{color:var(--laranja);font-weight:650}
 /* Anotações de reunião */
 .notas-r{margin-top:10px;display:grid;gap:6px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--linha)}
 .notas-tit{margin:0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);display:flex;align-items:center;gap:6px}
@@ -5766,6 +5769,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     }
     return '<div class="painel ritual" data-sem-tr><p class="rot">'+L('Antes das missões','Before the missions','Antes de las misiones','Ante missiones')+'</p>'+
       '<h3>'+L('Três passos para liberar o seu dia','Three steps to unlock your day','Tres pasos para liberar tu día','Tres gradus ut dies aperiatur')+'</h3>'+
+      '<p class="rit-lembrete">'+svgIcone('<path d="M10 3.5a4.5 4.5 0 0 0-4.5 4.5v2.6L4 13h12l-1.5-2.4V8A4.5 4.5 0 0 0 10 3.5Z"/><path d="M8.3 15.5a1.8 1.8 0 0 0 3.4 0"/>',1.6)+'<span><b>'+L('Lembrete:','Reminder:','Recordatorio:','Memento:')+'</b> '+L('reorganize também as finanças hoje.','also reorganize your finances today.','reorganiza también las finanzas hoy.','res pecuniarias quoque hodie ordina.')+'</span></p>'+
       '<ol class="rit-lista">'+
       passo('cel', 1, L('Deixei o celular com a minha esposa.','I left my phone with my wife.','Dejé el celular con mi esposa.','Telephonum uxori reliqui.'), '', L('Confirmo','Confirm','Confirmo','Confirmo'))+
       passo('limpa', 2, L('Vou fazer uma limpa real nas demandas e definir as prioridades de hoje.','I will do a real clean-up of the tasks and set today’s priorities.','Haré una limpieza real de las tareas y definiré las prioridades de hoy.','Negotia vere purgabo et hodierna praecipua statuam.'), '<p class="rit-dica">'+L('Logo depois de liberar, revise a lista: o que não é para hoje, remarque ou exclua. Marque com a estrela ★ as prioridades.','Right after unlocking, review the list: reschedule or delete what is not for today.','Justo después de liberar, revisa la lista: reprograma o elimina lo que no es para hoy.','Statim post, indicem recense.')+'</p>', L('Confirmo','Confirm','Confirmo','Confirmo'))+
