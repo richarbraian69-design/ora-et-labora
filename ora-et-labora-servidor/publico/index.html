@@ -1997,6 +1997,28 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .sd-santos:has(.sc-it + .sc-it) .sd-img img{max-height:200px}
 .sd-img figcaption{font-size:11px;color:var(--tx3)}
 .sd-img figcaption a{color:var(--tx3);text-decoration:underline;text-underline-offset:2px}
+
+/* Anotações de reunião */
+.notas-r{margin-top:10px;display:grid;gap:6px;padding:10px 12px;border-radius:11px;background:rgba(255,255,255,.04);border:1px solid var(--linha)}
+.notas-tit{margin:0;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);display:flex;align-items:center;gap:6px}
+.notas-tit .n{min-width:17px;height:17px;padding:0 5px;border-radius:6px;background:var(--laranja-suave);color:var(--laranja);font-size:10px;font-weight:700;display:inline-grid;place-items:center;letter-spacing:0}
+.notas-r ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.notas-r li,.nota-linha{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px}
+.notas-r li .chk-mini,.nota-linha .chk-mini{margin:0;flex:none}
+.nota-t{min-width:0;overflow-wrap:anywhere}
+.notas-r li small{flex:none;font-size:11px;color:var(--tx3)}
+.nota-add{display:flex;gap:8px;align-items:center}
+.nota-add .campo{min-height:30px;padding:4px 10px;font-size:13px}
+.notas-r .nota-add .campo{background:transparent;border-color:transparent;padding-left:0}
+.notas-r .nota-add .campo:focus{border-color:rgba(255,255,255,.25);background:var(--painel-2);padding-left:10px}
+.notas-painel{display:grid;gap:10px;margin-bottom:12px}
+.notas-painel .painel{padding:6px 14px 12px}
+.nota-linha{padding:9px 0;border-bottom:1px solid var(--linha)}
+.nota-linha .nota-t{flex:1}
+.nota-vinc{width:auto;max-width:260px;min-height:30px;padding:4px 10px;font-size:12.5px}
+.nota-add-geral{padding-top:12px}
+.nota-add-geral input{flex:1}
+@media (max-width:640px){ .nota-linha{flex-wrap:wrap} .nota-vinc{max-width:100%;flex:1} .nota-add-geral{flex-wrap:wrap} }
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -2100,6 +2122,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
             <label>Data<input class="campo" id="f-data" name="data" type="date"></label>
             <label>Peso<select class="campo" id="f-peso" name="peso" data-sem-tr></select></label>
             <label id="f-tipo-l">Tipo<select class="campo" id="f-tipo" data-sem-tr></select></label>
+            <label id="f-reu-l" hidden>Vincular a<select class="campo" id="f-reu" data-sem-tr></select></label>
             <label>Repetir<select class="campo" id="f-rec"></select></label>
             <label class="so-trab">Aprovação<select class="campo" id="f-aprov"></select></label>
             <div class="largo rotulo so-trab">Cliente<div id="f-tags"></div></div>
@@ -2175,6 +2198,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         </section>
 
         <section id="vista-reunioes" style="display:grid;gap:14px" hidden>
+          <div id="rh-notas"></div>
           <div class="barra-lista"><h3 class="rotulo-vista" id="rh-rot">Histórico de reuniões</h3>
             <div class="barra-dir"><div class="seg" id="rh-seg" role="group" data-sem-tr><button type="button" data-rh="data"></button><button type="button" data-rh="cliente"></button></div>
               <input class="cri-busca" id="rh-busca" type="search" placeholder="Buscar reunião, decisão ou demanda" aria-label="Buscar reunião"></div></div>
@@ -4150,7 +4174,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     state.revisoes.forEach(function(r){ if (r.dono===id && r.concluida) v.prudencia += 15; });
     return v;
   }
-  function trabalho(m){ return !m.privada; }
+  function trabalho(m){ return !m.privada && !ehNota(m); }
+  /* 12/12: o que é "Para tratar em reunião" vira anotação de reunião (de uma reunião ou de todas), fora das listas de missões */
+  function ehNota(m){ return !!m && m.tipo==='reuniao' && !m.privada && usaTipos(); }
   function minhasPessoais(){ return state.missoes.filter(function(m){ return m.privada && m.dono===eu; }); }
   function prefsEu(){ if (!state.prefs[eu]) state.prefs[eu] = {}; return state.prefs[eu]; }
   function areasEu(){ var a = prefsEu().areas; return Array.isArray(a) && a.length ? a : AREAS_PADRAO; }
@@ -4285,11 +4311,17 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       var t = rot(d);
       var antes = '';
       if (d > fimEsta && !marcouProx){ marcouProx = true; antes = '<p class="g-semana" data-sem-tr>'+L('Semana que vem','Next week','La próxima semana','Proxima hebdomada')+'</p>'; }
-      g.push([t, porDia[d], 0, 'dia-'+d.slice(5), antes]);
+      g.push([t, porDia[d], 0, 'dia-'+d.slice(5), false, antes]);
     });
     if (depois.length) g.push([L('Mais adiante','Later','Más adelante','Postea'), depois, 0, 'mais-adiante']);
     return g;
   }
+  function syncFReu(){
+    var t = document.getElementById('f-tipo'), l = document.getElementById('f-reu-l'); if (!t || !l) return;
+    var on = t.value==='reuniao' && usaTipos() && !fPessoal.checked; l.hidden = !on;
+    if (on){ var sv = document.getElementById('f-reu').value; document.getElementById('f-reu').innerHTML = opcoesVinculo(sv); }
+  }
+  document.addEventListener('change', function(e){ if (e.target && (e.target.id==='f-tipo' || e.target===fPessoal)) syncFReu(); });
   function separar(lista){
     var pend = lista.filter(function(m){ return !m.feita; }), ini = inicioDia();
     var feitas = lista.filter(function(m){ return m.feita; }).sort(function(a,b){ return a.feitaEm<b.feitaEm?1:-1; });
@@ -4298,7 +4330,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       feitas: feitas, feitasHoje: feitas.filter(function(m){ return new Date(m.feitaEm).getTime()>=ini; }) };
   }
   function temTag(m, t){ return (m.tags||[]).indexOf(t)>=0 || (m.subs||[]).some(function(s){ return (s.tags||[]).indexOf(t)>=0; }); }
-  function doFiltro(){ return state.missoes.filter(function(m){ return !m.privada && (filtro==='todos' || m.resp===filtro) && (!filtroTag || temTag(m, filtroTag)); }); }
+  function doFiltro(){ return state.missoes.filter(function(m){ return !m.privada && !ehNota(m) && (filtro==='todos' || m.resp===filtro) && (!filtroTag || temTag(m, filtroTag)); }); }
   function reunioesFiltradas(){ return state.reunioes.filter(function(r){ return (filtro==='todos' || r.pessoas.indexOf(filtro)>=0) && (!filtroTag || (r.tags||[]).indexOf(filtroTag)>=0); }); }
   function reunioesDoDia(d){ return reunioesFiltradas().filter(function(r){ return r.data===d; }).sort(function(a,b){ return a.inicio<b.inicio?-1:1; }); }
   function prazoTxt(d){
@@ -4898,11 +4930,74 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     manterSeriesReunioes(); salvar(); render();
     avisarR(r.feita ? L('Reunião “'+r.titulo+'” marcada como feita.','Meeting “'+r.titulo+'” marked as done.','Reunión “'+r.titulo+'” marcada como hecha.','Conventus “'+r.titulo+'” habitus notatus.')+(r.recorrencia ? ' '+L('A próxima já está na agenda.','The next one is already scheduled.','La próxima ya está en la agenda.','Proximus iam in fastis est.') : '') : L('Reunião desmarcada.','Meeting unmarked.','Reunión desmarcada.','Conventus revocatus.'), antesR);
   }, true);
+  function reunioesFuturas(){ return state.reunioes.filter(function(r){ return !r.feita && r.data>=hoje; }).sort(function(a,b){ return (a.data+a.inicio)<(b.data+b.inicio)?-1:1; }); }
+  function notaVinculo(m){ var r = m.reuniao && m.reuniao!=='todas' ? acharReuniao(m.reuniao) : null; return r && !r.feita ? r : null; }
+  function notasDe(r){
+    if (!usaTipos() || !r || r.feita) return [];
+    return state.missoes.filter(function(m){ if (!ehNota(m) || m.feita) return false; var v = notaVinculo(m); return v ? v.id===r.id : true; });
+  }
+  function rotReuniao(r){ var d = paraData(r.data), t = fmt(d, {weekday:'short', day:'numeric', month:'short'}).replace(/\./g,''); return t+' · '+r.inicio+' · '+r.titulo; }
+  function opcoesVinculo(sel){
+    return '<option value="todas">'+L('Todas as reuniões','All meetings','Todas las reuniones','Omnes conventus')+'</option>'+reunioesFuturas().slice(0,40).map(function(r){ return '<option value="'+esc(r.id)+'"'+(r.id===sel?' selected':'')+'>'+esc(rotReuniao(r))+'</option>'; }).join('');
+  }
+  function htmlNotasReuniao(r){
+    if (!usaTipos() || !r || r.feita) return '';
+    var ns = notasDe(r);
+    return '<div class="notas-r" data-sem-tr><p class="notas-tit">'+L('Para tratar','To discuss','Para tratar','Tractanda')+(ns.length ? ' <span class="n">'+ns.length+'</span>' : '')+'</p>'+
+      (ns.length ? '<ul>'+ns.map(function(m){
+        return '<li><button class="chk-mini" type="button" data-nota-ok="'+m.id+'" aria-label="'+esc(L('Tratado','Discussed','Tratado','Tractatum'))+': '+esc(m.titulo)+'" title="'+esc(L('Marcar como tratado','Mark as discussed','Marcar como tratado','Tractatum notare'))+'">'+CHECK+'</button><span class="nota-t">'+esc(m.titulo)+'</span>'+(notaVinculo(m) ? '' : '<small>'+L('todas as reuniões','all meetings','todas las reuniones','omnes')+'</small>')+'</li>';
+      }).join('')+'</ul>' : '')+
+      '<form class="nota-add" data-nota-add="'+r.id+'"><input class="campo" maxlength="200" placeholder="'+esc(L('Anotar algo para esta reunião','Note something for this meeting','Anotar algo para esta reunión','Aliquid notare'))+'" aria-label="'+esc(L('Nova anotação','New note','Nueva nota','Nova nota'))+'"></form></div>';
+  }
+  function htmlNotasPainel(){
+    if (!usaTipos()) return '';
+    var ns = state.missoes.filter(function(m){ return ehNota(m) && !m.feita; }).sort(function(a,b){ return (a.criadaEm||'')<(b.criadaEm||'')?1:-1; });
+    return '<div class="notas-painel"><div class="barra-lista"><h3 class="rotulo-vista">'+L('Anotações para as reuniões','Notes for meetings','Notas para las reuniones','Notae conventibus')+'</h3></div>'+
+      '<div class="painel">'+(ns.length ? ns.map(function(m){
+        var v = notaVinculo(m);
+        return '<div class="nota-linha"><button class="chk-mini" type="button" data-nota-ok="'+m.id+'" aria-label="'+esc(L('Tratado','Discussed','Tratado','Tractatum'))+': '+esc(m.titulo)+'">'+CHECK+'</button><span class="nota-t">'+esc(m.titulo)+'</span>'+pilulas(m.tags)+
+          '<select class="campo nota-vinc" data-nota-vinc="'+m.id+'" aria-label="'+esc(L('Vincular a','Link to','Vincular a','Coniungere'))+'">'+opcoesVinculo(v ? v.id : 'todas')+'</select>'+
+          '<button class="icone-btn" type="button" data-nota-x="'+m.id+'" aria-label="'+esc(L('Apagar anotação','Delete note','Borrar nota','Delere'))+'" title="'+esc(L('Apagar','Delete','Borrar','Delere'))+'">×</button></div>';
+      }).join('') : '<p class="vazio">'+L('Nenhuma anotação. Anote aqui o que você quer tratar nas próximas reuniões.','No notes yet.','Ninguna nota.','Nullae notae.')+'</p>')+
+      '<form class="nota-add nota-add-geral" data-nota-add="geral"><input class="campo" maxlength="200" placeholder="'+esc(L('Nova anotação para reunião','New meeting note','Nueva nota para reunión','Nova nota'))+'" aria-label="'+esc(L('Nova anotação','New note','Nueva nota','Nova nota'))+'"><select class="campo nota-vinc" aria-label="'+esc(L('Vincular a','Link to','Vincular a','Coniungere'))+'">'+opcoesVinculo('todas')+'</select><button class="btn btn-escuro btn-p" type="submit">'+L('Anotar','Add','Anotar','Notare')+'</button></form></div></div>';
+  }
+  function novaNota(titulo, vinc){
+    var r = vinc && vinc!=='todas' ? acharReuniao(vinc) : null;
+    var m = { id:uid(), titulo:titulo, descricao:'', resp:eu, data:r ? r.data : null, peso:'media', feita:false, feitaEm:null, exemplo:false, subs:[], tags:r ? (r.tags||[]).slice() : [], anexos:[],
+      criadaPor:eu, criadaEm:new Date().toISOString(), recorrencia:'', tipo:'reuniao', reuniao:r ? r.id : 'todas' };
+    marcarVistas(eu, [m.id]); state.missoes.push(m); return m;
+  }
+  function renderNotas(){ if (vista==='reunioes') renderReunioes(); else render(); }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-nota-ok]');
+    if (b){ var m = achar(b.getAttribute('data-nota-ok')); if (!m) return; var antes = JSON.stringify(state.missoes);
+      m.feita = true; m.feitaEm = new Date().toISOString(); registrar(m, L('Tratado em reunião','Discussed in a meeting','Tratado en reunión','In conventu tractatum')); salvar(); renderNotas();
+      avisar(L('Anotação tratada.','Note discussed.','Nota tratada.','Tractatum.'), antes); return; }
+    var x = e.target.closest('[data-nota-x]');
+    if (x){ var mx = achar(x.getAttribute('data-nota-x')); if (!mx) return; var antes2 = JSON.stringify(state.missoes);
+      state.missoes = state.missoes.filter(function(y){ return y!==mx; }); salvar(); renderNotas(); avisar(L('Anotação apagada.','Note deleted.','Nota borrada.','Deleta.'), antes2); }
+  });
+  document.addEventListener('change', function(e){
+    var sel = e.target.closest && e.target.closest('[data-nota-vinc]'); if (!sel) return;
+    var m = achar(sel.getAttribute('data-nota-vinc')); if (!m) return;
+    var r = sel.value!=='todas' ? acharReuniao(sel.value) : null;
+    m.reuniao = r ? r.id : 'todas'; if (r){ m.data = r.data; if (!(m.tags||[]).length) m.tags = (r.tags||[]).slice(); }
+    salvar(); renderNotas(); avisar(r ? L('Vinculada a “{r}”.','Linked to “{r}”.','Vinculada a “{r}”.','Coniuncta.').replace('{r}', r.titulo) : L('Vale para todas as reuniões.','For all meetings.','Vale para todas las reuniones.','Omnibus.'));
+  });
+  document.addEventListener('submit', function(e){
+    var f = e.target.closest && e.target.closest('[data-nota-add]'); if (!f) return;
+    e.preventDefault();
+    var inp = f.querySelector('input'), t = inp.value.trim(); if (!t) return;
+    var alvo = f.getAttribute('data-nota-add'), vinc = alvo==='geral' ? f.querySelector('select').value : alvo;
+    var antes = JSON.stringify(state.missoes); novaNota(t, vinc); salvar(); renderNotas();
+    var f2 = document.querySelector('[data-nota-add="'+alvo+'"] input'); if (f2) f2.focus();
+    avisar(L('Anotado.','Noted.','Anotado.','Notatum.'), antes);
+  });
   function linhaReuniao(r){
     var local = r.local ? (ehLink(r.local) ? '<a href="'+esc(r.local)+'" target="_blank" rel="noopener">'+tr('Entrar na chamada')+'</a>' : esc(r.local)) : '';
     return '<article class="linha reuniao'+(r.feita?' feita':'')+'" data-reuniao="'+r.id+'"><button class="marca-r chk-r'+(r.feita?' on':'')+'" type="button" data-reuniao-feita="'+r.id+'" aria-pressed="'+!!r.feita+'" title="'+(r.feita ? L('Reunião feita. Clique para desmarcar','Meeting done. Click to undo','Reunión hecha. Haz clic para desmarcar','Conventus habitus. Preme ut revoces') : L('Marcar reunião como feita','Mark meeting as done','Marcar reunión como hecha','Conventum habitum notare'))+'" aria-label="'+L('Reunião feita','Meeting done','Reunión hecha','Conventus habitus')+': '+esc(r.titulo)+'">'+(r.feita ? CHECK : svgIcone(ICONES.reuniao,1.8))+'</button>'+
       '<div class="r-info"><span class="hora">'+esc(r.inicio)+(r.fim?'<small>até '+esc(r.fim)+'</small>':'')+'</span><span class="r-resp"><span class="avs">'+r.pessoas.map(av).join('')+'</span></span></div>'+
-      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo">'+esc(r.titulo)+'</h4>'+pilulas(r.tags)+(r.recorrencia ? '<span class="st" title="'+L('Reunião recorrente','Recurring meeting','Reunión recurrente','Conventus iteratus')+'">'+I_REPETE+esc(nomeRec(r.recorrencia))+'</span>' : '')+'</div>'+(local?'<span class="r-local">'+local+'</span>':'')+(r.descricao?'<p class="r-desc">'+esc(r.descricao)+'</p>':'')+'</div>'+
+      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo">'+esc(r.titulo)+'</h4>'+pilulas(r.tags)+(r.recorrencia ? '<span class="st" title="'+L('Reunião recorrente','Recurring meeting','Reunión recurrente','Conventus iteratus')+'">'+I_REPETE+esc(nomeRec(r.recorrencia))+'</span>' : '')+'</div>'+(local?'<span class="r-local">'+local+'</span>':'')+(r.descricao?'<p class="r-desc">'+esc(r.descricao)+'</p>':'')+htmlNotasReuniao(r)+'</div>'+
       '<div class="r-acoes" style="opacity:1">'+botoesGravacao(r)+'<button class="icone-btn" type="button" data-editar-reuniao="'+r.id+'" aria-label="Editar reunião '+esc(r.titulo)+'" title="Editar">'+I_EDITAR+'</button></div></article>';
   }
   /* ---------- Reuniões gravadas: grava a aba da reunião + o microfone, transcreve no Groq e o Claude separa as demandas ---------- */
@@ -5166,6 +5261,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     seg[0].textContent = L('Por data','By date','Por fecha','Per diem'); seg[0].setAttribute('aria-pressed', String(rhModo==='data'));
     seg[1].textContent = L('Por cliente','By client','Por cliente','Per clientem'); seg[1].setAttribute('aria-pressed', String(rhModo==='cliente'));
     document.getElementById('rh-rot').textContent = L('Histórico de reuniões','Meeting history','Historial de reuniones','Conventus praeteriti');
+    document.getElementById('rh-notas').innerHTML = htmlNotasPainel();
     document.getElementById('rh-ia').innerHTML = htmlFaltaIa(iaEstado);
     if (SERVIDOR && !iaEstado) carregarIa().then(function(){ if (vista==='reunioes') document.getElementById('rh-ia').innerHTML = htmlFaltaIa(iaEstado); });
     var q = norm(rhBusca), l = reunioesPassadas().filter(function(r){ return !q || norm(textoReuniao(r)).indexOf(q)>=0; }), grupos = [], porChave = {};
@@ -5773,7 +5869,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     html += g.filter(function(x){ return x[1].length || x[4]; }).map(function(x){
       /* tipo sem missões: só uma linha fina, que aparece enquanto se arrasta */
       if (!x[1].length) return '<section class="grupo grupo-fino" data-grupo-sec="'+x[3]+'"><h3 class="grupo-rot">'+x[0]+' · '+L('solte aqui','drop here','suelta aquí','hic dimitte')+'</h3></section>';
-      return (x[4]||'')+htmlGrupo(x[0], x[1].length, x[1].map(function(m){ return linha(m, m.id===ultimaNova); }).join(''), x[2], x[3]);
+      return (x[5]||'')+htmlGrupo(x[0], x[1].length, x[1].map(function(m){ return linha(m, m.id===ultimaNova); }).join(''), x[2], x[3]);
     }).join('');
     var bfeitas = vista==='hoje' && !q ? botoesFeitas(s.feitasHoje.length, nReunFeitas) : '';
     if (!g.some(function(x){ return x[1].length; }) && !(vista==='hoje' && !q && rh && rh.length)){
@@ -5875,7 +5971,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var rs2 = reunioesDoDia(diaSel), ms2 = miss.filter(function(m){ return m.data===diaSel; }), lt2 = liturgia(diaSel);
     var corpo = rs2.map(function(r){
       var local = r.local ? (ehLink(r.local) ? '<a href="'+esc(r.local)+'" target="_blank" rel="noopener">'+tr('Entrar na chamada')+'</a>' : esc(r.local)) : '';
-      return '<div class="dia-item'+(r.feita?' feita':'')+'"><span class="h"><button class="chk-mini'+(r.feita?' on':'')+'" type="button" data-reuniao-feita="'+r.id+'" aria-pressed="'+!!r.feita+'" aria-label="'+L('Reunião feita','Meeting done','Reunión hecha','Conventus habitus')+'">'+CHECK+'</button>'+esc(r.inicio)+(r.fim?'<small>até '+esc(r.fim)+'</small>':'')+'</span><div class="t"><b>'+esc(r.titulo)+' '+pilulas(r.tags)+(r.recorrencia ? ' <span class="st">'+I_REPETE+esc(nomeRec(r.recorrencia))+'</span>' : '')+'</b>'+(local?'<span>'+local+'</span>':'')+(r.descricao?'<span>'+esc(r.descricao)+'</span>':'')+'<span class="avs">'+r.pessoas.map(av).join('')+'</span></div>'+
+      return '<div class="dia-item'+(r.feita?' feita':'')+'"><span class="h"><button class="chk-mini'+(r.feita?' on':'')+'" type="button" data-reuniao-feita="'+r.id+'" aria-pressed="'+!!r.feita+'" aria-label="'+L('Reunião feita','Meeting done','Reunión hecha','Conventus habitus')+'">'+CHECK+'</button>'+esc(r.inicio)+(r.fim?'<small>até '+esc(r.fim)+'</small>':'')+'</span><div class="t"><b>'+esc(r.titulo)+' '+pilulas(r.tags)+(r.recorrencia ? ' <span class="st">'+I_REPETE+esc(nomeRec(r.recorrencia))+'</span>' : '')+'</b>'+(local?'<span>'+local+'</span>':'')+(r.descricao?'<span>'+esc(r.descricao)+'</span>':'')+'<span class="avs">'+r.pessoas.map(av).join('')+'</span>'+htmlNotasReuniao(r)+'</div>'+
         '<span style="display:flex;gap:4px;align-items:center">'+botoesGravacao(r)+'<button class="icone-btn" type="button" data-editar-reuniao="'+r.id+'" aria-label="Editar reunião" title="Editar">'+I_EDITAR+'</button></span></div>';
     }).join('') + ms2.map(function(m){
       return '<div class="dia-item"><span class="h">Missão<small>'+esc(pessoa(m.resp).nome)+'</small></span><div class="t"><b>'+esc(m.titulo)+' '+pilulas(m.tags)+'</b>'+(m.descricao?'<span>'+esc(m.descricao)+'</span>':'')+'</div>'+
@@ -6752,7 +6848,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('f-cri-aviso').innerHTML = ''; document.getElementById('f-cri-det').open = false; preencherListas();
     document.getElementById('f-mais').open = lsGet('ora-f-mais')==='1';
     document.getElementById('f-mais-sum').textContent = L('Mais opções · sub-missões, anexos, criativo e missão pessoal','More options · sub-missions, attachments, creative and personal mission','Más opciones · submisiones, adjuntos, creativo y misión personal','Plura · partes, adiuncta, praeconium, missio privata');
-    modoPessoal(pessoal);
+    modoPessoal(pessoal); setTimeout(syncFReu, 0);
     form.hidden = false; document.getElementById('f-data').value = hoje; document.getElementById('f-resp').value = filtro!=='todos' ? filtro : eu; sincAprov(document.getElementById('f-resp'), document.getElementById('f-aprov'));
     form.scrollIntoView({block:'nearest'}); document.getElementById('f-titulo').focus();
   }
@@ -6774,6 +6870,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var m = { id:uid(), titulo:t, descricao:document.getElementById('f-desc').value.trim(), resp:pes ? eu : document.getElementById('f-resp').value, data:document.getElementById('f-data').value||null,
       peso:document.getElementById('f-peso').value, feita:false, feitaEm:null, exemplo:false, subs:[], tags:pes ? [] : formTags.slice(), anexos:[], criadaPor:eu, criadaEm:new Date().toISOString(),
       recorrencia:valorRec(document.getElementById('f-rec')), tipo:document.getElementById('f-tipo').value||null };
+    if (m.tipo==='reuniao' && !pes){ var rv0 = document.getElementById('f-reu').value, rr0 = rv0!=='todas' ? acharReuniao(rv0) : null; m.reuniao = rr0 ? rr0.id : 'todas'; if (rr0 && !m.data) m.data = rr0.data; }
     if (pes){ m.privada = true; m.dono = eu; m.area = document.getElementById('f-area').value; }
     else {
       var ap = document.getElementById('f-aprov').value; if (ap && ap!==m.resp) m.aprovador = ap;
