@@ -5768,15 +5768,14 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         (feito ? '' : '<button class="btn btn-escuro btn-p" type="button" data-ritual="'+k+'">'+btn+'</button>')+'</div></li>';
     }
     return '<div class="painel ritual" data-sem-tr><p class="rot">'+L('Antes das missões','Before the missions','Antes de las misiones','Ante missiones')+'</p>'+
-      '<h3>'+L('Três passos para liberar o seu dia','Three steps to unlock your day','Tres pasos para liberar tu día','Tres gradus ut dies aperiatur')+'</h3>'+
-      '<p class="rit-lembrete">'+svgIcone('<path d="M10 3.5a4.5 4.5 0 0 0-4.5 4.5v2.6L4 13h12l-1.5-2.4V8A4.5 4.5 0 0 0 10 3.5Z"/><path d="M8.3 15.5a1.8 1.8 0 0 0 3.4 0"/>',1.6)+'<span><b>'+L('Lembrete:','Reminder:','Recordatorio:','Memento:')+'</b> '+L('reorganize também as finanças hoje.','also reorganize your finances today.','reorganiza también las finanzas hoy.','res pecuniarias quoque hodie ordina.')+'</span></p>'+
+      '<h3>'+L('Cinco passos para liberar o seu dia','Five steps to unlock your day','Cinco pasos para liberar tu día','Quinque gradus ut dies aperiatur')+'</h3>'+
       '<ol class="rit-lista">'+
       passo('cel', 1, L('Deixei o celular com a minha esposa.','I left my phone with my wife.','Dejé el celular con mi esposa.','Telephonum uxori reliqui.'), '', L('Confirmo','Confirm','Confirmo','Confirmo'))+
       passo('limpa', 2, L('Vou fazer uma limpa real nas demandas e definir as prioridades de hoje.','I will do a real clean-up of the tasks and set today’s priorities.','Haré una limpieza real de las tareas y definiré las prioridades de hoy.','Negotia vere purgabo et hodierna praecipua statuam.'), '<p class="rit-dica">'+L('Logo depois de liberar, revise a lista: o que não é para hoje, remarque ou exclua. Marque com a estrela ★ as prioridades.','Right after unlocking, review the list: reschedule or delete what is not for today.','Justo después de liberar, revisa la lista: reprograma o elimina lo que no es para hoy.','Statim post, indicem recense.')+'</p>', L('Confirmo','Confirm','Confirmo','Confirmo'))+
-      passo('paz', 3, L('Oração de São Francisco de Assis','Prayer of Saint Francis','Oración de San Francisco de Asís','Oratio Sancti Francisci'), '<div class="rit-oracao">'+ORACAO_PAZ.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')+'</div>', L('Amém, rezei','Amen, I prayed','Amén, recé','Amen, oravi'))+
+      passo('fin', 3, L('Reorganizei as finanças.','I reorganized my finances.','Reorganicé las finanzas.','Res pecuniarias ordinavi.'), '', L('Confirmo','Confirm','Confirmo','Confirmo'))+
+      passo('paz', 4, L('Oração de São Francisco de Assis','Prayer of Saint Francis','Oración de San Francisco de Asís','Oratio Sancti Francisci'), '<div class="rit-oracao">'+ORACAO_PAZ.map(function(l){ return '<p>'+esc(l)+'</p>'; }).join('')+'</div>', L('Amém, rezei','Amen, I prayed','Amén, recé','Amen, oravi'))+
+      passo('sant', 5, L('Pedi a santidade a Deus.','I asked God for holiness.','Pedí a Dios la santidad.','A Deo sanctitatem petivi.'), '<p class="rit-dica">'+L('Reze com as suas palavras, pedindo a Deus a graça de ser santo hoje, no trabalho, em casa e em cada missão.','Pray in your own words, asking God for the grace to be holy today, at work, at home and in every mission.','Reza con tus palabras, pidiendo a Dios la gracia de ser santo hoy, en el trabajo, en casa y en cada misión.','Verbis tuis ora, a Deo gratiam sanctitatis hodie petens.')+'</p>', L('Amém, pedi','Amen, I asked','Amén, pedí','Amen, petivi'))+
       '</ol>'+
-      '<div class="rit-santidade"><p class="rit-tit">'+L('Peça a santidade a Deus','Ask God for holiness','Pide a Dios la santidad','A Deo sanctitatem pete')+'</p>'+
-      '<p class="rit-dica">'+L('Reze com as suas palavras, pedindo a Deus a graça de ser santo hoje, no trabalho, em casa e em cada missão.','Pray in your own words, asking God for the grace to be holy today, at work, at home and in every mission.','Reza con tus palabras, pidiendo a Dios la gracia de ser santo hoy, en el trabajo, en casa y en cada misión.','Verbis tuis ora, a Deo gratiam sanctitatis hodie petens.')+'</p></div>'+
       '</div>';
   }
   function htmlNotaLimpa(){
@@ -5788,7 +5787,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var b = e.target.closest('[data-ritual]');
     if (b){
       var p = ritualPassos(); p[b.getAttribute('data-ritual')] = true; prefsEu().ritualPassos = p;
-      if (p.cel && p.limpa && p.paz){
+      if (p.cel && p.limpa && p.fin && p.paz && p.sant){
         var ag = new Date(); prefsEu().ritualFeito = hoje; prefsEu().ritualHora = pad(ag.getHours())+':'+pad(ag.getMinutes()); prefsEu().limpaFeita = hoje; salvar();
         /* passo 2 na prática: a lista abre já em modo de seleção para a limpa */
         selecionando = true; selecao = {}; render();
