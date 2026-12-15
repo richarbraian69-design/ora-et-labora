@@ -16,6 +16,11 @@
   --p1:#ece3d2; --p2:#dde6f1; --p3:#dfebdc; --p4:#f1dfdb;
   --espera-bg:#fbf0d3; --espera-tx:#8a6200; --ajuste-bg:#fbe4e0; --ajuste-tx:#b23a2c; --priv-bg:#eef0f6;
   --sombra:0 1px 2px rgba(20,20,18,.05), 0 8px 24px rgba(20,20,18,.06);
+  --sombra-menu:0 4px 12px rgba(20,20,18,.08), 0 12px 32px rgba(20,20,18,.12); --sombra-janela:0 24px 60px rgba(20,20,18,.18);
+  --borda-forte:#d6d5d0;
+  /* Base do sistema: cantos, tamanhos de letra (escala fixa) */
+  --r-sm:6px; --r-md:10px; --r-lg:14px; --r-pill:999px;
+  --fs-xs:11px; --fs-sm:12px; --fs-md:13px; --fs-base:15px; --fs-lg:18px; --fs-xl:24px; --fs-2xl:32px;
   --f-ui:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
 }
@@ -30,6 +35,7 @@
     --p1:#3a3225; --p2:#25303e; --p3:#26342a; --p4:#3d2926;
     --espera-bg:#3a3017; --espera-tx:#e9c35c; --ajuste-bg:#3d2420; --ajuste-tx:#f08a7a; --priv-bg:#22242b;
     --sombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+    --sombra-menu:0 12px 32px rgba(0,0,0,.5); --sombra-janela:0 24px 60px rgba(0,0,0,.6); --borda-forte:#3a3836;
   }
 }
 :root[data-theme="dark"]{
@@ -42,6 +48,7 @@
   --p1:#3a3225; --p2:#25303e; --p3:#26342a; --p4:#3d2926;
   --espera-bg:#3a3017; --espera-tx:#e9c35c; --ajuste-bg:#3d2420; --ajuste-tx:#f08a7a; --priv-bg:#22242b;
   --sombra:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.35);
+  --sombra-menu:0 12px 32px rgba(0,0,0,.5); --sombra-janela:0 24px 60px rgba(0,0,0,.6); --borda-forte:#3a3836;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -1292,7 +1299,6 @@ tr.pl-pausada td{opacity:.55}
 .circ.feita{background:var(--ac);border-color:var(--ac);color:var(--ac-sobre)}
 .circ:active{transform:scale(.85)}
 .sel-box.on{background:var(--ac);border-color:var(--ac);color:var(--ac-sobre)}
-.seg{border-color:transparent}
 .barra-dir .btn-claro{background:transparent;border-color:transparent;color:var(--tx2)}
 .barra-dir .btn-claro:hover,.barra-dir .btn-claro[aria-expanded="true"]{background:var(--sup);color:var(--tx)}
 .m-painel{animation:aparecer .18s ease}
@@ -1493,7 +1499,8 @@ body:has(#veu-pausa:not([hidden])) .foco-pill{display:none}
   --ac:#FFFFFF; --ac-tx:#FFB340; --ac-suave:rgba(255,255,255,.10); --ac-sobre:#000000;
   --ok:#30D158; --alerta:#FF453A; --ouro:#FF9F0A;
   --espera-bg:rgba(255,255,255,.08); --espera-tx:#FFFFFF; --ajuste-bg:rgba(255,69,58,.14); --ajuste-tx:#FF8A82; --priv-bg:rgba(255,255,255,.08);
-  --sombra:0 24px 60px rgba(0,0,0,.6);}
+  --sombra:0 24px 60px rgba(0,0,0,.6); --sombra-menu:0 24px 60px rgba(0,0,0,.6); --sombra-janela:0 24px 60px rgba(0,0,0,.6);
+  --borda-forte:rgba(255,255,255,.12);}
 .tp-tit,.nav-rotulo,.nav .nav-rot-tg,.rotulo-vista,.grupo-rot,.det-tit,.cal-sem,.graca .rot,.dia-oracao h5,.rev-area b,.cartao .rot,.ritual .rot,.angelus .rot,.filtro-pop p,.det-sec > summary,.qd-col-tit,table.pl th,.ra-rot{text-transform:none;letter-spacing:0}
 /* ===== Base: sempre escuro, uma fonte, hierarquia pelo peso ===== */
 html{font-size:15px}
@@ -1609,10 +1616,6 @@ textarea.campo{border-radius:18px}
 .barra-dir .btn-claro{background:transparent;color:var(--tx3)}
 .barra-dir .btn-claro:hover,.barra-dir .btn-claro[aria-expanded="true"]{background:var(--sup);color:#fff}
 .icone-btn{border-radius:50%}
-/* abas em texto no lugar das cápsulas */
-.seg{background:none!important;border:0!important;padding:0;gap:16px}
-.seg button{background:none!important;box-shadow:none!important;padding:4px 0;color:var(--tx3);font-weight:600}
-.seg button[aria-pressed="true"]{color:#fff;font-weight:700}
 
 /* ===== Menus que descem e janelas ===== */
 .menu-lista,.config-pop,.card-menu,.massa-pop,.inf-pop:not([hidden]){background:linear-gradient(180deg,#000,#07080C)!important;border:1px solid var(--linha)!important;border-radius:18px!important;box-shadow:var(--sombra)!important;animation:ilhaDescer .24s cubic-bezier(.2,.8,.2,1)}
@@ -1749,9 +1752,6 @@ body:has(.foco-pill:not([hidden])) .lateral{padding-bottom:84px}
 .icone-btn:active{transform:scale(.88);transition-duration:.08s}
 .link{color:var(--tx);text-decoration:underline;text-decoration-color:rgba(255,255,255,.3);text-underline-offset:3px}
 .link:hover{text-decoration-color:#fff}
-.seg{gap:14px}
-.seg button{transition:color .15s}
-.seg button:hover{color:#fff}
 .ver-feitas{border:1px solid rgba(255,255,255,.12);border-radius:10px;background:var(--painel-2);color:var(--tx2);font-weight:600;font-size:12.5px;padding:7px 13px;transition:transform .22s var(--mola),background .15s,color .15s}
 .ver-feitas:hover{background:#2C2C2E;color:#fff}
 .ver-feitas:active{transform:scale(.96)}
@@ -2103,6 +2103,64 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .dv-sug-pe{display:flex;gap:8px;padding:8px}
 @media (max-width:1100px){.dv-grade.dv-grade-sug{grid-template-columns:200px minmax(0,1fr)}}
 @media (max-width:700px){.dv-sug{grid-template-columns:minmax(0,1fr)}.dv-grade.dv-grade-sug{grid-template-columns:minmax(0,1fr)}}
+
+/* ══ 15/12 · revisão visual da tela Hoje: uma só ação cheia (Novo), controles segmentados, ações da linha sempre à vista,
+   hábitos recolhíveis, menu sem caixas nos ícones. Usa a base do sistema (--r-*, --fs-*, --sombra-*, --borda-forte). ══ */
+/* botão de texto discreto (ver o dia, Ainda não) */
+.btn-texto{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tx2);font:inherit;font-size:var(--fs-md);font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s}
+.btn-texto:hover{background:var(--sup);color:var(--tx)}
+/* 1. Topo: Novo é a única ação cheia; Foco e Finalizar o dia viram secundárias de contorno */
+.topo-acoes .btn-claro{background:transparent;border:1px solid var(--borda-forte);color:var(--tx)}
+.topo-acoes .btn-claro:hover{background:var(--sup);border-color:var(--borda-forte)}
+.topo-acoes .btn-claro[aria-pressed="true"]{background:var(--sup-2);box-shadow:none}
+/* Lista / Quadro e Por tipo / Por data: controle segmentado (cápsula com o lado ativo em relevo) */
+.seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border:0;border-radius:var(--r-pill);background:var(--sup)}
+.seg button{min-height:26px;padding:3px 12px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--tx2);font-size:var(--fs-md);font-weight:600;transition:background .15s,color .15s,box-shadow .15s}
+.seg button:hover{color:var(--tx)}
+.seg button[aria-pressed="true"]{background:var(--trilho,var(--painel));color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.35)}
+.seg + .seg{margin-left:4px}
+/* Recolher tudo e Selecionar: ações em texto, separadas dos filtros por um traço */
+.barra-sep{display:none;width:1px;height:18px;margin:0 2px;background:var(--borda-forte);flex:none}
+.seg:not([hidden]) ~ .barra-sep{display:block}
+.barra-dir #grupos-tg,.barra-dir #sel-modo{min-height:28px;padding:4px 8px;border:0;border-radius:var(--r-sm);background:transparent;color:var(--tx3);font-weight:500}
+.barra-dir #grupos-tg:hover,.barra-dir #sel-modo:hover{background:var(--sup);color:var(--tx)}
+/* 3. Linha da missão: estrela, editar e "…" sempre à vista, discretos; plenos ao passar o mouse */
+.r-acoes{opacity:1}
+.r-acoes .icone-btn{color:var(--tx3)}
+.linha:hover .r-acoes .icone-btn,.r-acoes .icone-btn:focus-visible,.r-acoes.aberto .icone-btn{color:var(--tx2)}
+.r-acoes .icone-btn:hover{color:var(--tx)}
+.r-acoes .prio-btn.on{color:var(--laranja)}
+/* atraso: etiqueta vermelha junto do título */
+.prazo-btn.prazo-chip{margin:0;min-height:20px;padding:1px 8px;border-radius:var(--r-sm);background:color-mix(in srgb,var(--alerta) 16%,transparent)}
+.prazo-btn.prazo-chip:hover{background:color-mix(in srgb,var(--alerta) 26%,transparent)}
+.prazo-chip .r-prazo{color:var(--alerta);font-size:var(--fs-sm);font-weight:600}
+.prazo-chip .cal-ic{display:none}
+.desc-ind svg{width:15px;height:15px}
+/* responsável: avatar de 22 px */
+.r-resp .av{width:22px;height:22px;border-radius:var(--r-sm);font-size:var(--fs-xs)}
+/* 4. Hábitos de hoje: mais largo, colunas fixas, rodapé com "Ainda não"; minimiza numa pastilha */
+.pilha-oracao{width:min(400px,calc(100% - 32px))}
+.hab-card .hab-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-4px -6px -2px 0}
+.hab-card .hab-cab .icone-btn{width:28px;height:28px;background:transparent;color:var(--tx3)}
+.hab-card .hab-cab .icone-btn:hover{background:var(--sup);color:var(--tx)}
+.hab-card .hab-lista{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 6px}
+.hab-card .hab-lista li{display:contents}
+.hab-card .hab-nome{min-width:0;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hab-card .hab-lista .btn{justify-self:stretch}
+.hab-card .hab-pe{display:flex;justify-content:flex-end;margin:2px -8px -6px 0;padding-top:6px;border-top:1px solid var(--linha)}
+.hab-card.min{justify-self:end;width:auto;padding:0;border-radius:var(--r-pill);gap:0}
+.hab-pill{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:6px 8px 6px 14px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--tx);font:inherit;font-size:var(--fs-md);font-weight:600;cursor:pointer}
+.hab-pill .n{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill);background:var(--laranja-suave,var(--sup-2));color:var(--laranja,var(--tx));font-size:var(--fs-xs);font-weight:700;display:inline-grid;place-items:center}
+/* 5. Menu lateral: ícones soltos (sem caixa); só o item aberto ganha um fundo leve */
+.nav button{border-radius:var(--r-md)}
+.nav button > svg:first-child,.lateral-pe button > svg:first-child{background:transparent;border:0;box-shadow:none;color:var(--tx2)}
+.nav button:hover > svg:first-child,.lateral-pe button:hover > svg:first-child{background:transparent;color:var(--tx);transform:none}
+.nav button:hover{background:var(--sup)}
+.nav button[aria-current="true"]{background:var(--sup);color:var(--tx)}
+.nav button[aria-current="true"] > svg:first-child{background:transparent;color:var(--tx);box-shadow:none}
+.nav button[aria-current="true"] .qtd:not(.alerta){color:var(--tx2)}
+.nav button[data-filtro="todos"][aria-current="true"]{background:transparent}
+.nav button[data-filtro="todos"][aria-current="true"]:hover{background:var(--sup)}
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -2257,7 +2315,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         <section id="vista-missoes" style="display:grid;gap:14px">
           <div class="barra-lista">
             <h3 class="rotulo-vista" id="rotulo-vista"></h3>
-            <div class="barra-dir"><div class="seg" id="modo-seg" role="group" data-sem-tr hidden><button type="button" data-modo="lista"></button><button type="button" data-modo="quadro"></button></div><div class="seg" id="tipo-seg" role="group" data-sem-tr hidden><button type="button" data-seg="tipo"></button><button type="button" data-seg="data"></button></div><div class="filtro-w so-movel"><button class="btn btn-claro btn-p" type="button" id="filtro-btn" data-sem-tr aria-haspopup="true" aria-expanded="false"></button><div class="filtro-pop" id="filtro-pop" data-sem-tr hidden></div></div><button class="btn btn-claro btn-p" type="button" id="grupos-tg" data-sem-tr></button><button class="btn btn-claro btn-p" type="button" id="sel-modo" data-sem-tr></button>
+            <div class="barra-dir"><div class="seg" id="modo-seg" role="group" data-sem-tr hidden><button type="button" data-modo="lista"></button><button type="button" data-modo="quadro"></button></div><div class="seg" id="tipo-seg" role="group" data-sem-tr hidden><button type="button" data-seg="tipo"></button><button type="button" data-seg="data"></button></div><div class="filtro-w so-movel"><button class="btn btn-claro btn-p" type="button" id="filtro-btn" data-sem-tr aria-haspopup="true" aria-expanded="false"></button><div class="filtro-pop" id="filtro-pop" data-sem-tr hidden></div></div><span class="barra-sep" aria-hidden="true"></span><button class="btn btn-claro btn-p" type="button" id="grupos-tg" data-sem-tr></button><button class="btn btn-claro btn-p" type="button" id="sel-modo" data-sem-tr></button>
             <div class="busca" id="busca-caixa">
               <input id="busca" type="search" placeholder="Buscar missão" aria-label="Buscar missão">
               <button class="icone-btn" id="busca-btn" type="button" aria-label="Buscar"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/></svg></button>
@@ -4203,7 +4261,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function renderFiltroPop(){
     var h = '<p>'+L('Equipe','Team','Equipo','Sodales')+'</p><button type="button" data-fp-pessoa="todos" aria-current="'+(filtro==='todos')+'"><span class="av" style="--c:var(--sup-2)">✝</span>'+L('Todos','Everyone','Todos','Omnes')+'</button>'+
       state.equipe.filter(function(p){ return p.nome; }).map(function(p){ return '<button type="button" data-fp-pessoa="'+esc(p.id)+'" aria-current="'+(filtro===p.id)+'">'+av(p.id)+esc(p.nome)+'</button>'; }).join('');
-    if (state.tags.length) h += '<p>'+L('Clientes','Clients','Clientes','Clientes')+'</p>'+state.tags.map(function(t){ var c = corTag(t.cor); return '<button type="button" data-fp-tag="'+esc(t.id)+'" aria-current="'+(filtroTag===t.id)+'"><span class="ponto'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'></span>'+esc(t.nome)+'</button>'; }).join('');
+    if (state.tags.length) h += '<p>'+L('Clientes','Clients','Clientes','Clientes')+'</p>'+state.tags.map(function(t){ var c = corTag(t.cor); return '<button type="button" data-fp-tag="'+esc(t.id)+'" aria-current="'+(filtroTag===t.id)+'"><span class="ponto'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'></span>'+esc(nomeCli(t.nome))+'</button>'; }).join('');
     filtroPop.innerHTML = h;
   }
   filtroBtn.addEventListener('click', function(e){ e.stopPropagation(); if (!filtroPop.hidden){ fecharFiltroPop(); return; } renderFiltroPop(); filtroPop.hidden = false; filtroBtn.setAttribute('aria-expanded','true'); var r = filtroBtn.getBoundingClientRect(), w = filtroPop.offsetWidth; filtroPop.style.top = (r.bottom+6)+'px'; filtroPop.style.left = Math.max(12, Math.min(r.right - w, innerWidth - w - 12))+'px'; });
@@ -4431,7 +4489,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (diff===1) return {c:'', t:'Amanhã'};
     return {c:'', t:fmt(paraData(d), {weekday:'short',day:'numeric',month:'short'})};
   }
-  function pilula(t){ if (!t) return ''; var c = corTag(t.cor); return '<span class="tag'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'>'+esc(t.nome)+'</span>'; }
+  /* Nome do cliente para mostrar: se veio todo em minúsculas ("dra. simone"), cada palavra ganha maiúscula ("Dra. Simone"); o nome guardado não muda */
+  function nomeCli(n){ n = String(n||''); if (/[A-ZÀ-Þ]/.test(n)) return n; return n.replace(/(^|[\s\-\/(])([a-zà-þ])([^\s\-\/(]*)/g, function(x, a, b, r, i){ var w = b+r; return a+(i>0 && /^(de|da|do|das|dos|e)$/.test(w) ? w : b.toUpperCase()+r); }); }
+  function pilula(t){ if (!t) return ''; var c = corTag(t.cor); return '<span class="tag'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'>'+esc(nomeCli(t.nome))+'</span>'; }
   function pilulas(ids){ return (ids||[]).map(function(id){ return pilula(tagPorId(id)); }).join(''); }
   function opcoesPessoas(sel){ return state.equipe.map(function(p){ return '<option value="'+p.id+'"'+(p.id===sel?' selected':'')+'>'+esc(p.nome)+'</option>'; }).join(''); }
 
@@ -4664,7 +4724,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var base = state.missoes.filter(function(m){ return !m.privada && !m.feita && (filtro==='todos' || m.resp===filtro); });
     document.getElementById('nav-tags').innerHTML = state.tags.length ? state.tags.map(function(t){
       var c = corTag(t.cor), n = base.filter(function(m){ return temTag(m, t.id); }).length;
-      return '<button type="button" data-tagf="'+t.id+'" aria-current="'+(filtroTag===t.id)+'" title="'+esc(t.nome)+'"><span class="ponto'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'></span><span class="nome-tag">'+esc(t.nome)+'</span><span class="qtd">'+n+'</span></button>';
+      return '<button type="button" data-tagf="'+t.id+'" aria-current="'+(filtroTag===t.id)+'" title="'+esc(nomeCli(t.nome))+'"><span class="ponto'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'></span><span class="nome-tag">'+esc(nomeCli(t.nome))+'</span><span class="qtd">'+n+'</span></button>';
     }).join('') : '<button type="button" data-vista="ajustes">'+svgIcone('<path d="M10 4v12M4 10h12"/>')+'Criar cliente</button>';
     var fr = document.getElementById('f-resp'), aberto = !document.getElementById('form-nova').hidden && fr.value;
     fr.innerHTML = opcoesPessoas(aberto ? fr.value : (filtro!=='todos'?filtro:eu));
@@ -4951,7 +5011,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var p = pessoa(m.resp), subs = m.subs||[], nf = subs.filter(function(s){ return s.feita; }).length, na = (m.anexos||[]).length, ed = editandoMissao===m.id;
     var ind = (subs.length && !ed ? '<button class="indic sub-tg'+(abertas[m.id]?' aberta':'')+'" type="button" data-det="'+m.id+'" aria-expanded="'+!!abertas[m.id]+'" title="'+(abertas[m.id] ? L('Recolher sub-missões','Collapse subtasks','Contraer submisiones','Partes contrahere') : L('Expandir sub-missões','Expand subtasks','Expandir submisiones','Partes explicare'))+'"><span class="caret" aria-hidden="true">▸</span><span data-sem-tr>'+L(nf+' de '+subs.length+(subs.length===1?' sub-missão':' sub-missões'), nf+' of '+subs.length+' sub-missions', nf+' de '+subs.length+' submisiones', nf+' ex '+subs.length+' missiunculis')+'</span></button>' : '')+(na && !ed ? '<button class="indic" type="button" data-det="'+m.id+'" aria-label="'+plural(na,'anexo','anexos')+'">'+I_CLIPE+na+'</button>' : '');
     if (!ed) ind += indComent(m);
-    if (!ed && m.descricao) ind += '<button class="indic'+(descAbertas[m.id]?' aberta':'')+'" type="button" data-ver-m="'+m.id+'" title="'+esc(L('Ver a descrição','See the description','Ver la descripción','Descriptionem videre'))+'" aria-label="'+esc(L('Ver descrição','See description','Ver descripción','Descriptionem videre'))+'">'+svgIcone('<path d="M4 6h12M4 10h12M4 14h7"/>',1.7)+'</button>';
+    if (!ed && m.descricao) ind += '<button class="indic desc-ind'+(descAbertas[m.id]?' aberta':'')+'" type="button" data-ver-m="'+m.id+'" title="'+esc(L('Tem descrição','Has a description','Tiene descripción','Descriptionem habet'))+'" aria-label="'+esc(L('Tem descrição','Has a description','Tiene descripción','Descriptionem habet'))+'">'+svgIcone('<path d="M5.5 2.5h6l3 3v12h-9z"/><path d="M11.5 2.5v3h3M8 10h4.5M8 13h4.5"/>',1.5)+'</button>';
     if (m.vemDe) ind += '<span class="st" title="'+esc(L('Veio da missão','Came from mission','Vino de la misión','Ex missione'))+'">↳ '+esc(m.vemDe)+'</span>';
     if (m.tipo && nomeTipo(m.tipo) && !agrupandoTipo && usaTipos()) ind += '<span class="st tipo">'+esc(nomeTipo(m.tipo))+'</span>';
     if (m.recorrencia) ind += '<span class="st" title="Missão recorrente">'+I_REPETE+esc(nomeRec(m.recorrencia))+'</span>';
@@ -4977,12 +5037,15 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       est==='aguardando' ? '<span class="circ espera" role="img" aria-label="'+esc(L('Aguardando aprovação','Waiting for approval','Esperando aprobación','Approbationem exspectat'))+'" title="'+esc(m.aprovador===eu ? L('Use o botão Aprovar','Use the Approve button','Usa el botón Aprobar','Preme “Probare”') : L('Aguardando aprovação','Waiting for approval','Esperando aprobación','Approbationem exspectat'))+'">'+CHECK+'</span>' :
       '<button class="circ" type="button" data-cumprir="'+m.id+'" aria-label="'+(aprova && m.aprovador!==eu ? 'Enviar para aprovação: ' : 'Cumprir missão: ')+esc(m.titulo)+'" title="'+(aprova && m.aprovador!==eu ? 'Concluir e enviar para aprovação' : 'Cumprir missão')+'">'+CHECK+'</button>';
     var chegou = !m.feita && chegadas.indexOf(m.id)>=0;
+    /* atrasada: o prazo vira uma etiqueta vermelha ao lado do título, em vez de ficar solto à direita */
+    var atrasadaM = !m.feita && m.data && m.data<hoje;
+    var prazoM = m.feita ? rotuloPrazo(m) : '<button class="prazo-btn'+(atrasadaM?' prazo-chip':'')+'" type="button" data-mudar-data="'+m.id+'" title="'+L('Mudar a data','Change the date','Cambiar la fecha','Diem mutare')+'">'+rotuloPrazo(m)+I_CAL.replace('<svg ','<svg class="cal-ic" ')+'</button>';
     return '<article class="linha'+(ehPrioridade(m)?' prioridade':'')+(m.feita?' feita':'')+(nova?' chegou':'')+(chegou?' nova-chegada':'')+(ed?' editando':'')+(descAbertas[m.id]?' desc-aberta':'')+(selecao[m.id]?' selecionada':'')+'" data-id="'+m.id+'"'+(selecionando && selecao[m.id] ? ' draggable="true"' : '')+'>'+
       (m.privada ? '' : '<button class="alca" type="button" draggable="true" data-alca="'+m.id+'" aria-label="Arrastar para outra missão" title="Arraste e solte sobre outra missão para torná-la sub-missão">'+ALCA+'</button>')+
       circ+
       (selecionando ? '<button class="sel-box'+(selecao[m.id]?' on':'')+'" type="button" data-sel="'+m.id+'" aria-pressed="'+!!selecao[m.id]+'" aria-label="'+L('Selecionar','Select','Seleccionar','Eligere')+': '+esc(m.titulo)+'">'+CHECK+'</button>' : '')+
-      '<div class="r-info">'+(m.feita ? rotuloPrazo(m) : '<button class="prazo-btn" type="button" data-mudar-data="'+m.id+'" title="'+L('Mudar a data','Change the date','Cambiar la fecha','Diem mutare')+'">'+rotuloPrazo(m)+I_CAL.replace('<svg ','<svg class="cal-ic" ')+'</button>')+'<span class="r-resp">'+(m.privada ? (ehPrioridade(m) ? '<span class="st priv" title="'+L('Missão pessoal (só você vê)','Personal mission (only you see)','Misión personal','Missio privata')+'">'+I_CADEADO+'</span>' : '') : av(m.resp)+'<span class="r-nome">'+esc(String(p.nome||'').split(' ')[0])+'</span>')+'</span></div>'+
-      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo" data-ver-m="'+m.id+'" role="button" tabindex="0" aria-expanded="'+!!(descAbertas[m.id] && !ed)+'" title="'+L('Ver a missão','View the mission','Ver la misión','Missionem videre')+'">'+esc(m.titulo)+'</h4>'+pilulas(m.tags)+ind+'</div>'+
+      '<div class="r-info">'+(atrasadaM ? '' : prazoM)+'<span class="r-resp">'+(m.privada ? (ehPrioridade(m) ? '<span class="st priv" title="'+L('Missão pessoal (só você vê)','Personal mission (only you see)','Misión personal','Missio privata')+'">'+I_CADEADO+'</span>' : '') : av(m.resp)+'<span class="r-nome">'+esc(String(p.nome||'').split(' ')[0])+'</span>')+'</span></div>'+
+      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo" data-ver-m="'+m.id+'" role="button" tabindex="0" aria-expanded="'+!!(descAbertas[m.id] && !ed)+'" title="'+L('Ver a missão','View the mission','Ver la misión','Missionem videre')+'">'+esc(m.titulo)+'</h4>'+(atrasadaM ? prazoM : '')+pilulas(m.tags)+ind+'</div>'+
       status+'</div>'+
       '<div class="r-acoes'+(menuM===m.id?' aberto':'')+'">'+
         (usaTipos() && !m.feita ? '<button class="icone-btn prio-btn'+(ehPrioridade(m)?' on':'')+'" type="button" data-prioridade="'+m.id+'" aria-pressed="'+ehPrioridade(m)+'" aria-label="'+L('Prioridade','Priority','Prioridad','Praecipua')+': '+esc(m.titulo)+'" title="'+(ehPrioridade(m) ? L('Tirar das prioridades','Remove from priorities','Quitar de las prioridades','Removere') : L('Marcar como prioridade de hoje','Mark as today’s priority','Marcar como prioridad de hoy','Praecipuam facere'))+'">'+I_ESTRELA+'</button>' : '')+
@@ -5194,7 +5257,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('ata-tit').innerHTML = esc(r.titulo)+' · <em>'+L('demandas que surgiram','tasks that came up','tareas que surgieron','negotia orta')+'</em>';
     document.getElementById('ata-resumo').innerHTML = (a.resumo ? '<p>'+esc(a.resumo)+'</p>' : '')+((a.decisoes||[]).length ? '<b style="font-weight:600;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3)">'+L('Decisões','Decisions','Decisiones','Decreta')+'</b><ul>'+a.decisoes.map(function(d){ return '<li>'+esc(d)+'</li>'; }).join('')+'</ul>' : '')+(a.transcricao ? '<a class="link" href="/api/anexos/'+encodeURIComponent(a.transcricao.id)+'" target="_blank" rel="noopener">'+(a.pronta ? L('Ver a ata completa','See the full minutes','Ver el acta completa','Totum legere') : L('Ver a transcrição completa','See the full transcript','Ver la transcripción completa','Totum legere'))+'</a>' : '');
     var opsPes = function(sel){ return state.equipe.filter(function(p){ return p.nome; }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.nome)+'</option>'; }).join(''); };
-    var opsTag = function(sel){ return '<option value="">'+L('Sem cliente','No client','Sin cliente','Sine cliente')+'</option>'+state.tags.map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===sel?' selected':'')+'>'+esc(t.nome)+'</option>'; }).join(''); };
+    var opsTag = function(sel){ return '<option value="">'+L('Sem cliente','No client','Sin cliente','Sine cliente')+'</option>'+state.tags.map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===sel?' selected':'')+'>'+esc(nomeCli(t.nome))+'</option>'; }).join(''); };
     document.getElementById('ata-dem').innerHTML = sug.length ? sug.map(function(d, i){
       var resp = idPorNome(state.equipe, d.responsavel) || eu, tag = idPorNome(state.tags, d.cliente) || (r.tags||[])[0] || '';
       return '<div class="ata-it" data-ata-i="'+i+'"><input type="checkbox" checked aria-label="'+esc(L('Lançar esta demanda','Launch this task','Lanzar esta tarea','Mittere'))+'"><div class="ata-corpo">'+
@@ -6107,7 +6170,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   function htmlAvisoCriativo(cidade, formato, gancho){
     var r = conflitosCriativo(cidade, formato, gancho); if (!r) return '';
-    var item = function(x){ var t = tagPorId(x.tag); return '<span>'+esc(x.formato||'—')+(x.gancho?' · “'+esc(x.gancho)+'”':'')+(t?' · '+esc(t.nome):'')+(x.data?' · '+esc(fmt(paraData(x.data), {day:'numeric',month:'short',year:'numeric'})):'')+'</span>'; };
+    var item = function(x){ var t = tagPorId(x.tag); return '<span>'+esc(x.formato||'—')+(x.gancho?' · “'+esc(x.gancho)+'”':'')+(t?' · '+esc(nomeCli(t.nome)):'')+(x.data?' · '+esc(fmt(paraData(x.data), {day:'numeric',month:'short',year:'numeric'})):'')+'</span>'; };
     if (r.formato.length || r.gancho.length){
       var rep = r.formato.concat(r.gancho.filter(function(x){ return r.formato.indexOf(x)<0; }));
       return '<div class="aviso-cri repetido"><b>'+L('Atenção: já usado em ','Heads up: already used in ','Atención: ya usado en ','Cave: iam adhibitum in urbe ')+esc(cidade.trim())+'</b>'+rep.map(item).join('')+'</div>';
@@ -6672,7 +6735,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var rot = ''; VISTAS.forEach(function(v){ if (v[0]===vista) rot = v[2]; });
     var t = filtroTag && tagPorId(filtroTag), fp = filtro!=='todos' ? pessoa(filtro) : null;
     var pilFiltro = function(conteudo, attr){ return '<span class="filtro-pill" data-sem-tr>'+L('Filtrando: ','Filtering: ','Filtrando: ','Eligitur: ')+conteudo+'<button type="button" '+attr+' aria-label="'+esc(L('Tirar filtro','Clear filter','Quitar filtro','Removere'))+'" title="'+esc(L('Tirar filtro','Clear filter','Quitar filtro','Removere'))+'">×</button></span>'; };
-    document.getElementById('rotulo-vista').innerHTML = '<span>'+esc(tr(rot))+(fp ? ' · '+esc(fp.nome) : '')+(t ? ' · '+esc(t.nome) : '')+'</span>'+
+    document.getElementById('rotulo-vista').innerHTML = '<span>'+esc(tr(rot))+(fp ? ' · '+esc(fp.nome) : '')+(t ? ' · '+esc(nomeCli(t.nome)) : '')+'</span>'+
       (fp ? pilFiltro(av(fp.id)+esc(fp.nome), 'data-limpa-pessoa') : '')+(t ? pilFiltro(pilula(t), 'data-limpa-tag') : '');
     if (lista) renderLista();
     else if (vista==='agenda') renderAgenda();
@@ -6704,7 +6767,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       if (c.s.hoje.length) nums.push('<span>'+c.s.hoje.length+' '+L('para hoje','today','para hoy','hodie')+'</span>');
       if (c.s.prox.length+c.s.sem.length) nums.push('<span>'+(c.s.prox.length+c.s.sem.length)+' '+L('depois','later','después','postea')+'</span>');
       return '<article class="cli-card'+(n?'':' vazio-cli')+'"'+(cor?' style="--t:'+cor+'"':'')+'>'+
-        '<div class="cli-cab"><span class="ponto'+(cor?'':' cinza')+'"></span><button type="button" class="cli-abrir" data-cli="'+esc(c.t.id)+'">'+esc(c.t.nome)+'</button><span class="cli-n">'+n+'</span></div>'+
+        '<div class="cli-cab"><span class="ponto'+(cor?'':' cinza')+'"></span><button type="button" class="cli-abrir" data-cli="'+esc(c.t.id)+'">'+esc(nomeCli(c.t.nome))+'</button><span class="cli-n">'+n+'</span></div>'+
         '<p class="cli-nums">'+(nums.length ? nums.join('<i>·</i>') : L('Nenhuma missão aberta','No open missions','Ninguna misión abierta','Nulla missio'))+'</p>'+
         (prox.length ? '<ul class="cli-prox">'+prox.map(function(m){ return '<li><span class="cli-tit">'+esc(m.titulo)+'</span>'+rotuloPrazo(m)+'</li>'; }).join('')+(n>3 ? '<li class="cli-mais">+'+(n-3)+' '+L('missões','missions','misiones','missiones')+'</li>' : '')+'</ul>' : '')+
         '<div class="cli-pe"><span class="avs">'+c.resp.slice(0,4).map(av).join('')+'</span><span class="cli-sem">'+(c.semana ? c.semana+' '+(c.semana===1?L('cumprida na semana','done this week','cumplida esta semana','perfecta'):L('cumpridas na semana','done this week','cumplidas esta semana','perfectae')) : '')+'</span></div>'+
@@ -6909,9 +6972,11 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   document.addEventListener('click', function(e){ document.querySelectorAll('details.dv-baixar[open]').forEach(function(d){ if (!d.contains(e.target)) d.open = false; }); });
   if (drvRetorno){ setTimeout(function(){ avisar(DRV_RETORNOS[drvRetorno] || 'Não consegui conectar o Google Drive.'); }, 900); }
   function renderAbertura(){
+    /* mesma conta do "Hoje" do menu (equipe toda): as de hoje + as atrasadas + as minhas pessoais que vencem até hoje; as atrasadas vêm destacadas como parte desse total */
     var s = separar(state.missoes.filter(trabalho)), rh = state.reunioes.filter(function(r){ return r.data===hoje; }).length;
-    document.getElementById('ab-info').innerHTML = '<span data-sem-tr>'+esc(fmt(new Date(), {weekday:'long',day:'numeric',month:'long'}))+' · <b>'+plural(s.hoje.length,'missão','missões')+L(' para hoje',' for today',' para hoy',' hodie')+'</b>'+
-      (rh ? ' · '+plural(rh,'reunião','reuniões') : '')+(s.atras.length ? ' · <span class="alerta">'+plural(s.atras.length,'atrasada','atrasadas')+'</span>' : '')+'</span>';
+    var pes = minhasPessoais().filter(function(m){ return !m.feita && m.data && m.data<=hoje; }).length, totHoje = s.hoje.length + s.atras.length + pes;
+    document.getElementById('ab-info').innerHTML = '<span data-sem-tr>'+esc(fmt(new Date(), {weekday:'long',day:'numeric',month:'long'}))+' · <b>'+plural(totHoje,'missão','missões')+L(' para hoje',' for today',' para hoy',' hodie')+'</b>'+
+      (s.atras.length ? ' · <span class="alerta">'+s.atras.length+' '+(s.atras.length===1 ? L('delas atrasada','of them overdue','de ellas atrasada','sera') : L('delas atrasadas','of them overdue','de ellas atrasadas','serae'))+'</span>' : '')+(rh ? ' · '+plural(rh,'reunião','reuniões') : '')+'</span>';
     document.getElementById('ab-eu').innerHTML = opcoesPessoas(eu);
   }
   function aplicarCorApp(){ try { var pc = (prefsEu().corApp)||'lit'; document.documentElement.setAttribute('data-lit', pc==='ouro' ? 'ouro' : (liturgia(hoje).cor||'verde')); } catch(e){} }
@@ -8110,7 +8175,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       '<div class="ra-linha">'+
         (r.cur ? '<div class="ra-ag"><span class="ra-rot">'+L('Agora','Now','Ahora','Nunc')+'</span><b>'+esc(r.cur.t)+'</b></div>' : '<div class="ra-ag"><span class="ra-rot">'+L('Agora','Now','Ahora','Nunc')+'</span><b>'+L('Livre','Free','Libre','Vacat')+'</b></div>')+
         (r.prox ? '<div class="ra-prox"><span class="ra-rot">'+L('Depois','Next','Después','Deinde')+'</span><span><time>'+hmMin(r.prox.min)+'</time> '+esc(r.prox.t)+'</span></div>' : '')+
-        '<span class="acoes">'+acao+'<button class="link" type="button" data-rotina-dia aria-expanded="'+rotinaVerDia+'">'+(rotinaVerDia ? L('fechar','close','cerrar','claudere') : L('ver o dia','see the day','ver el día','diem videre'))+'</button></span>'+
+        '<span class="acoes">'+acao+'<button class="btn-texto" type="button" data-rotina-dia aria-expanded="'+rotinaVerDia+'">'+(rotinaVerDia ? L('fechar','close','cerrar','claudere') : L('ver o dia','see the day','ver el día','diem videre'))+'</button></span>'+
       '</div>'+lista+'</div>';
   }
   document.addEventListener('click', function(e){
@@ -8425,16 +8490,22 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       lsSet('ora-hab-notif-'+eu, chave);
       try { if (window.Notification && Notification.permission==='granted' && document.hidden) new Notification('Ora et Labora', {body: L('Já fez seus hábitos de hoje? Falta confirmar: ','Done your habits today? Still to confirm: ','¿Ya hiciste tus hábitos? Falta: ','Consuetudines: ')+pend.map(function(h){ return h.nome; }).join(', '), icon:'/icones/icone-192.png', tag:'ora-habitos'}); } catch(e){}
     }
-    var sig = pend.map(function(h){ return h.id; }).join(',')+'|'+chave;
+    /* o cartão pode ser minimizado numa pastilha; a escolha fica guardada neste navegador */
+    var min = lsGet('ora-hab-min-'+eu)==='1', sig = pend.map(function(h){ return h.id; }).join(',')+'|'+chave+'|'+(min?'m':'');
     if (c.getAttribute('data-sig')!==sig){
       c.setAttribute('data-sig', sig);
-      c.innerHTML = '<p class="rot">'+L('Hábitos de hoje','Today\'s habits','Hábitos de hoy','Consuetudines')+' · '+sl+'h</p>'+
+      c.classList.toggle('min', min);
+      var tit = L('Hábitos de hoje','Today\'s habits','Hábitos de hoy','Consuetudines');
+      c.innerHTML = min
+        ? '<button type="button" class="hab-pill" data-hab-min="0" aria-expanded="false">'+tit+' <span class="n">'+pend.length+'</span></button>'
+        : '<div class="hab-cab"><p class="rot">'+tit+' · '+sl+'h</p><button type="button" class="icone-btn" data-hab-min="1" aria-expanded="true" aria-label="'+L('Minimizar','Minimize','Minimizar','Minuere')+'" title="'+L('Minimizar','Minimize','Minimizar','Minuere')+'">'+svgIcone('<path d="M5 10h10"/>',1.8)+'</button></div>'+
         '<p>'+(pend.length===1 ? L('Já fez este hoje?','Done this one today?','¿Ya hiciste este hoy?','Fecistine?') : L('Já fez estes hoje? É só confirmar.','Done these today? Just confirm.','¿Ya hiciste estos hoy? Solo confirma.','Fecistine?'))+'</p>'+
+        /* três colunas fixas: nome, Fiz e Mínimo (a do Mínimo fica reservada mesmo quando o hábito não tem) */
         '<ul class="hab-lista">'+pend.map(function(h){
-          return '<li><span>'+esc(h.nome)+'</span><span class="hab-bts"><button type="button" class="btn btn-escuro btn-p" data-hab-fiz="'+h.id+'" data-tipo="completo">'+L('Fiz','Done','Hecho','Feci')+'</button>'+
-            (h.minimo ? '<button type="button" class="btn btn-claro btn-p" data-hab-fiz="'+h.id+'" data-tipo="minimo" title="'+esc(h.minimo)+'">'+L('Mínimo','Minimum','Mínimo','Minimum')+'</button>' : '')+'</span></li>';
+          return '<li><span class="hab-nome" title="'+esc(h.nome)+'">'+esc(h.nome)+'</span><button type="button" class="btn btn-escuro btn-p" data-hab-fiz="'+h.id+'" data-tipo="completo">'+L('Fiz','Done','Hecho','Feci')+'</button>'+
+            (h.minimo ? '<button type="button" class="btn btn-claro btn-p" data-hab-fiz="'+h.id+'" data-tipo="minimo" title="'+esc(h.minimo)+'">'+L('Mínimo','Minimum','Mínimo','Minimum')+'</button>' : '<span aria-hidden="true"></span>')+'</li>';
         }).join('')+'</ul>'+
-        '<div class="acoes"><button type="button" class="btn btn-claro btn-p" data-hab-depois>'+L('Ainda não','Not yet','Todavía no','Nondum')+'</button></div>';
+        '<div class="hab-pe"><button type="button" class="btn-texto" data-hab-depois>'+L('Ainda não','Not yet','Todavía no','Nondum')+'</button></div>';
     }
     c.hidden = false;
   }
@@ -8449,7 +8520,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       else { checarHabitos(); avisar(tipo==='minimo' ? L('O mínimo também conta.','The minimum counts too.','El mínimo también cuenta.','Minimum quoque valet.') : L('Hábito cumprido.','Habit done.','Hábito cumplido.','Factum.')); }
       return;
     }
-    if (e.target.closest('[data-hab-depois]')){ lsSet('ora-hab-lemb-'+eu, hoje+'|'+habSlot()); document.getElementById('hab-card').hidden = true; }
+    if (e.target.closest('[data-hab-depois]')){ lsSet('ora-hab-lemb-'+eu, hoje+'|'+habSlot()); document.getElementById('hab-card').hidden = true; return; }
+    var mn = e.target.closest('[data-hab-min]');
+    if (mn){ lsSet('ora-hab-min-'+eu, mn.getAttribute('data-hab-min')==='1' ? '1' : ''); checarHabitos(); var f = document.querySelector('#hab-card [data-hab-min]'); if (f) f.focus(); }
   });
   setInterval(checarHabitos, 30000);
   function abrirRevisao(){
