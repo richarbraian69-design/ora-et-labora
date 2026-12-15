@@ -199,6 +199,22 @@ app.delete('/api/anexos/:id', exigir, rota((req, res) => {
   res.json({ ok: true });
 }));
 
+/* Drive: enviar arquivo (antes do leitor de JSON; o tipo real vem em X-Tipo) */
+app.post('/api/drive/enviar', exigir, express.raw({ type: () => true, limit: '100mb' }), rota(async (req, res) => {
+  if (!Buffer.isBuffer(req.body) || !req.body.length) throw new Erro('Arquivo vazio.');
+  const pasta = req.query.pasta ? drvIdOk(req.query.pasta) : req.query.cliente ? await drvPastaCliente(String(req.query.cliente), req.u) : await drvRaiz();
+  if (req.query.pasta) await drvDentro(pasta, req.u);
+  const nome = (() => { try { return decodeURIComponent(req.get('X-Nome') || '') || 'arquivo'; } catch (e) { return 'arquivo'; } })().slice(0, 200);
+  const tipo = /^[\w.+-]+\/[\w.+-]+$/.test(req.get('X-Tipo') || '') ? req.get('X-Tipo') : 'application/octet-stream';
+  const lim = 'ora' + crypto.randomBytes(12).toString('hex');
+  const corpo = Buffer.concat([
+    Buffer.from('--' + lim + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + JSON.stringify({ name: nome, parents: [pasta] }) + '\r\n--' + lim + '\r\nContent-Type: ' + tipo + '\r\n\r\n'),
+    req.body, Buffer.from('\r\n--' + lim + '--')
+  ]);
+  const f = await drv('/upload/drive/v3/files?uploadType=multipart&supportsAllDrives=true&fields=' + encodeURIComponent(DRV_CAMPOS), { method: 'POST', headers: { 'Content-Type': 'multipart/related; boundary=' + lim }, body: corpo });
+  res.json({ arquivo: drvResumo(f) });
+}));
+
 /* ---------- Reuniões gravadas: áudio em partes de ~5 min, transcritas no Groq ---------- */
 const GRAVACOES = path.join(DADOS, 'gravacoes');
 fs.mkdirSync(GRAVACOES, { recursive: true });
@@ -1336,6 +1352,224 @@ jarvis.delete('/missoes/:id/anexos/:aid', rota((req, res) => {
   res.json({ ok: true, removido: resumoAnexo(a), anexos: (m.anexos || []).length });
 }));
 app.use('/api/jarvis', jarvis);
+
+/* ---------- Google Drive: uma conta Google (a do administrador) ligada ao Ora ----------
+ * Variáveis no Railway: GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET (cliente OAuth "Aplicativo da Web").
+ * O token de acesso fica guardado no volume, criptografado com uma chave tirada do GOOGLE_CLIENT_SECRET.
+ * Quem não é administrador só enxerga a pasta "Ora et Labora" e as pastas ligadas aos clientes.
+ */
+const DRV_API = process.env.ORA_DRIVE_API || 'https://www.googleapis.com';
+const DRV_TOKEN_URL = process.env.ORA_DRIVE_TOKEN_URL || 'https://oauth2.googleapis.com/token';
+const DRV_ESCOPO = 'https://www.googleapis.com/auth/drive';
+const DRV_PASTA = 'application/vnd.google-apps.folder';
+const DRV_FORMATOS = {
+  pdf: ['application/pdf', 'pdf'], docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'docx'],
+  odt: ['application/vnd.oasis.opendocument.text', 'odt'], txt: ['text/plain', 'txt'], md: ['text/markdown', 'md'],
+  xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'xlsx'], ods: ['application/x-vnd.oasis.opendocument.spreadsheet', 'ods'], csv: ['text/csv', 'csv'],
+  pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation', 'pptx'], png: ['image/png', 'png'], jpg: ['image/jpeg', 'jpg'], svg: ['image/svg+xml', 'svg']
+};
+const DRV_EXPORTA = {
+  'application/vnd.google-apps.document': ['pdf', 'docx', 'odt', 'txt', 'md'],
+  'application/vnd.google-apps.spreadsheet': ['pdf', 'xlsx', 'ods', 'csv'],
+  'application/vnd.google-apps.presentation': ['pdf', 'pptx', 'txt'],
+  'application/vnd.google-apps.drawing': ['pdf', 'png', 'jpg', 'svg']
+};
+const DRV_NOVOS = { documento: 'application/vnd.google-apps.document', planilha: 'application/vnd.google-apps.spreadsheet', apresentacao: 'application/vnd.google-apps.presentation' };
+const DRV_CAMPOS = 'id,name,mimeType,modifiedTime,size,webViewLink,iconLink,thumbnailLink,parents,lastModifyingUser(displayName,me),trashed';
+function driveConfigurado() { return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET); }
+function drvChave() { return crypto.createHash('sha256').update('ora-drive|' + String(process.env.GOOGLE_CLIENT_SECRET || '')).digest(); }
+function drvCifrar(t) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', drvChave(), iv), x = Buffer.concat([c.update(String(t), 'utf8'), c.final()]); return [iv, c.getAuthTag(), x].map(b => b.toString('base64url')).join('.'); }
+function drvDecifrar(s) { try { const [iv, tag, x] = String(s).split('.').map(p => Buffer.from(p, 'base64url')), d = crypto.createDecipheriv('aes-256-gcm', drvChave(), iv); d.setAuthTag(tag); return Buffer.concat([d.update(x), d.final()]).toString('utf8'); } catch (e) { return ''; } }
+function driveConectado() { return !!(driveConfigurado() && db.drive && db.drive.refresh && drvDecifrar(db.drive.refresh)); }
+function retornoDrive(req) { return (process.env.GOOGLE_REDIRECT_URI || (req.protocol + '://' + req.get('host') + '/api/drive/retorno')); }
+const drvEstados = new Map();
+let drvAcesso = { token: '', ate: 0 }, drvSobre = { em: 0, dados: null };
+async function drvTokenForm(campos) {
+  const r = await fetch(DRV_TOKEN_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ client_id: process.env.GOOGLE_CLIENT_ID, client_secret: process.env.GOOGLE_CLIENT_SECRET }, campos)).toString() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Erro(j.error === 'invalid_grant' ? 'A conexão com o Google expirou ou foi desfeita. O administrador precisa conectar o Drive de novo.' : 'O Google recusou o acesso (' + (j.error_description || j.error || r.status) + ').', 502); e.google = j.error; throw e; }
+  return j;
+}
+async function drvToken() {
+  if (!driveConectado()) throw new Erro('O Google Drive não está conectado.', 409);
+  if (drvAcesso.token && Date.now() < drvAcesso.ate - 60e3) return drvAcesso.token;
+  try {
+    const j = await drvTokenForm({ grant_type: 'refresh_token', refresh_token: drvDecifrar(db.drive.refresh) });
+    drvAcesso = { token: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 };
+    return drvAcesso.token;
+  } catch (e) { if (e.google === 'invalid_grant') { db.drive.refresh = ''; db.drive.caiu = new Date().toISOString(); gravar(); } throw e; }
+}
+async function drv(caminho, op) {
+  op = op || {};
+  const h = Object.assign({ Authorization: 'Bearer ' + await drvToken() }, op.headers || {});
+  const r = await fetch((/^https?:/.test(caminho) ? '' : DRV_API) + caminho, { method: op.method || 'GET', headers: h, body: op.body });
+  if (op.cru) { if (!r.ok) await drvFalha(r); return r; }
+  if (r.status === 204) return {};
+  if (!r.ok) await drvFalha(r);
+  return r.json();
+}
+async function drvFalha(r) {
+  const j = await r.json().catch(() => ({})), msg = (j.error && (j.error.message || j.error.status)) || ('erro ' + r.status);
+  if (r.status === 404) throw new Erro('Esse arquivo ou pasta não está mais no Drive.', 404);
+  if (r.status === 403 && /export.*(too large|limit)/i.test(msg)) throw new Erro('O Google só converte arquivos de até 10 MB. Baixe no formato original ou abra no Drive.', 413);
+  if (r.status === 401) drvAcesso = { token: '', ate: 0 };
+  throw new Erro('O Google Drive respondeu: ' + msg, r.status === 403 ? 403 : 502);
+}
+function drvQ(s) { return "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'"; }
+const DRV_LISTA_PARAMS = '&supportsAllDrives=true&includeItemsFromAllDrives=true';
+async function drvAcharOuCriarPasta(nome, pai) {
+  const q = 'name = ' + drvQ(nome) + ' and mimeType = ' + drvQ(DRV_PASTA) + ' and ' + drvQ(pai) + ' in parents and trashed = false';
+  const l = await drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&fields=files(id,name)&pageSize=1' + DRV_LISTA_PARAMS);
+  if (l.files && l.files[0]) return l.files[0].id;
+  const c = await drv('/drive/v3/files?fields=id&supportsAllDrives=true', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nome, mimeType: DRV_PASTA, parents: [pai] }) });
+  return c.id;
+}
+async function drvRaiz() {
+  if (db.drive.raiz) {
+    try { const f = await drv('/drive/v3/files/' + encodeURIComponent(db.drive.raiz) + '?fields=id,trashed&supportsAllDrives=true'); if (!f.trashed) return db.drive.raiz; } catch (e) { if (e.status !== 404) throw e; }
+  }
+  db.drive.raiz = await drvAcharOuCriarPasta(process.env.ORA_DRIVE_PASTA || 'Ora et Labora', 'root'); gravar();
+  return db.drive.raiz;
+}
+function drvPastas() { db.drive = db.drive || {}; db.drive.pastas = db.drive.pastas || {}; return db.drive.pastas; }
+async function drvPastaCliente(tid, u) {
+  const t = itensVisiveis('tags', u).find(x => x && x.id === tid);
+  if (!t) throw new Erro('Cliente não encontrado.', 404);
+  const p = drvPastas()[tid];
+  if (p && p.id) {
+    try { const f = await drv('/drive/v3/files/' + encodeURIComponent(p.id) + '?fields=id,trashed&supportsAllDrives=true'); if (!f.trashed) return p.id; } catch (e) { if (e.status !== 404) throw e; }
+    if (p.vinculada) throw new Erro('A pasta ligada a ' + t.nome + ' não existe mais no Drive. Ligue outra pasta.', 404);
+  }
+  const fid = await drvAcharOuCriarPasta(String(t.nome).slice(0, 120), await drvRaiz());
+  drvPastas()[tid] = { id: fid }; gravar();
+  return fid;
+}
+/* quem não é administrador só mexe dentro da pasta do Ora ou das pastas dos clientes */
+const drvPermitidos = new Map();
+async function drvDentro(fid, u) {
+  if (u.admin) return true;
+  const raizes = new Set([db.drive.raiz].concat(Object.values(drvPastas()).map(p => p.id)).filter(Boolean));
+  let atual = fid;
+  for (let n = 0; n < 15 && atual; n++) {
+    if (raizes.has(atual)) return true;
+    const c = drvPermitidos.get(atual); if (c && Date.now() - c < 10 * 60e3) return true;
+    let f;
+    try { f = await drv('/drive/v3/files/' + encodeURIComponent(atual) + '?fields=parents&supportsAllDrives=true'); } catch (e) { if (n && e.status === 404) break; throw e; }
+    atual = f.parents && f.parents[0];
+    if (atual && raizes.has(atual)) { drvPermitidos.set(fid, Date.now()); return true; }
+  }
+  throw new Erro('Esse arquivo está fora das pastas do Ora no Drive.', 403);
+}
+function drvIdOk(v) { if (!/^[\w-]{10,200}$/.test(String(v || ''))) throw new Erro('Arquivo inválido.'); return String(v); }
+function drvResumo(f) {
+  return { id: f.id, nome: f.name, mime: f.mimeType, pasta: f.mimeType === DRV_PASTA, em: f.modifiedTime || null, tam: f.size ? Number(f.size) : null, link: f.webViewLink || '',
+    por: f.lastModifyingUser ? (f.lastModifyingUser.me ? 'Você' : f.lastModifyingUser.displayName || '') : '', formatos: DRV_EXPORTA[f.mimeType] || [], google: /^application\/vnd\.google-apps\./.test(f.mimeType) && f.mimeType !== DRV_PASTA,
+    previa: !!(DRV_EXPORTA[f.mimeType] || /^(application\/pdf|image\/(png|jpe?g|gif|webp)|text\/plain)$/.test(f.mimeType)) };
+}
+function nomeArquivoSeguro(n) { return String(n || 'arquivo').replace(/[\/\\:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 180) || 'arquivo'; }
+
+app.get('/api/drive/estado', exigir, rota(async (req, res) => {
+  const base = { configurado: driveConfigurado(), conectado: driveConectado(), admin: !!req.u.admin, retorno: req.u.admin ? retornoDrive(req) : undefined };
+  if (!base.conectado) return res.json(Object.assign(base, { caiu: !!(db.drive && db.drive.caiu) }));
+  if (!drvSobre.dados || Date.now() - drvSobre.em > 10 * 60e3) {
+    try { const a = await drv('/drive/v3/about?fields=user(emailAddress,displayName),storageQuota(limit,usage)'); drvSobre = { em: Date.now(), dados: a }; } catch (e) { if (!driveConectado()) return res.json(Object.assign(base, { conectado: false, caiu: true })); }
+  }
+  const a = drvSobre.dados || {}, q = a.storageQuota || {};
+  res.json(Object.assign(base, { email: (a.user && a.user.emailAddress) || db.drive.email || '', usado: q.usage ? Number(q.usage) : null, limite: q.limit ? Number(q.limit) : null,
+    raiz: db.drive.raiz || null, pastas: Object.fromEntries(Object.entries(drvPastas()).map(([k, v]) => [k, { id: v.id, vinculada: !!v.vinculada }])) }));
+}));
+app.get('/api/drive/conectar', exigir, exigirAdmin, (req, res) => {
+  if (!driveConfigurado()) return res.status(409).type('text').send('Faltam as variáveis GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET no Railway.');
+  const st = crypto.randomBytes(18).toString('base64url');
+  drvEstados.set(st, { uid: req.u.id, em: Date.now() });
+  for (const [k, v] of drvEstados) if (Date.now() - v.em > 15 * 60e3) drvEstados.delete(k);
+  const q = new URLSearchParams({ client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: retornoDrive(req), response_type: 'code', scope: DRV_ESCOPO, access_type: 'offline', prompt: 'consent', include_granted_scopes: 'true', state: st });
+  res.redirect('https://accounts.google.com/o/oauth2/v2/auth?' + q.toString());
+});
+app.get('/api/drive/retorno', rota(async (req, res) => {
+  const u = usuarioDe(req), st = drvEstados.get(String(req.query.state || ''));
+  const voltar = m => res.redirect('/?drive=' + encodeURIComponent(m));
+  if (!u || !u.admin || !st || st.uid !== u.id || Date.now() - st.em > 15 * 60e3) return voltar('expirou');
+  drvEstados.delete(String(req.query.state));
+  if (req.query.error || !req.query.code) return voltar('recusado');
+  const j = await drvTokenForm({ grant_type: 'authorization_code', code: String(req.query.code), redirect_uri: retornoDrive(req) });
+  if (!j.refresh_token) return voltar('semtoken');
+  if (!String(j.scope || '').split(' ').includes(DRV_ESCOPO)) return voltar('escopo');
+  db.drive = Object.assign(db.drive || {}, { refresh: drvCifrar(j.refresh_token), por: u.id, em: new Date().toISOString(), caiu: null });
+  drvAcesso = { token: j.access_token, ate: Date.now() + (j.expires_in || 3600) * 1000 }; drvSobre = { em: 0, dados: null };
+  try { const a = await drv('/drive/v3/about?fields=user(emailAddress)'); db.drive.email = a.user && a.user.emailAddress || ''; await drvRaiz(); } catch (e) { console.error('[drive]', e.message); }
+  gravar(); voltar('ok');
+}));
+app.post('/api/drive/desconectar', exigir, exigirAdmin, rota(async (req, res) => {
+  const t = db.drive && db.drive.refresh && drvDecifrar(db.drive.refresh);
+  if (t) await fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'token=' + encodeURIComponent(t) }).catch(() => {});
+  if (db.drive) { db.drive.refresh = ''; db.drive.caiu = null; }
+  drvAcesso = { token: '', ate: 0 }; drvSobre = { em: 0, dados: null }; gravar();
+  res.json({ ok: true });
+}));
+/* lista: ?cliente=<id> (cria a pasta do cliente se faltar), ?pasta=<id> (subpasta) ou nada (a pasta geral do Ora) */
+app.get('/api/drive/arquivos', exigir, rota(async (req, res) => {
+  let pasta;
+  if (req.query.pasta) { pasta = drvIdOk(req.query.pasta); await drvDentro(pasta, req.u); }
+  else if (req.query.cliente) pasta = await drvPastaCliente(String(req.query.cliente), req.u);
+  else pasta = await drvRaiz();
+  const q = drvQ(pasta) + ' in parents and trashed = false';
+  const [info, l] = await Promise.all([
+    drv('/drive/v3/files/' + encodeURIComponent(pasta) + '?fields=id,name,webViewLink,parents&supportsAllDrives=true'),
+    drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&orderBy=' + encodeURIComponent('folder,modifiedTime desc') + '&pageSize=300&fields=' + encodeURIComponent('files(' + DRV_CAMPOS + ')') + DRV_LISTA_PARAMS)
+  ]);
+  res.json({ pasta: { id: info.id, nome: info.name, link: info.webViewLink || '' }, arquivos: (l.files || []).map(drvResumo) });
+}));
+app.get('/api/drive/arquivo/:id', exigir, rota(async (req, res) => {
+  const fid = drvIdOk(req.params.id); await drvDentro(fid, req.u);
+  res.json({ arquivo: drvResumo(await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=' + encodeURIComponent(DRV_CAMPOS) + '&supportsAllDrives=true')) });
+}));
+async function drvEntregar(req, res, inline) {
+  const fid = drvIdOk(req.params.id); await drvDentro(fid, req.u);
+  const f = await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=id,name,mimeType,size&supportsAllDrives=true');
+  if (f.mimeType === DRV_PASTA) throw new Erro('Pastas não são baixadas uma a uma. Abra a pasta e baixe os arquivos.');
+  const exporta = DRV_EXPORTA[f.mimeType];
+  let fmt = String(req.query.fmt || (inline ? 'pdf' : exporta ? 'pdf' : 'original')).toLowerCase(), r, nome = nomeArquivoSeguro(f.name), tipo;
+  if (exporta) {
+    if (fmt === 'original' || !exporta.includes(fmt)) fmt = exporta[0];
+    tipo = DRV_FORMATOS[fmt][0];
+    r = await drv('/drive/v3/files/' + encodeURIComponent(fid) + '/export?mimeType=' + encodeURIComponent(tipo), { cru: true });
+    if (!new RegExp('\\.' + DRV_FORMATOS[fmt][1] + '$', 'i').test(nome)) nome += '.' + DRV_FORMATOS[fmt][1];
+  } else {
+    if (/^application\/vnd\.google-apps\./.test(f.mimeType)) throw new Erro('Esse tipo de arquivo do Google só abre no Drive.');
+    tipo = f.mimeType || 'application/octet-stream';
+    r = await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?alt=media&supportsAllDrives=true', { cru: true });
+  }
+  const mostrar = inline && /^(application\/pdf|image\/(png|jpe?g|gif|webp)|text\/plain)/.test(tipo);
+  res.set('Content-Type', mostrar ? tipo : (inline ? 'application/octet-stream' : tipo));
+  res.set('Content-Disposition', (mostrar ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(nome));
+  if (tipo !== 'application/pdf') res.set('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
+  res.set('Cache-Control', 'private, max-age=120');
+  const tam = r.headers.get('content-length'); if (tam) res.set('Content-Length', tam);
+  require('stream').Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
+}
+app.get('/api/drive/baixar/:id', exigir, rota((req, res) => drvEntregar(req, res, false)));
+app.get('/api/drive/ver/:id', exigir, rota((req, res) => drvEntregar(req, res, true)));
+app.post('/api/drive/novo', exigir, rota(async (req, res) => {
+  const b = req.body || {}, mime = DRV_NOVOS[b.tipo];
+  if (!mime) throw new Erro('Tipo inválido.');
+  const pasta = b.pasta ? drvIdOk(b.pasta) : b.cliente ? await drvPastaCliente(String(b.cliente), req.u) : await drvRaiz();
+  if (b.pasta) await drvDentro(pasta, req.u);
+  const nome = texto(b.nome, 200) || ({ documento: 'Documento sem título', planilha: 'Planilha sem título', apresentacao: 'Apresentação sem título' })[b.tipo];
+  const f = await drv('/drive/v3/files?supportsAllDrives=true&fields=' + encodeURIComponent(DRV_CAMPOS), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nome, mimeType: mime, parents: [pasta] }) });
+  res.json({ arquivo: drvResumo(f) });
+}));
+app.post('/api/drive/ligar-pasta', exigir, exigirAdmin, rota(async (req, res) => {
+  const b = req.body || {}, t = itensVisiveis('tags', req.u).find(x => x && x.id === b.cliente);
+  if (!t) throw new Erro('Cliente não encontrado.', 404);
+  if (!b.url) { delete drvPastas()[t.id]; gravar(); return res.json({ ok: true }); }
+  const m = /folders\/([\w-]{10,})/.exec(String(b.url)) || /[?&]id=([\w-]{10,})/.exec(String(b.url)) || /^([\w-]{10,})$/.exec(String(b.url).trim());
+  if (!m) throw new Erro('Cole o link de uma pasta do Google Drive (drive.google.com/drive/folders/...).');
+  const f = await drv('/drive/v3/files/' + encodeURIComponent(m[1]) + '?fields=id,name,mimeType,trashed&supportsAllDrives=true');
+  if (f.mimeType !== DRV_PASTA || f.trashed) throw new Erro('Esse link não é de uma pasta.');
+  drvPastas()[t.id] = { id: f.id, vinculada: true }; drvPermitidos.clear(); gravar();
+  res.json({ ok: true, pasta: { id: f.id, nome: f.name } });
+}));
 
 app.use((req, res) => res.status(404).type('text').send('Página não encontrada.'));
 app.listen(PORTA, () => {

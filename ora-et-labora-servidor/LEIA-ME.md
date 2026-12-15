@@ -130,7 +130,19 @@ Depois abra <http://localhost:3000>.
 
 ## Google Drive na versão de servidor
 
-Na versão publicada pelo Claude, o botão **Do Google Drive** busca arquivos direto no seu Drive. No servidor próprio, essa busca depende da conexão do Claude, que não existe lá. Por isso, o botão vira **colar link do Drive**: abra o arquivo no Drive, copie o link e cole. O anexo fica clicável para toda a equipe, conforme as permissões do arquivo no Drive.
+A aba **Drive** mostra os arquivos do Google Drive por cliente: ver, baixar (Docs em PDF, Word, ODT ou texto; Planilhas em PDF, Excel, ODS ou CSV; Apresentações em PDF ou PowerPoint), criar documento ou planilha, enviar arquivo e anexar a uma missão. Os anexos do Drive nas missões também ganham o botão de baixar.
+
+Uma conta Google só (a do administrador) fica ligada ao servidor. O Ora cria nela a pasta **Ora et Labora**, com uma pasta para cada cliente. Um cliente pode usar uma pasta que já existe: na aba Drive, abra o cliente e clique em **Ligar pasta existente**. Quem não é administrador só enxerga a pasta do Ora e as pastas ligadas aos clientes.
+
+Para ligar:
+
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto e ative a **Google Drive API**.
+2. Em **Tela de consentimento OAuth** (ou "Google Auth Platform"), escolha **Externo**, preencha o nome do app e o seu e-mail e depois clique em **Publicar app** (em modo de teste a conexão cai a cada 7 dias). O Google vai avisar que o app não foi verificado: na hora de conectar, clique em **Avançado** e continue.
+3. Em **Credenciais**, crie um **ID do cliente OAuth** do tipo **Aplicativo da Web**. Em "URIs de redirecionamento autorizados", coloque o endereço que a aba Drive mostra (é o endereço do Ora seguido de `/api/drive/retorno`).
+4. No Railway, em **Variables**, crie `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` com os valores gerados.
+5. Abra a aba **Drive** como administrador e clique em **Conectar Google Drive**.
+
+O acesso fica guardado no volume, criptografado com o `GOOGLE_CLIENT_SECRET`. Para desfazer, use **Desconectar** na aba Drive.
 
 ## Porta do JARVIS (assistente do Mac)
 

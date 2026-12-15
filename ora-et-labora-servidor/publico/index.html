@@ -2022,6 +2022,75 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .nota-add-geral{padding-top:12px}
 .nota-add-geral input{flex:1}
 @media (max-width:640px){ .nota-linha{flex-wrap:wrap} .nota-vinc{max-width:100%;flex:1} .nota-add-geral{flex-wrap:wrap} }
+/* ---------- Drive ---------- */
+.dv-grade{display:grid;grid-template-columns:220px minmax(0,1.35fr) minmax(0,1fr);gap:12px;align-items:start}
+.dv-pastas,.dv-lista,.dv-previa{background:var(--painel);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:8px}
+.dv-pastas{display:grid;gap:2px}
+.dv-pasta{display:flex;align-items:center;gap:9px;width:100%;min-height:38px;padding:6px 10px;border:0;border-radius:10px;background:transparent;color:var(--tx2);font:inherit;font-size:13.5px;text-align:left;cursor:pointer;transition:background .15s}
+.dv-pasta span:not(.ponto){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-pasta:hover{background:var(--painel-2);color:var(--tx)}
+.dv-pasta[aria-current="true"]{background:var(--bloco);color:var(--bloco-tx);font-weight:650}
+.dv-pasta[aria-current="true"] .dv-ico path{fill:#555}
+.dv-pasta small{color:var(--tx3);font-size:11px}
+.dv-ico{width:18px;height:20px;flex:none}
+.dv-status{display:grid;gap:6px;margin-top:10px;padding:12px;background:var(--painel-2);border-radius:12px;font-size:12px;color:var(--tx3)}
+.dv-status small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-status .btn{justify-self:start;margin-top:4px}
+.dv-on{display:flex;align-items:center;gap:7px;color:var(--tx);font-weight:600}
+.dv-on::before{content:"";width:8px;height:8px;border-radius:50%;background:#30D158}
+.dv-uso{height:5px;border-radius:3px;background:#3A3A3C;overflow:hidden}
+.dv-uso i{display:block;height:100%;background:var(--bloco)}
+.dv-perigo{color:#FF453A!important}
+.dv-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:6px 8px 10px}
+.dv-trilha{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-width:0;font-weight:650}
+.dv-trilha button{border:0;background:none;color:var(--tx);font:inherit;padding:2px 4px;border-radius:6px;cursor:pointer}
+.dv-trilha button:not(:last-child){color:var(--tx3);font-weight:500}
+.dv-trilha button:hover{background:var(--painel-2)}
+.dv-trilha i{color:var(--tx3);font-style:normal}
+.dv-cab .link{font-size:12.5px}
+.dv-ligar-btn{border:0;background:none;font:inherit;cursor:pointer;padding:0}
+.dv-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 8px 10px}
+.dv-form .campo{flex:1 1 200px;min-width:0}
+.dv-arqs{display:grid;gap:2px}
+.dv-arq{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:7px 10px;border:0;border-radius:11px;background:transparent;color:var(--tx);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.dv-arq:hover{background:var(--painel-2)}
+.dv-arq.on{background:#2C2C2E}
+.dv-arq .dv-ico{width:22px;height:26px}
+.dv-arq-t{flex:1;min-width:0;display:grid;gap:2px}
+.dv-arq-t b{font-weight:550;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-arq-t small{color:var(--tx3);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-seta{color:var(--tx3);font-size:18px}
+.dv-previa{display:grid;gap:12px;padding:12px;position:sticky;top:12px}
+.dv-previa .vazio{margin:8px}
+.dv-prev-cab{display:flex;align-items:center;gap:8px;min-width:0}
+.dv-prev-cab b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-frame{width:100%;height:min(62vh,560px);border:0;border-radius:10px;background:#fff}
+.dv-sem{display:grid;place-items:center;align-content:center;gap:10px;height:200px;background:var(--painel-2);color:var(--tx3);font-size:13px;text-align:center;padding:16px}
+.dv-sem .dv-ico{width:34px;height:40px}
+.dv-prev-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}
+.dv-abrir,.dv-conectar{background:var(--laranja)!important;color:#000!important;border:0!important}
+.dv-abrir:hover,.dv-conectar:hover{background:#FFB340!important}
+.dv-conectar{justify-self:start;gap:8px}
+.dv-conectar svg{width:17px;height:17px}
+.dv-baixar{position:relative}
+.dv-baixar summary{list-style:none;gap:6px}
+.dv-baixar summary::-webkit-details-marker{display:none}
+.dv-baixar summary svg{width:16px;height:16px}
+.dv-menu{position:absolute;z-index:30;top:calc(100% + 6px);right:0;min-width:200px;display:grid;gap:2px;padding:6px;background:var(--painel-2);border:1px solid rgba(255,255,255,.14);border-radius:12px;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+.dv-menu a,.dv-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--tx);font:inherit;font-size:13px;text-align:left;text-decoration:none;cursor:pointer}
+.dv-menu a:hover,.dv-menu button:hover{background:rgba(255,255,255,.08)}
+.dv-anexar{display:grid;gap:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.08)}
+.dv-anexar .dv-form{padding:0}
+.dv-aviso{display:grid;gap:10px;max-width:720px;padding:20px 22px}
+.dv-aviso h4{margin:0;font-size:16px}
+.dv-aviso p,.dv-aviso li{color:var(--tx2);line-height:1.55;margin:0}
+.dv-aviso ol{margin:0;padding-left:20px;display:grid;gap:8px}
+.dv-aviso code{background:var(--painel-2);border-radius:6px;padding:1px 6px;font-size:12.5px;color:var(--tx)}
+.dv-uri{display:block;margin-top:6px;padding:8px 10px!important;word-break:break-all;user-select:all}
+.anexo .dv-baixar .dv-menu{right:0;left:auto}
+@media (max-width:1100px){.dv-grade{grid-template-columns:200px minmax(0,1fr)}.dv-previa{grid-column:1/-1;position:static}}
+@media (max-width:700px){.dv-grade{grid-template-columns:minmax(0,1fr)}.dv-pastas{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dv-status{grid-column:1/-1}.dv-frame{height:58vh}}
+.dv-rot{font-size:12px;color:var(--tx3);font-weight:600}
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -2212,6 +2281,11 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         <section id="vista-clientes" class="cli-vista" hidden>
           <div class="barra-lista"><h3 class="rotulo-vista">Clientes</h3><div class="barra-dir"><input class="campo cli-busca" id="cli-busca" type="search" placeholder="Buscar cliente" aria-label="Buscar cliente"><button class="btn btn-claro btn-p" type="button" data-cli-novo>Novo cliente</button></div></div>
           <div class="cli-grade" id="cli-grade"></div>
+        </section>
+
+        <section id="vista-drive" class="dv-vista" hidden data-sem-tr>
+          <div class="barra-lista"><h3 class="rotulo-vista">Drive</h3><div class="barra-dir" id="dv-acoes"></div></div>
+          <div id="dv-corpo"></div>
         </section>
 
         <section id="vista-criativos" class="pl-vista" style="display:grid;gap:14px" hidden data-sem-tr>
@@ -3809,6 +3883,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 
   function svgIcone(d, w){ return '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="'+(w||1.5)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
   var ICONES = {
+    drive:'<path d="M7.2 3.5h5.6l4.7 8.2-2.8 4.8H5.3L2.5 11.7z"/><path d="M7.2 3.5l5.5 9.6M12.8 3.5L7.3 13.1M2.5 11.7h15"/>',
     clientes:'<rect x="3" y="6.5" width="14" height="10" rx="2"/><path d="M7.5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 12.5 5v1.5M3 11h14"/>',
     hoje:'<circle cx="10" cy="10" r="3.4"/><path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M4.7 15.3L6 14M14 6l1.3-1.3"/>',
     todas:'<path d="M7.5 5.5h9M7.5 10h9M7.5 14.5h9"/><circle cx="4" cy="5.5" r=".9" fill="currentColor"/><circle cx="4" cy="10" r=".9" fill="currentColor"/><circle cx="4" cy="14.5" r=".9" fill="currentColor"/>',
@@ -3827,7 +3902,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   };
   var VISTAS = [ ['hoje','Hoje','Missões de hoje'], ['todas','Todas as missões','Todas as missões'], ['atrasadas','Atrasadas','Atrasadas'],
     ['proximas','Próximos dias','Próximos dias'], ['cumpridas','Cumpridas','Cumpridas'], ['aprovar','Para aprovar','Aprovações'], ['agenda','Agenda','Agenda'], ['reunioes','Reuniões','Histórico de reuniões'],
-    ['clientes','Clientes','Clientes'], ['criativos','Criativos','Controle de copies das Dras'], ['pessoal','Minha área','Minha área'], ['ajustes','Ajustes','Ajustes'] ];
+    ['clientes','Clientes','Clientes'], ['drive','Drive','Google Drive'], ['criativos','Criativos','Controle de copies das Dras'], ['pessoal','Minha área','Minha área'], ['ajustes','Ajustes','Ajustes'] ];
   var I_REPETE = svgIcone('<path d="M4 8.5A6 6 0 0 1 15 6.2M16 11.5A6 6 0 0 1 5 13.8"/><path d="M15.5 3v3.4h-3.4M4.5 17v-3.4h3.4"/>',1.6);
   var I_ESCUDO = svgIcone(ICONES.aprovar,1.6), I_CADEADO = svgIcone(ICONES.pessoal,1.6);
   var CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
@@ -4138,6 +4213,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (e.target.closest('[data-ver-reun-feitas]')){ verReunFeitas = !verReunFeitas; lsSet('ora-ver-reun-feitas', verReunFeitas ? '1' : ''); render(); return; }
   });
   var vista='hoje', filtro='todos', filtroTag=null, busca='', abertas={}, editandoSub=null, movendo=null, tagueando=null, ultimaNova=null, formTags=[], reuniaoTags=[], reuniaoPessoas=[], editandoReuniao=null;
+  var drvRetorno = (/[?&]drive=(\w+)/.exec(location.search)||[])[1]; if (drvRetorno){ vista = 'drive'; try { history.replaceState(null, '', location.pathname+location.hash); } catch(e){} }
   var pedindoAjuste=null, editandoAjuste=null, areaSel=null, buscaCri='';
   var hoje = iso(new Date()), mesAgenda = new Date(), diaSel = hoje;
   mesAgenda.setDate(1);
@@ -4390,7 +4466,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function htmlAnexos(lista, chave, comBotao){
     var h = (lista||[]).map(function(a){
       if (a.tipo==='drive'){
-        return '<div class="anexo"><span class="anexo-ico drive">'+I_DRIVE+'</span><span class="anexo-info"><a class="anexo-nome" href="'+esc(a.url)+'" target="_blank" rel="noopener" title="Abrir no Google Drive">'+esc(a.nome)+'</a><span class="anexo-tam">'+esc(tipoDrive(a.mime))+' · Google Drive</span></span><span></span>'+
+        return '<div class="anexo"><span class="anexo-ico drive">'+I_DRIVE+'</span><span class="anexo-info"><a class="anexo-nome" href="'+esc(a.url)+'" target="_blank" rel="noopener" title="Abrir no Google Drive">'+esc(a.nome)+'</a><span class="anexo-tam">'+esc(tipoDrive(a.mime))+' · Google Drive</span></span>'+(SERVIDOR && /^g[\w-]{10,}$/.test(a.id) ? menuBaixarDrive(a.id.slice(1), a.mime, a.nome, true) : '<span></span>')+
           '<button class="icone-btn" type="button" data-anexo-del="'+chave+'|'+a.id+'" aria-label="Remover '+esc(a.nome)+'" title="Remover">×</button></div>';
       }
       return '<div class="anexo">'+(ehImagem(a) ? '<button class="anexo-thumb" type="button" data-anexo-ver="'+a.id+'" aria-label="Ver '+esc(a.nome)+'"><img data-anexo-img="'+a.id+'"'+(a.srv?' data-srv':'')+' alt=""></button>' : '<span class="anexo-ico">'+esc(extensao(a.nome))+'</span>')+
@@ -4585,7 +4661,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   var qtdNav = {};
   function nomeVista(v){ return v[0]==='cidade' ? L('Sítio','Farm','Granja','Villa') : v[1]; }
   /* ---------- Celular: barra de baixo (Hoje, Missões, Agenda, Minha área, Novo) ---------- */
-  var VISTAS_MENU_INF = ['todas','atrasadas','proximas','cumpridas','aprovar','reunioes','clientes','criativos','cidade'];
+  var VISTAS_MENU_INF = ['todas','atrasadas','proximas','cumpridas','aprovar','reunioes','clientes','drive','criativos','cidade'];
   function renderBarraInf(){
     var bi = document.getElementById('barra-inf'); if (!bi) return;
     var it = function(k, ic, nome, atual){ return '<button type="button" data-inf="'+k+'" aria-current="'+atual+'">'+ic+'<span>'+nome+'</span></button>'; };
@@ -6578,6 +6654,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('vista-ajustes').hidden = vista!=='ajustes';
     document.getElementById('vista-criativos').hidden = vista!=='criativos';
     document.getElementById('vista-clientes').hidden = vista!=='clientes';
+    document.getElementById('vista-drive').hidden = vista!=='drive';
     document.getElementById('vista-reunioes').hidden = vista!=='reunioes';
     document.getElementById('vista-pessoal').hidden = vista!=='pessoal';
     var rot = ''; VISTAS.forEach(function(v){ if (v[0]===vista) rot = v[2]; });
@@ -6591,6 +6668,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     else if (vista==='ajustes' && !document.getElementById('vista-ajustes').contains(document.activeElement)) renderAjustes();
     else if (vista==='criativos') renderPlanilha();
     else if (vista==='clientes') renderClientes();
+    else if (vista==='drive') renderDrive();
     else if (vista==='reunioes') renderReunioes();
     else if (vista==='pessoal') renderPessoal();
   }
@@ -6627,6 +6705,168 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (e.target.closest('[data-cli-novo]')){ vista = 'ajustes'; render(); setTimeout(function(){ var c = document.querySelector('#vista-ajustes input[placeholder="Novo cliente"]'); if (c){ c.scrollIntoView({block:'center'}); c.focus(); } }, 80); }
   });
   document.getElementById('cli-busca').addEventListener('input', function(e){ cliBusca = e.target.value; renderClientes(); });
+  /* ---------- Drive: arquivos do Google Drive por cliente (a conta Google fica ligada no servidor) ---------- */
+  var DRV = {est:null, carregandoEst:false, cli:null, caminho:[], lista:null, pastaInfo:null, carregando:false, erro:'', sel:null, novo:null, enviando:0, ligar:false, seq:0};
+  var DRV_FMT = {pdf:'PDF', docx:'Word (.docx)', odt:'OpenDocument (.odt)', txt:'Texto (.txt)', md:'Markdown (.md)', xlsx:'Excel (.xlsx)', ods:'OpenDocument (.ods)', csv:'CSV (primeira aba)', pptx:'PowerPoint (.pptx)', png:'Imagem PNG', jpg:'Imagem JPG', svg:'SVG', original:'Arquivo original'};
+  var DRV_RETORNOS = {ok:'Google Drive conectado.', recusado:'A conexão com o Google foi cancelada.', expirou:'O pedido de conexão expirou. Tente de novo.', semtoken:'O Google não liberou o acesso contínuo. Tente conectar de novo.', escopo:'É preciso marcar a permissão de acesso ao Drive na tela do Google.'};
+  function formatosDrive(mime){ mime = mime||''; return /folder/.test(mime) ? [] : /document/.test(mime) ? ['pdf','docx','odt','txt'] : /spreadsheet/.test(mime) ? ['pdf','xlsx','ods','csv'] : /presentation/.test(mime) ? ['pdf','pptx'] : /drawing/.test(mime) ? ['pdf','png','jpg'] : ['original']; }
+  function corDrive(mime){ mime = mime||''; return /folder/.test(mime) ? '#8E8E93' : /document|word|text\//.test(mime) ? '#4285F4' : /spreadsheet|excel|csv/.test(mime) ? '#0F9D58' : /presentation|powerpoint/.test(mime) ? '#F4B400' : /pdf/.test(mime) ? '#EA4335' : /image/.test(mime) ? '#AF52DE' : /video|audio/.test(mime) ? '#FF453A' : '#8E8E93'; }
+  function icoDrive(mime){
+    if (/folder/.test(mime||'')) return '<svg class="dv-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="#8E8E93"/></svg>';
+    return '<svg class="dv-ico" viewBox="0 0 24 28" aria-hidden="true"><path d="M3 1h12l6 6v19a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1z" fill="'+corDrive(mime)+'"/><path d="M15 1v6h6" fill="#000" fill-opacity=".25"/></svg>';
+  }
+  function quandoDrive(iso){ if (!iso) return ''; var d = new Date(iso), h0 = new Date(); h0.setHours(0,0,0,0); return d>=h0 ? 'hoje, '+d.toLocaleTimeString(LOCALES[LANG]||'pt-BR',{hour:'2-digit',minute:'2-digit'}) : d>=h0-864e5 ? 'ontem' : fmt(d, d.getFullYear()===h0.getFullYear() ? {day:'numeric',month:'short'} : {day:'numeric',month:'short',year:'numeric'}); }
+  function tamDrive(b){ var v = function(x){ return (x<10 ? x.toFixed(1) : Math.round(x).toString()).replace('.',','); }; return b<1048576 ? Math.max(1,Math.round(b/1024))+' KB' : b<1073741824 ? v(b/1048576)+' MB' : b<1099511627776 ? v(b/1073741824)+' GB' : v(b/1099511627776)+' TB'; }
+  function menuBaixarDrive(id, mime, nome, viaFetch){
+    var fs = formatosDrive(mime); if (!fs.length) return '';
+    return '<details class="dv-baixar"><summary class="'+(viaFetch?'icone-btn':'btn btn-claro')+'" title="Baixar" aria-label="Baixar '+esc(nome||'')+'">'+I_BAIXAR+(viaFetch?'':'Baixar ▾')+'</summary><div class="dv-menu">'+
+      fs.map(function(f){ var u = '/api/drive/baixar/'+encodeURIComponent(id)+'?fmt='+f; return viaFetch ? '<button type="button" data-dv-dl="'+esc(u)+'" data-nome="'+esc(nome||'arquivo')+'">'+DRV_FMT[f]+'</button>' : '<a href="'+esc(u)+'" download>'+DRV_FMT[f]+'</a>'; }).join('')+'</div></details>';
+  }
+  function baixarDriveFetch(url, nome){
+    avisar('Baixando “'+nome+'”…');
+    fetch(url, {credentials:'same-origin'}).then(function(r){
+      if (!r.ok) return r.json().catch(function(){ return {}; }).then(function(j){ throw new Error(j.erro || 'Não consegui baixar.'); });
+      var cd = r.headers.get('Content-Disposition')||'', m = /filename\*=UTF-8''([^;]+)/.exec(cd);
+      return r.blob().then(function(b){ var a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = m ? decodeURIComponent(m[1]) : nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 4000); });
+    }).catch(function(e){ avisar(e.message); });
+  }
+  function carregarEstDrive(forcar){
+    if (!SERVIDOR || DRV.carregandoEst || (DRV.est && !forcar)) return;
+    DRV.carregandoEst = true;
+    api('GET','/api/drive/estado').then(function(j){ DRV.est = j; }).catch(function(e){ DRV.est = {erro:e.message}; })
+      .then(function(){ DRV.carregandoEst = false; if (DRV.est && DRV.est.conectado && !DRV.lista && !DRV.carregando) abrirPastaDrive(DRV.cli, null); else if (vista==='drive') renderDrive(); });
+  }
+  function abrirPastaDrive(cli, sub){
+    DRV.cli = cli; if (sub===null) DRV.caminho = []; else if (sub) DRV.caminho.push(sub);
+    var seq = ++DRV.seq, alvo = DRV.caminho.length ? DRV.caminho[DRV.caminho.length-1].id : null;
+    DRV.carregando = true; DRV.erro = ''; DRV.sel = null; DRV.novo = null; DRV.ligar = false; if (vista==='drive') renderDrive();
+    api('GET','/api/drive/arquivos'+(alvo ? '?pasta='+encodeURIComponent(alvo) : cli ? '?cliente='+encodeURIComponent(cli) : '')).then(function(j){
+      if (seq!==DRV.seq) return; DRV.lista = j.arquivos; DRV.pastaInfo = j.pasta;
+      var p = DRV.est && DRV.est.pastas; if (cli && !alvo && p && !p[cli]) p[cli] = {id:j.pasta.id};
+    }).catch(function(e){ if (seq!==DRV.seq) return; DRV.lista = []; DRV.erro = e.message; if (e.status===409) DRV.est = null; })
+      .then(function(){ if (seq!==DRV.seq) return; DRV.carregando = false; if (vista==='drive') renderDrive(); if (!DRV.est) carregarEstDrive(true); });
+  }
+  function destinoDrive(){ var a = DRV.caminho.length ? DRV.caminho[DRV.caminho.length-1].id : null; return a ? {pasta:a} : DRV.cli ? {cliente:DRV.cli} : {}; }
+  function missoesParaAnexar(){
+    var ms = state.missoes.filter(function(m){ return !m.feita && (!m.privada || m.dono===eu); });
+    var deste = DRV.cli ? ms.filter(function(m){ return temTag(m, DRV.cli); }) : [], outras = ms.filter(function(m){ return deste.indexOf(m)<0; });
+    var op = function(m){ return '<option value="'+esc(m.id)+'">'+esc(m.titulo)+(m.data ? ' · '+esc(fmt(paraData(m.data),{day:'numeric',month:'short'})) : '')+'</option>'; };
+    return '<option value="">'+L('Escolha a missão','Choose the mission','Elige la misión','Elige missionem')+'</option>'+
+      (deste.length ? '<optgroup label="'+esc(L('Deste cliente','This client','De este cliente','Huius clientis'))+'">'+deste.slice(0,150).map(op).join('')+'</optgroup>' : '')+
+      (outras.length ? '<optgroup label="'+esc(deste.length ? L('Outras missões','Other missions','Otras misiones','Aliae') : L('Missões abertas','Open missions','Misiones abiertas','Apertae'))+'">'+outras.slice(0,200).map(op).join('')+'</optgroup>' : '');
+  }
+  function renderDrive(){
+    var corpo = document.getElementById('dv-corpo'), acoes = document.getElementById('dv-acoes'); if (!corpo) return;
+    acoes.innerHTML = ''; var antes = corpo._h; corpo._h = null;
+    if (!SERVIDOR){ corpo.innerHTML = '<div class="painel dv-aviso"><h4>Google Drive</h4><p>A aba Drive funciona no Ora publicado, com a conta Google ligada no servidor. Aqui, no modo local, não há conexão.</p></div>'; return; }
+    var e = DRV.est;
+    if (!e){ corpo.innerHTML = '<p class="vazio">Conferindo a conexão com o Google Drive…</p>'; carregarEstDrive(); return; }
+    if (e.erro){ corpo.innerHTML = '<div class="painel dv-aviso"><p>'+esc(e.erro)+'</p><button class="btn btn-claro btn-p" type="button" data-dv-recarregar>Tentar de novo</button></div>'; return; }
+    if (!e.configurado){
+      corpo.innerHTML = '<div class="painel dv-aviso"><h4>Ligar o Google Drive</h4>'+(e.admin ?
+        '<p>Falta criar a chave do Google e colocar no Railway. Depois disso aparece aqui o botão para conectar a sua conta.</p><ol>'+
+        '<li>No Google Cloud Console, crie um projeto, ative a <b>Google Drive API</b> e configure a tela de consentimento (tipo Externo, depois <b>Publicar app</b>).</li>'+
+        '<li>Em Credenciais, crie um <b>ID do cliente OAuth</b> do tipo <b>Aplicativo da Web</b>, com este URI de redirecionamento autorizado:<code class="dv-uri">'+esc(e.retorno||'')+'</code></li>'+
+        '<li>No Railway, em Variables, crie <code>GOOGLE_CLIENT_ID</code> e <code>GOOGLE_CLIENT_SECRET</code> com os valores gerados.</li></ol>'
+        : '<p>O administrador ainda não ligou o Google Drive ao Ora.</p>')+'</div>';
+      return;
+    }
+    if (!e.conectado){
+      corpo.innerHTML = '<div class="painel dv-aviso"><h4>Conectar o Google Drive</h4>'+(e.caiu ? '<p class="alerta">A conexão anterior com o Google caiu ou foi desfeita.</p>' : '')+(e.admin ?
+        '<p>Entre com a conta Google onde ficam os arquivos da agência. O Ora cria nela uma pasta “Ora et Labora”, com uma pasta para cada cliente. Pastas que já existem podem ser ligadas aos clientes depois.</p><a class="btn dv-conectar" href="/api/drive/conectar">'+I_DRIVE+'Conectar Google Drive</a>'
+        : '<p>O administrador ainda não conectou o Google Drive.</p>')+'</div>';
+      return;
+    }
+    acoes.innerHTML = '<button class="btn btn-claro btn-p" type="button" data-dv-novo="documento">Novo documento</button><button class="btn btn-claro btn-p" type="button" data-dv-novo="planilha">Nova planilha</button><button class="btn btn-claro btn-p" type="button" data-dv-enviar>'+(DRV.enviando ? 'Enviando ('+DRV.enviando+')…' : 'Enviar arquivo')+'</button>';
+    var tags = state.tags.slice().sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+    var pastas = '<button type="button" class="dv-pasta" data-dv-cli="" aria-current="'+(!DRV.cli)+'">'+icoDrive('folder')+'<span>Geral</span></button>'+
+      tags.map(function(t){ var c = corTag(t.cor), lig = e.pastas && e.pastas[t.id] && e.pastas[t.id].vinculada;
+        return '<button type="button" class="dv-pasta" data-dv-cli="'+esc(t.id)+'" aria-current="'+(DRV.cli===t.id)+'"><span class="ponto'+(c?'':' cinza')+'"'+(c?' style="--t:'+c+'"':'')+'></span><span>'+esc(t.nome)+'</span>'+(lig ? '<small title="Pasta do Drive ligada">↗</small>' : '')+'</button>'; }).join('');
+    var uso = e.usado!=null && e.limite ? '<div class="dv-uso"><i style="width:'+Math.min(100, Math.max(1, e.usado/e.limite*100)).toFixed(1)+'%"></i></div><small>'+tamDrive(e.usado)+' de '+tamDrive(e.limite)+' usados</small>' : '';
+    var status = '<div class="dv-status"><span class="dv-on">Conectado ao Google</span><small>'+esc(e.email||'')+'</small>'+uso+(e.admin ? '<button class="btn btn-claro btn-p'+(DRV.sairConf?' dv-perigo':'')+'" type="button" data-dv-sair>'+(DRV.sairConf ? 'Clique de novo para desconectar' : 'Desconectar')+'</button>' : '')+'</div>';
+    var tit = DRV.cli ? ((tagPorId(DRV.cli)||{}).nome || 'Cliente') : 'Geral';
+    var trilha = '<button type="button" data-dv-trilha="-1">'+esc(tit)+'</button>'+DRV.caminho.map(function(c, i){ return '<i>/</i><button type="button" data-dv-trilha="'+i+'">'+esc(c.nome)+'</button>'; }).join('');
+    var cab = '<div class="dv-cab"><div class="dv-trilha">'+trilha+'</div>'+(DRV.pastaInfo && DRV.pastaInfo.link ? '<a class="link" href="'+esc(DRV.pastaInfo.link)+'" target="_blank" rel="noopener">Abrir no Drive ↗</a>' : '')+
+      (e.admin && DRV.cli && !DRV.caminho.length ? '<button class="link dv-ligar-btn" type="button" data-dv-ligar>Ligar pasta existente</button>' : '')+'</div>';
+    if (DRV.ligar) cab += '<form class="dv-form" data-dv-ligar-form><input class="campo" name="url" type="url" required placeholder="Link da pasta no Drive (drive.google.com/drive/folders/…)" aria-label="Link da pasta"><button class="btn btn-claro btn-p" type="submit">Ligar</button>'+(e.pastas && e.pastas[DRV.cli] && e.pastas[DRV.cli].vinculada ? '<button class="btn btn-claro btn-p" type="button" data-dv-desligar>Voltar à pasta do Ora</button>' : '')+'<button class="icone-btn" type="button" data-dv-ligar aria-label="Fechar">×</button></form>';
+    if (DRV.novo) cab += '<form class="dv-form" data-dv-novo-form><input class="campo" name="nome" maxlength="200" placeholder="'+(DRV.novo==='planilha' ? 'Nome da planilha' : 'Nome do documento')+'" aria-label="Nome"><button class="btn btn-claro btn-p" type="submit">Criar e abrir</button><button class="icone-btn" type="button" data-dv-novo="" aria-label="Cancelar">×</button></form>';
+    var lista;
+    if (DRV.carregando && !DRV.lista) lista = '<p class="vazio">Abrindo a pasta…</p>';
+    else if (DRV.erro) lista = '<p class="vazio">'+esc(DRV.erro)+'</p>';
+    else if (!DRV.lista || !DRV.lista.length) lista = '<p class="vazio">Pasta vazia. Crie um documento ou envie um arquivo.</p>';
+    else lista = DRV.lista.map(function(f, i){
+      return '<button type="button" class="dv-arq'+(DRV.sel===f.id?' on':'')+'" '+(f.pasta ? 'data-dv-abrir="'+i+'"' : 'data-dv-sel="'+i+'"')+'>'+icoDrive(f.mime)+
+        '<span class="dv-arq-t"><b>'+esc(f.nome)+'</b><small>'+esc(f.pasta ? 'Pasta' : tipoDrive(f.mime))+(f.por ? ' · '+esc(f.por) : '')+(f.em ? ' · '+esc(quandoDrive(f.em)) : '')+(f.tam ? ' · '+tamDrive(f.tam) : '')+'</small></span>'+(f.pasta ? '<span class="dv-seta">›</span>' : '')+'</button>';
+    }).join('');
+    var f = DRV.sel && (DRV.lista||[]).filter(function(x){ return x.id===DRV.sel; })[0], previa;
+    if (!f) previa = '<p class="vazio">Escolha um arquivo para ver, baixar ou anexar a uma missão.</p>';
+    else previa = '<div class="dv-prev-cab">'+icoDrive(f.mime)+'<b>'+esc(f.nome)+'</b></div>'+
+      (f.previa ? '<iframe class="dv-frame" src="/api/drive/ver/'+encodeURIComponent(f.id)+'" title="Pré-visualização de '+esc(f.nome)+'" loading="lazy"></iframe>' : '<div class="dv-frame dv-sem">'+icoDrive(f.mime)+'<span>Sem pré-visualização para este tipo de arquivo.</span></div>')+
+      '<div class="dv-prev-acoes">'+(f.link ? '<a class="btn dv-abrir" href="'+esc(f.link)+'" target="_blank" rel="noopener">'+(f.google ? 'Abrir no '+esc(tipoDrive(f.mime).replace(' Google','').replace('Documento','Google Docs').replace('Planilha','Google Planilhas').replace('Apresentação','Google Apresentações')) : 'Abrir no Google Drive')+' ↗</a>' : '')+
+      menuBaixarDrive(f.id, f.mime, f.nome, false)+'</div>'+
+      '<form class="dv-anexar" data-dv-anexar><label class="dv-rot" for="dv-missao">Anexar a missão</label><div class="dv-form"><select class="campo" id="dv-missao" name="missao" required>'+missoesParaAnexar()+'</select><button class="btn btn-claro btn-p" type="submit">Anexar</button></div></form>';
+    var html = '<div class="dv-grade"><nav class="dv-pastas" aria-label="Pastas">'+pastas+status+'</nav><div class="dv-lista">'+cab+'<div class="dv-arqs">'+lista+'</div></div><aside class="dv-previa">'+previa+'</aside></div>'+
+      '<input type="file" id="dv-arquivo" multiple hidden>';
+    if (antes !== html) corpo.innerHTML = html; corpo._h = html;
+  }
+  function enviarDrive(files){
+    var fila = Array.prototype.slice.call(files||[]); if (!fila.length) return;
+    var dest = destinoDrive(), q = dest.pasta ? '?pasta='+encodeURIComponent(dest.pasta) : dest.cliente ? '?cliente='+encodeURIComponent(dest.cliente) : '';
+    DRV.enviando += fila.length; renderDrive();
+    var um = function(){
+      var fl = fila.shift(); if (!fl){ abrirPastaDrive(DRV.cli, undefined); return; }
+      fetch('/api/drive/enviar'+q, {method:'POST', credentials:'same-origin', headers:{'X-Ora':'1','X-Nome':encodeURIComponent(fl.name),'X-Tipo':fl.type||'application/octet-stream','Content-Type':'application/octet-stream'}, body:fl})
+        .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error(j.erro || 'Não consegui enviar.'); avisar('“'+fl.name+'” enviado ao Drive.'); }); })
+        .catch(function(e){ avisar(fl.name+': '+e.message); })
+        .then(function(){ DRV.enviando = Math.max(0, DRV.enviando-1); um(); });
+    };
+    um();
+  }
+  document.getElementById('vista-drive').addEventListener('click', function(e){
+    var t = e.target, b;
+    if ((b = t.closest('[data-dv-recarregar]'))){ DRV.est = null; renderDrive(); return; }
+    if ((b = t.closest('[data-dv-cli]'))){ abrirPastaDrive(b.getAttribute('data-dv-cli')||null, null); return; }
+    if ((b = t.closest('[data-dv-abrir]'))){ var p = DRV.lista[+b.getAttribute('data-dv-abrir')]; if (p) abrirPastaDrive(DRV.cli, {id:p.id, nome:p.nome}); return; }
+    if ((b = t.closest('[data-dv-trilha]'))){ DRV.caminho = DRV.caminho.slice(0, +b.getAttribute('data-dv-trilha')+1); abrirPastaDrive(DRV.cli, undefined); return; }
+    if ((b = t.closest('[data-dv-sel]'))){ var f = DRV.lista[+b.getAttribute('data-dv-sel')]; if (f){ DRV.sel = f.id; renderDrive(); var pv = document.querySelector('.dv-previa'); if (pv && window.innerWidth<900) pv.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
+    if ((b = t.closest('[data-dv-novo]'))){ DRV.novo = b.getAttribute('data-dv-novo')||null; DRV.ligar = false; renderDrive(); var n = document.querySelector('[data-dv-novo-form] input'); if (n) n.focus(); return; }
+    if ((b = t.closest('[data-dv-ligar]'))){ DRV.ligar = !DRV.ligar; DRV.novo = null; renderDrive(); var l = document.querySelector('[data-dv-ligar-form] input'); if (l) l.focus(); return; }
+    if ((b = t.closest('[data-dv-desligar]'))){ api('POST','/api/drive/ligar-pasta',{cliente:DRV.cli}).then(function(){ if (DRV.est.pastas) delete DRV.est.pastas[DRV.cli]; avisar('O cliente voltou a usar a pasta dentro de “Ora et Labora”.'); abrirPastaDrive(DRV.cli, null); }).catch(function(er){ avisar(er.message); }); return; }
+    if ((b = t.closest('[data-dv-enviar]'))){ var inp = document.getElementById('dv-arquivo'); if (inp) inp.click(); return; }
+    if ((b = t.closest('[data-dv-sair]'))){ if (!DRV.sairConf){ DRV.sairConf = true; renderDrive(); setTimeout(function(){ DRV.sairConf = false; if (vista==='drive') renderDrive(); }, 5000); return; } DRV.sairConf = false; api('POST','/api/drive/desconectar',{}).then(function(){ DRV.est = null; DRV.lista = null; avisar('Google Drive desconectado.'); renderDrive(); }).catch(function(er){ avisar(er.message); }); return; }
+    if ((b = t.closest('.dv-menu a'))){ var d = b.closest('details'); if (d) setTimeout(function(){ d.open = false; }, 50); }
+  });
+  document.getElementById('vista-drive').addEventListener('change', function(e){ if (e.target.id==='dv-arquivo'){ enviarDrive(e.target.files); e.target.value = ''; } });
+  document.getElementById('vista-drive').addEventListener('submit', function(e){
+    var fm = e.target; e.preventDefault();
+    if (fm.hasAttribute('data-dv-novo-form')){
+      var tipo = DRV.novo, nome = fm.nome.value.trim(), jan = window.open('', '_blank');
+      api('POST','/api/drive/novo', Object.assign({tipo:tipo, nome:nome}, destinoDrive())).then(function(j){
+        if (jan && j.arquivo.link) jan.location = j.arquivo.link; else if (jan) jan.close();
+        DRV.novo = null; avisar((tipo==='planilha' ? 'Planilha' : 'Documento')+' criado no Drive.'); abrirPastaDrive(DRV.cli, undefined); DRV.sel = j.arquivo.id;
+      }).catch(function(er){ if (jan) jan.close(); avisar(er.message); });
+      return;
+    }
+    if (fm.hasAttribute('data-dv-ligar-form')){
+      api('POST','/api/drive/ligar-pasta',{cliente:DRV.cli, url:fm.url.value.trim()}).then(function(j){ DRV.est.pastas = DRV.est.pastas||{}; DRV.est.pastas[DRV.cli] = {id:j.pasta.id, vinculada:true}; avisar('Pasta “'+j.pasta.nome+'” ligada ao cliente.'); abrirPastaDrive(DRV.cli, null); }).catch(function(er){ avisar(er.message); });
+      return;
+    }
+    if (fm.hasAttribute('data-dv-anexar')){
+      var m = achar(fm.missao.value), f = (DRV.lista||[]).filter(function(x){ return x.id===DRV.sel; })[0];
+      if (!m || !f) return;
+      m.anexos = m.anexos||[];
+      if (m.anexos.some(function(a){ return a.id==='g'+f.id; })){ avisar('Esse arquivo já está anexado a essa missão.'); return; }
+      m.anexos.push({id:'g'+f.id, nome:f.nome, tipo:'drive', mime:f.mime, url:f.link});
+      salvar(); avisar('“'+f.nome+'” anexado a “'+m.titulo+'”.'); renderDrive();
+    }
+  });
+  document.addEventListener('click', function(e){
+    var b = e.target.closest('[data-dv-dl]'); if (!b) return;
+    e.preventDefault(); var d = b.closest('details'); if (d) d.open = false;
+    baixarDriveFetch(b.getAttribute('data-dv-dl'), b.getAttribute('data-nome')||'arquivo');
+  });
+  document.addEventListener('click', function(e){ document.querySelectorAll('details.dv-baixar[open]').forEach(function(d){ if (!d.contains(e.target)) d.open = false; }); });
+  if (drvRetorno){ setTimeout(function(){ avisar(DRV_RETORNOS[drvRetorno] || 'Não consegui conectar o Google Drive.'); }, 900); }
   function renderAbertura(){
     var s = separar(state.missoes.filter(trabalho)), rh = state.reunioes.filter(function(r){ return r.data===hoje; }).length;
     document.getElementById('ab-info').innerHTML = '<span data-sem-tr>'+esc(fmt(new Date(), {weekday:'long',day:'numeric',month:'long'}))+' · <b>'+plural(s.hoje.length,'missão','missões')+L(' para hoje',' for today',' para hoy',' hodie')+'</b>'+
