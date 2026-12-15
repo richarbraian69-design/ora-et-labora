@@ -137,6 +137,24 @@ app.get(['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed
 const PAGINA = pagina();
 app.get('/', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(PAGINA); });
 app.get('/saude', (req, res) => res.type('text').send('ok'));
+/* ---------- Páginas públicas exigidas pelo Google (tela de consentimento) ---------- */
+function paginaSimples(titulo, corpo) {
+  const contato = process.env.ORA_CONTATO ? '<p>Contato: <a href="mailto:' + encodeURIComponent(process.env.ORA_CONTATO).replace(/%40/g, '@') + '">' + String(process.env.ORA_CONTATO).replace(/[<>&"]/g, '') + '</a></p>' : '<p>Contato: pelo e-mail de suporte mostrado na tela de permissão do Google.</p>';
+  return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' + titulo + ' · Ora et Labora</title>' +
+    '<style>body{margin:0;background:#000;color:#F5F5F7;font:16px/1.65 -apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif}main{max-width:720px;margin:0 auto;padding:48px 20px 64px}h1{font-size:28px;margin:0 0 6px;letter-spacing:-.01em}h2{font-size:18px;margin:32px 0 6px}p,li{color:#C7C7CC}a{color:#FFB340}small{color:#8E8E93}</style></head><body><main>' +
+    '<h1>' + titulo + '</h1><small>Ora et Labora · gerenciador de missões de uso interno da Agência Crown · atualizado em 15 de dezembro de 2026</small>' + corpo + contato + '</main></body></html>';
+}
+app.get('/privacidade', (req, res) => { res.set('Cache-Control', 'public, max-age=3600'); res.type('html').send(paginaSimples('Política de Privacidade',
+  '<h2>Quem usa</h2><p>O Ora et Labora é uma ferramenta interna, usada apenas pela equipe da agência, com login e senha. Não é aberta ao público.</p>' +
+  '<h2>Dados do Google Drive</h2><p>Quando o administrador conecta a conta Google, o Ora usa o acesso ao Google Drive somente para mostrar dentro do próprio app as pastas e arquivos da equipe e dos clientes, gerar a pré-visualização, baixar arquivos (inclusive convertidos em PDF, Word, Excel e outros formatos), criar documentos e planilhas, enviar arquivos para as pastas e anexar links de arquivos às missões.</p>' +
+  '<ul><li>O conteúdo dos arquivos não é copiado nem guardado no servidor do Ora: ele passa direto do Google para quem pediu.</li><li>O Ora guarda apenas o token de acesso, criptografado, e os identificadores das pastas ligadas a cada cliente.</li><li>Os dados do Google não são vendidos, não são compartilhados com terceiros, não são usados para publicidade e não são usados para treinar modelos de inteligência artificial.</li><li>Quem não é administrador só vê a pasta do Ora e as pastas ligadas aos clientes.</li></ul>' +
+  '<p>O uso das informações recebidas das APIs do Google segue a <a href="https://developers.google.com/terms/api-services-user-data-policy">Política de Dados do Usuário dos Serviços de API do Google</a>, incluindo os requisitos de Uso Limitado.</p>' +
+  '<h2>Como desfazer</h2><p>O administrador pode desconectar o Google Drive a qualquer momento na aba Drive do Ora, o que apaga o token. O acesso também pode ser removido em <a href="https://myaccount.google.com/permissions">myaccount.google.com/permissions</a>.</p>')); });
+app.get('/termos', (req, res) => { res.set('Cache-Control', 'public, max-age=3600'); res.type('html').send(paginaSimples('Termos de Uso',
+  '<h2>Uso</h2><p>O Ora et Labora é uma ferramenta interna de organização de tarefas da agência. O acesso é restrito a pessoas cadastradas pelo administrador.</p>' +
+  '<h2>Google Drive</h2><p>A integração com o Google Drive serve apenas para organizar, ver, baixar, criar e enviar arquivos de trabalho da equipe. Os arquivos continuam no Google Drive, sob as regras e permissões do Google.</p>' +
+  '<h2>Responsabilidade</h2><p>A ferramenta é oferecida como está, para uso da equipe. Dúvidas ou pedidos de remoção de dados podem ser feitos pelo contato abaixo.</p><p><a href="/privacidade">Política de Privacidade</a></p>')); });
+
 app.get('/diagnostico', (req, res) => {
   let arq = 'ainda não existe';
   try { const st = fs.statSync(ARQ); arq = (st.size / 1024).toFixed(1) + ' KB, gravado em ' + st.mtime.toISOString(); } catch (e) {}
