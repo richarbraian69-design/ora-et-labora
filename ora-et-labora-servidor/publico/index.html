@@ -2091,6 +2091,18 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 @media (max-width:1100px){.dv-grade{grid-template-columns:200px minmax(0,1fr)}.dv-previa{grid-column:1/-1;position:static}}
 @media (max-width:700px){.dv-grade{grid-template-columns:minmax(0,1fr)}.dv-pastas{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.dv-status{grid-column:1/-1}.dv-frame{height:58vh}}
 .dv-rot{font-size:12px;color:var(--tx3);font-weight:600}
+.dv-faixa{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:2px 2px 10px;padding:12px 14px;border-radius:12px;background:rgba(255,159,10,.10);border:1px solid rgba(255,159,10,.28);font-size:13px;color:var(--tx)}
+.dv-faixa span{flex:1 1 260px}
+.dv-dica{margin:0 8px 12px;color:var(--tx2);font-size:13px;line-height:1.5}
+.dv-sug-form{display:grid;gap:8px}
+.dv-grade.dv-grade-sug{grid-template-columns:220px minmax(0,1fr)}
+.dv-sug{display:grid;grid-template-columns:180px minmax(0,1.4fr) minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:10px}
+.dv-sug:hover{background:var(--painel-2)}
+.dv-sug-n{font-weight:600;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dv-sug .campo{min-height:36px;padding:6px 10px;font-size:13px}
+.dv-sug-pe{display:flex;gap:8px;padding:8px}
+@media (max-width:1100px){.dv-grade.dv-grade-sug{grid-template-columns:200px minmax(0,1fr)}}
+@media (max-width:700px){.dv-sug{grid-template-columns:minmax(0,1fr)}.dv-grade.dv-grade-sug{grid-template-columns:minmax(0,1fr)}}
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -6706,7 +6718,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   });
   document.getElementById('cli-busca').addEventListener('input', function(e){ cliBusca = e.target.value; renderClientes(); });
   /* ---------- Drive: arquivos do Google Drive por cliente (a conta Google fica ligada no servidor) ---------- */
-  var DRV = {est:null, carregandoEst:false, cli:null, caminho:[], lista:null, pastaInfo:null, carregando:false, erro:'', sel:null, novo:null, enviando:0, ligar:false, seq:0};
+  var DRV = {sug:null, est:null, carregandoEst:false, cli:null, caminho:[], lista:null, pastaInfo:null, carregando:false, erro:'', sel:null, novo:null, enviando:0, ligar:false, seq:0};
   var DRV_FMT = {pdf:'PDF', docx:'Word (.docx)', odt:'OpenDocument (.odt)', txt:'Texto (.txt)', md:'Markdown (.md)', xlsx:'Excel (.xlsx)', ods:'OpenDocument (.ods)', csv:'CSV (primeira aba)', pptx:'PowerPoint (.pptx)', png:'Imagem PNG', jpg:'Imagem JPG', svg:'SVG', original:'Arquivo original'};
   var DRV_RETORNOS = {ok:'Google Drive conectado.', recusado:'A conexão com o Google foi cancelada.', expirou:'O pedido de conexão expirou. Tente de novo.', semtoken:'O Google não liberou o acesso contínuo. Tente conectar de novo.', escopo:'É preciso marcar a permissão de acesso ao Drive na tela do Google.'};
   function formatosDrive(mime){ mime = mime||''; return /folder/.test(mime) ? [] : /document/.test(mime) ? ['pdf','docx','odt','txt'] : /spreadsheet/.test(mime) ? ['pdf','xlsx','ods','csv'] : /presentation/.test(mime) ? ['pdf','pptx'] : /drawing/.test(mime) ? ['pdf','png','jpg'] : ['original']; }
@@ -6790,10 +6802,22 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       (e.admin && DRV.cli && !DRV.caminho.length ? '<button class="link dv-ligar-btn" type="button" data-dv-ligar>Ligar pasta existente</button>' : '')+'</div>';
     if (DRV.ligar) cab += '<form class="dv-form" data-dv-ligar-form><input class="campo" name="url" type="url" required placeholder="Link da pasta no Drive (drive.google.com/drive/folders/…)" aria-label="Link da pasta"><button class="btn btn-claro btn-p" type="submit">Ligar</button>'+(e.pastas && e.pastas[DRV.cli] && e.pastas[DRV.cli].vinculada ? '<button class="btn btn-claro btn-p" type="button" data-dv-desligar>Voltar à pasta do Ora</button>' : '')+'<button class="icone-btn" type="button" data-dv-ligar aria-label="Fechar">×</button></form>';
     if (DRV.novo) cab += '<form class="dv-form" data-dv-novo-form><input class="campo" name="nome" maxlength="200" placeholder="'+(DRV.novo==='planilha' ? 'Nome da planilha' : 'Nome do documento')+'" aria-label="Nome"><button class="btn btn-claro btn-p" type="submit">Criar e abrir</button><button class="icone-btn" type="button" data-dv-novo="" aria-label="Cancelar">×</button></form>';
+    var semLigar = tags.filter(function(t){ return !(e.pastas && e.pastas[t.id] && e.pastas[t.id].vinculada); });
+    var btnSug = '<button class="btn btn-p dv-abrir" type="button" data-dv-sug>Encontrar as pastas dos clientes</button>';
+    if (e.admin && semLigar.length && !DRV.cli && !DRV.caminho.length && !DRV.sug) cab = '<div class="dv-faixa"><span>'+(semLigar.length===1 ? '1 cliente ainda está' : semLigar.length+' clientes ainda estão')+' com uma pasta nova, criada pelo Ora. Ligue cada cliente à pasta que já existe no seu Drive.</span>'+btnSug+'</div>'+cab;
     var lista;
-    if (DRV.carregando && !DRV.lista) lista = '<p class="vazio">Abrindo a pasta…</p>';
+    if (DRV.sug){
+      cab = '<div class="dv-cab"><div class="dv-trilha"><button type="button" data-dv-sug-fechar>Ligar as pastas dos clientes</button></div><button class="icone-btn" type="button" data-dv-sug-fechar aria-label="Fechar">×</button></div>';
+      lista = DRV.sug==='carregando' ? '<p class="vazio">Procurando no seu Drive a pasta de cada cliente…</p>' : !DRV.sug.length ? '<p class="vazio">Todos os clientes já estão com a pasta ligada.</p>' :
+        '<form class="dv-sug-form" data-dv-sug-form><p class="dv-dica">Confira a pasta sugerida para cada cliente. Quando não houver sugestão, cole o link da pasta. As pastas vazias que o Ora tinha criado vão para a lixeira do Drive.</p>'+
+        DRV.sug.map(function(c, i){
+          var ops = '<option value="">'+(c.candidatos.length ? 'Não ligar agora' : 'Nenhuma pasta com esse nome')+'</option>'+c.candidatos.map(function(x, k){ return '<option value="'+esc(x.id)+'"'+(k===0 && x.forte ? ' selected' : '')+'>'+esc(x.nome)+(x.pai ? '  ·  em '+esc(x.pai) : '')+'</option>'; }).join('');
+          return '<div class="dv-sug"><span class="dv-sug-n">'+esc(c.nome)+'</span><select class="campo" name="s_'+i+'" aria-label="Pasta de '+esc(c.nome)+'">'+ops+'</select><input class="campo" name="u_'+i+'" type="url" placeholder="ou cole o link da pasta" aria-label="Link da pasta de '+esc(c.nome)+'"></div>';
+        }).join('')+'<div class="dv-sug-pe"><button class="btn dv-abrir" type="submit">Ligar pastas</button><button class="btn btn-claro" type="button" data-dv-sug-fechar>Cancelar</button></div></form>';
+    }
+    else if (DRV.carregando && !DRV.lista) lista = '<p class="vazio">Abrindo a pasta…</p>';
     else if (DRV.erro) lista = '<p class="vazio">'+esc(DRV.erro)+'</p>';
-    else if (!DRV.lista || !DRV.lista.length) lista = '<p class="vazio">Pasta vazia. Crie um documento ou envie um arquivo.</p>';
+    else if (!DRV.lista || !DRV.lista.length) lista = '<p class="vazio">Pasta vazia. Crie um documento ou envie um arquivo.'+(e.admin && DRV.cli && !DRV.caminho.length && !(e.pastas && e.pastas[DRV.cli] && e.pastas[DRV.cli].vinculada) ? '<br>Os arquivos deste cliente já estão em outra pasta do Drive?</p><p class="vazio">'+btnSug : '')+'</p>';
     else lista = DRV.lista.map(function(f, i){
       return '<button type="button" class="dv-arq'+(DRV.sel===f.id?' on':'')+'" '+(f.pasta ? 'data-dv-abrir="'+i+'"' : 'data-dv-sel="'+i+'"')+'>'+icoDrive(f.mime)+
         '<span class="dv-arq-t"><b>'+esc(f.nome)+'</b><small>'+esc(f.pasta ? 'Pasta' : tipoDrive(f.mime))+(f.por ? ' · '+esc(f.por) : '')+(f.em ? ' · '+esc(quandoDrive(f.em)) : '')+(f.tam ? ' · '+tamDrive(f.tam) : '')+'</small></span>'+(f.pasta ? '<span class="dv-seta">›</span>' : '')+'</button>';
@@ -6805,7 +6829,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       '<div class="dv-prev-acoes">'+(f.link ? '<a class="btn dv-abrir" href="'+esc(f.link)+'" target="_blank" rel="noopener">'+(f.google ? 'Abrir no '+esc(tipoDrive(f.mime).replace(' Google','').replace('Documento','Google Docs').replace('Planilha','Google Planilhas').replace('Apresentação','Google Apresentações')) : 'Abrir no Google Drive')+' ↗</a>' : '')+
       menuBaixarDrive(f.id, f.mime, f.nome, false)+'</div>'+
       '<form class="dv-anexar" data-dv-anexar><label class="dv-rot" for="dv-missao">Anexar a missão</label><div class="dv-form"><select class="campo" id="dv-missao" name="missao" required>'+missoesParaAnexar()+'</select><button class="btn btn-claro btn-p" type="submit">Anexar</button></div></form>';
-    var html = '<div class="dv-grade"><nav class="dv-pastas" aria-label="Pastas">'+pastas+status+'</nav><div class="dv-lista">'+cab+'<div class="dv-arqs">'+lista+'</div></div><aside class="dv-previa">'+previa+'</aside></div>'+
+    var html = '<div class="dv-grade'+(DRV.sug ? ' dv-grade-sug' : '')+'"><nav class="dv-pastas" aria-label="Pastas">'+pastas+status+'</nav><div class="dv-lista">'+cab+'<div class="dv-arqs">'+lista+'</div></div>'+(DRV.sug ? '' : '<aside class="dv-previa">'+previa+'</aside>')+'</div>'+
       '<input type="file" id="dv-arquivo" multiple hidden>';
     if (antes !== html) corpo.innerHTML = html; corpo._h = html;
   }
@@ -6824,6 +6848,12 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   document.getElementById('vista-drive').addEventListener('click', function(e){
     var t = e.target, b;
+    if ((b = t.closest('[data-dv-sug]'))){
+      DRV.sug = 'carregando'; DRV.novo = null; DRV.ligar = false; renderDrive();
+      api('GET','/api/drive/sugestoes').then(function(j){ DRV.sug = j.clientes; }).catch(function(er){ DRV.sug = null; avisar(er.message); }).then(function(){ renderDrive(); });
+      return;
+    }
+    if ((b = t.closest('[data-dv-sug-fechar]'))){ DRV.sug = null; renderDrive(); return; }
     if ((b = t.closest('[data-dv-recarregar]'))){ DRV.est = null; renderDrive(); return; }
     if ((b = t.closest('[data-dv-cli]'))){ abrirPastaDrive(b.getAttribute('data-dv-cli')||null, null); return; }
     if ((b = t.closest('[data-dv-abrir]'))){ var p = DRV.lista[+b.getAttribute('data-dv-abrir')]; if (p) abrirPastaDrive(DRV.cli, {id:p.id, nome:p.nome}); return; }
@@ -6845,6 +6875,17 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         if (jan && j.arquivo.link) jan.location = j.arquivo.link; else if (jan) jan.close();
         DRV.novo = null; avisar((tipo==='planilha' ? 'Planilha' : 'Documento')+' criado no Drive.'); abrirPastaDrive(DRV.cli, undefined); DRV.sel = j.arquivo.id;
       }).catch(function(er){ if (jan) jan.close(); avisar(er.message); });
+      return;
+    }
+    if (fm.hasAttribute('data-dv-sug-form')){
+      var pares = []; (DRV.sug||[]).forEach(function(c, i){ var u = fm['u_'+i].value.trim(), v = u || fm['s_'+i].value; if (v) pares.push({cliente:c.cliente, pasta:v}); });
+      if (!pares.length){ avisar('Escolha ou cole a pasta de pelo menos um cliente.'); return; }
+      var bt = fm.querySelector('button[type=submit]'); bt.disabled = true; bt.textContent = 'Ligando…';
+      api('POST','/api/drive/ligar-varias',{pares:pares}).then(function(j){
+        DRV.est.pastas = j.pastas; DRV.sug = null;
+        avisar((j.ligadas===1 ? '1 pasta ligada' : j.ligadas+' pastas ligadas')+(j.falhas.length ? '. Não deu: '+j.falhas.join(', ') : '.'));
+        abrirPastaDrive(DRV.cli, null);
+      }).catch(function(er){ bt.disabled = false; bt.textContent = 'Ligar pastas'; avisar(er.message); });
       return;
     }
     if (fm.hasAttribute('data-dv-ligar-form')){

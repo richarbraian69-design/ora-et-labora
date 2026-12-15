@@ -1585,8 +1585,79 @@ app.post('/api/drive/ligar-pasta', exigir, exigirAdmin, rota(async (req, res) =>
   if (!m) throw new Erro('Cole o link de uma pasta do Google Drive (drive.google.com/drive/folders/...).');
   const f = await drv('/drive/v3/files/' + encodeURIComponent(m[1]) + '?fields=id,name,mimeType,trashed&supportsAllDrives=true');
   if (f.mimeType !== DRV_PASTA || f.trashed) throw new Erro('Esse link não é de uma pasta.');
+  const antiga = drvPastas()[t.id];
   drvPastas()[t.id] = { id: f.id, vinculada: true }; drvPermitidos.clear(); gravar();
+  await drvTirarPastaVazia(antiga, f.id);
   res.json({ ok: true, pasta: { id: f.id, nome: f.name } });
+}));
+/* achar no Drive as pastas que já existem para cada cliente (pelo nome) */
+const DRV_PALAVRAS_FORA = new Set(['dra', 'dr', 'doutora', 'doutor', 'clinica', 'cliente', 'dos', 'das', 'de', 'da', 'do', 'e', 'the']);
+function drvPalavras(nome) {
+  const orig = String(nome || '').toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  return orig.map(w => ({ o: w, n: normNome(w) })).filter(w => w.n.length >= 3 && !DRV_PALAVRAS_FORA.has(w.n));
+}
+function drvNomeLimpo(nome) { return drvPalavras(nome).map(w => w.n).join(' '); }
+async function drvEmParalelo(lista, n, fn) { const r = new Array(lista.length); let i = 0; await Promise.all(Array.from({ length: Math.min(n, lista.length) }, async () => { while (i < lista.length) { const k = i++; r[k] = await fn(lista[k]); } })); return r; }
+const drvNomesPai = new Map();
+async function drvNomePai(pid) {
+  if (!pid) return '';
+  if (drvNomesPai.has(pid)) return drvNomesPai.get(pid);
+  let nome = '';
+  try { const f = await drv('/drive/v3/files/' + encodeURIComponent(pid) + '?fields=name,parents&supportsAllDrives=true'); nome = f.parents && f.parents.length ? f.name : 'Meu Drive'; } catch (e) { nome = ''; }
+  drvNomesPai.set(pid, nome); return nome;
+}
+async function drvSugestoes(t, fora) {
+  const ws = drvPalavras(t.nome); if (!ws.length) return [];
+  const chave = ws.slice().sort((a, b) => b.n.length - a.n.length)[0], termos = [...new Set([chave.o, chave.n])];
+  const q = 'mimeType = ' + drvQ(DRV_PASTA) + ' and trashed = false and (' + termos.map(x => 'name contains ' + drvQ(x)).join(' or ') + ')';
+  const l = await drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&pageSize=40&orderBy=' + encodeURIComponent('modifiedTime desc') + '&corpora=allDrives&fields=' + encodeURIComponent('files(id,name,parents,modifiedTime)') + DRV_LISTA_PARAMS);
+  const alvo = ws.map(w => w.n).join(' ');
+  const cands = (l.files || []).filter(f => !fora.has(f.id) && !(f.parents || []).some(p => fora.has(p))).map(f => {
+    const nl = drvNomeLimpo(f.name), todas = ws.every(w => normNome(f.name).includes(w.n));
+    const extra = nl.split(' ').filter(x => x && !ws.some(w => w.n === x)).length;
+    return { id: f.id, nome: f.name, em: f.modifiedTime || null, paiId: (f.parents || [])[0] || '', nota: nl === alvo ? 3 : todas ? 2 : 1, extra };
+  }).filter(c => c.nota >= (ws.length > 1 ? 2 : 1)).sort((a, b) => (b.nota - a.nota) || (a.extra - b.extra) || String(b.em).localeCompare(String(a.em))).slice(0, 6);
+  await Promise.all(cands.map(async c => { c.pai = await drvNomePai(c.paiId); delete c.paiId; }));
+  const p0 = cands[0], p1 = cands[1];
+  return cands.map((c, i) => Object.assign(c, { forte: i === 0 && (c.nota === 3 || (c.nota === 2 && (!p1 || p1.nota < 2 || p1.extra > p0.extra))) }));
+}
+/* ao ligar uma pasta existente, a pasta vazia que o Ora criou para o cliente vai para a lixeira do Drive */
+async function drvTirarPastaVazia(antiga, nova) {
+  if (!antiga || antiga.vinculada || !antiga.id || antiga.id === nova) return false;
+  try {
+    const l = await drv('/drive/v3/files?q=' + encodeURIComponent(drvQ(antiga.id) + ' in parents and trashed = false') + '&pageSize=1&fields=files(id)' + DRV_LISTA_PARAMS);
+    if (l.files && l.files.length) return false;
+    await drv('/drive/v3/files/' + encodeURIComponent(antiga.id) + '?supportsAllDrives=true&fields=id', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ trashed: true }) });
+    return true;
+  } catch (e) { return false; }
+}
+app.get('/api/drive/sugestoes', exigir, exigirAdmin, rota(async (req, res) => {
+  const raiz = await drvRaiz(), ps = drvPastas();
+  const fora = new Set([raiz].concat(Object.values(ps).filter(p => !p.vinculada).map(p => p.id)).filter(Boolean));
+  const tags = itensVisiveis('tags', req.u).filter(t => t && t.id && t.nome && !(ps[t.id] && ps[t.id].vinculada));
+  const r = await drvEmParalelo(tags, 4, async t => { try { return { cliente: t.id, nome: t.nome, candidatos: await drvSugestoes(t, fora) }; } catch (e) { return { cliente: t.id, nome: t.nome, candidatos: [], erro: e.message }; } });
+  res.json({ clientes: r.sort((a, b) => a.nome.localeCompare(b.nome, 'pt')) });
+}));
+app.post('/api/drive/ligar-varias', exigir, exigirAdmin, rota(async (req, res) => {
+  const pares = Array.isArray(req.body && req.body.pares) ? req.body.pares.slice(0, 300) : [];
+  const tags = new Map(itensVisiveis('tags', req.u).filter(t => t && t.id).map(t => [t.id, t]));
+  const ok = [], falhas = [];
+  await drvEmParalelo(pares, 4, async p => {
+    const t = tags.get(p && p.cliente);
+    if (!t) return;
+    try {
+      const v = String(p.pasta || ''), mm = /folders\/([\w-]{10,})/.exec(v) || /[?&]id=([\w-]{10,})/.exec(v) || /^([\w-]{10,})$/.exec(v.trim());
+      if (!mm) throw new Erro('link de pasta inválido');
+      const f = await drv('/drive/v3/files/' + encodeURIComponent(mm[1]) + '?fields=id,name,mimeType,trashed&supportsAllDrives=true');
+      if (f.mimeType !== DRV_PASTA || f.trashed) throw new Erro('não é uma pasta');
+      const antiga = drvPastas()[t.id];
+      drvPastas()[t.id] = { id: f.id, vinculada: true };
+      await drvTirarPastaVazia(antiga, f.id);
+      ok.push(t.id);
+    } catch (e) { falhas.push(t.nome + ' (' + e.message + ')'); }
+  });
+  drvPermitidos.clear(); gravar();
+  res.json({ ligadas: ok.length, falhas, pastas: Object.fromEntries(Object.entries(drvPastas()).map(([k, v]) => [k, { id: v.id, vinculada: !!v.vinculada }])) });
 }));
 
 app.use((req, res) => res.status(404).type('text').send('Página não encontrada.'));
