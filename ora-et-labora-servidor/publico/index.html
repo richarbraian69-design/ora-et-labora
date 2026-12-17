@@ -2151,6 +2151,51 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 .nav button[aria-current="true"] .qtd:not(.alerta){color:var(--tx2)}
 .nav button[data-filtro="todos"][aria-current="true"]{background:transparent}
 .nav button[data-filtro="todos"][aria-current="true"]:hover{background:var(--sup)}
+/* Estados e leitura */
+.ux-scope,#ux-today:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px;background:var(--sup);border-radius:12px;margin-bottom:16px;font-size:14px}
+.ux-scope{cursor:pointer;min-height:48px;flex-direction:row}
+.ux-scope input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ac)}
+.ux-scope strong{margin-left:auto}
+#ux-today span{overflow-wrap:anywhere;max-width:100%;font-variant-numeric:tabular-nums}
+#ux-today span:first-child{font-weight:650}
+.ux-tag,.ux-menu,.ux-move summary{display:block;color:var(--tx2);font-size:13px;padding:8px 0}
+.ux-menu{grid-column:1/-1;padding:8px 12px}
+#inf-pop{max-height:70dvh;overflow:auto}
+.ux-move summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.ux-move button{color:var(--tx);display:block;width:100%;min-height:44px;background:var(--sup);border:0;text-align:left;margin-bottom:4px;padding:8px;border-radius:8px}
+#app :focus-visible, [role=dialog] :focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+#app .pl td,#app .r-prazo,#app .qtd{font-variant-numeric:tabular-nums}
+#app .pl-tab{overscroll-behavior-x:contain}
+#app .pl-tab .pl tr>:first-child{position:sticky;left:0;background:var(--painel);z-index:1}
+#app .pl-tab .pl thead tr>:first-child{z-index:3}
+#app .pl-tab .pl tr:focus-within td{box-shadow:inset 0 -1px var(--tx2)}
+#massa-excluir{margin-inline-start:12px;color:var(--alerta)}
+#app .lista a,#app .vista a{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){#inf-pop button,#app .prazo-btn,#app .barra-inf button{min-height:44px}#app .linha .prazo-btn{min-width:44px}#app input.campo,#app textarea.campo{font-size:16px}}
+body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{display:none}
+.ux-scope strong{color:var(--tx)}
+#rec-resumo,#rot-resumo{font-variant-numeric:tabular-nums;line-height:1.55;overflow-wrap:anywhere}
+#vista-criativos .pl input:focus-visible,#vista-criativos .pl select:focus-visible{outline-offset:-2px}
+.ata-it.off:has(.ux-review){opacity:1}
+.ux-review{display:block;font-size:14px;color:var(--ac-tx);margin-bottom:8px}
+.ata-trecho,#ata-resumo p,#ang-texto,.coment-entrega p{max-width:68ch;line-height:1.55}
+.dv-trilha button{text-decoration:underline;text-underline-offset:3px}
+#app .dv-abrir:focus-visible,#app .dv-trilha button:focus-visible{outline-offset:-2px}
+#rv-passos{margin-bottom:16px}
+#app .hb-dias i{display:grid;place-items:center;width:16px;height:16px;font:600 12px/1 system-ui;color:var(--tx)}
+#app .hb-dias i.c{color:var(--btn-tx)}
+#app .hb-dias i.m{background:var(--sup-2);border:1px solid var(--tx2)}
+#lit-hoje[role=button]{text-decoration:underline;text-underline-offset:4px}
+.ritual progress{width:100%;accent-color:var(--ac);height:8px}
+.cli-abrir small{font-weight:400;color:var(--tx2)}
+#rv-passos i.on{box-shadow:inset 0 0 0 1px var(--tx)}
+#aj-cor label:has(input:checked){box-shadow:inset 0 0 0 2px var(--tx);border-radius:10px}
+#aj-cor label:has(input:checked)::after{content:'✓';font-weight:bold}
+#aj-conta{margin-bottom:20px}
+#cal .cal-dia[aria-pressed=true]{outline:2px solid var(--ac);outline-offset:-2px}
+#app .cal-dia:focus-visible{outline:2px dashed var(--tx);outline-offset:-4px}
+#app #ux-today span{font-size:14px}
+#od-pular{white-space:normal}
 </style>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
@@ -2168,10 +2213,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     </div>
     <form class="login" id="ab-login" hidden autocomplete="on">
       <p class="ab-info" id="lg-tit" style="opacity:1;animation:none;text-align:center"></p>
-      <label>Nome<input class="campo" id="lg-nome" name="username" autocomplete="username" required maxlength="40"></label>
-      <label>Senha<input class="campo" id="lg-senha" name="password" type="password" autocomplete="current-password" required minlength="4" maxlength="100"></label>
+      <label>Nome<input class="campo" id="lg-nome" aria-describedby="lg-erro" name="username" autocomplete="username" required maxlength="40"></label>
+      <label>Senha<input class="campo" id="lg-senha" aria-describedby="lg-erro" name="password" type="password" autocomplete="current-password" required minlength="4" maxlength="100"></label>
       <label id="lg-conf-rot" hidden>Confirme a senha<input class="campo" id="lg-conf" type="password" autocomplete="new-password" maxlength="100"></label>
-      <p class="erro" id="lg-erro" hidden></p>
+      <p class="erro" id="lg-erro" role="alert" hidden></p>
       <button class="btn btn-escuro btn-grande" type="submit" id="lg-btn">Entrar</button>
     </form>
   </div>
@@ -2191,7 +2236,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     <nav class="nav" id="nav-pessoas" aria-label="Filtrar por responsável"></nav>
     <button class="nav-rotulo nav-rot-tg" type="button" data-nav-sec="tags" aria-expanded="true"><span>Clientes</span><span class="seta" aria-hidden="true">▾</span></button>
     <nav class="nav" id="nav-tags" aria-label="Filtrar por cliente"></nav>
-    <div class="lateral-pe nav"><span class="sync" id="sync" hidden></span>
+    <div class="lateral-pe nav"><span class="sync" id="sync" role="status" hidden></span>
       <button type="button" id="config-btn" aria-haspopup="true" aria-expanded="false" data-sem-tr></button>
       <div class="config-pop" id="config-pop" role="menu" hidden>
         <button type="button" data-cfg-vista="ajustes" id="cfg-ajustes"></button>
@@ -2245,6 +2290,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 
       <div class="vista">
         <form class="forma" id="form-nova" hidden autocomplete="off">
+          <label class="ux-scope"><input type="checkbox" id="f-pessoal" aria-describedby="ux-public"><span id="ux-scope-label">Missão pessoal</span><strong id="ux-public" role="status"></strong></label>
           <h3 id="f-tit">Nova <em>missão</em></h3>
           <div class="campos">
             <label class="largo">Missão<input class="campo" id="f-titulo" name="titulo" required maxlength="120" placeholder="Ex.: Escrever roteiro do anúncio de novembro"></label>
@@ -2262,7 +2308,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
           <details class="det-extra f-mais" id="f-mais">
             <summary id="f-mais-sum">Mais opções · peso, repetição, aprovação, sub-missões e anexos</summary>
             <div class="campos">
-            <label class="check largo"><input type="checkbox" id="f-pessoal"> Missão pessoal — só eu vejo, fica na minha área privada</label>
+
             <label class="largo">Sub-missões<textarea class="campo" id="f-subs" name="subs" placeholder="Uma por linha (opcional)"></textarea></label>
             <details class="largo det-extra so-trab" id="f-cri-det">
               <summary>Criativo de anúncio · histórico por cidade</summary>
@@ -2312,6 +2358,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
             </div></div>
           </div>
           <p class="nota" id="aviso" hidden><span>Estas são missões e reuniões de exemplo, para você ver a ferramenta funcionando.</span><button class="link" id="limpar" type="button">Limpar exemplos</button></p>
+          <div id="ux-today" hidden></div>
           <div class="lista" id="lista"></div>
         </section>
 
@@ -2388,7 +2435,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
             <form class="zap" id="zap-form" autocomplete="off">
               <label>Seu WhatsApp<input class="campo" id="zap-num" inputmode="tel" maxlength="20" placeholder="(51) 99999-9999"></label>
               <label>Horário<select class="campo" id="zap-hora"></select></label>
-              <div class="acoes"><button class="btn btn-escuro btn-p" type="submit">Salvar</button><button class="btn btn-claro btn-p" type="button" id="zap-teste">Enviar teste</button></div>
+              <div class="acoes"><button class="btn btn-escuro btn-p" type="submit">Salvar</button><button class="btn btn-claro btn-p" type="button" id="zap-teste">Enviar teste agora</button></div>
               <label class="check" style="grid-column:1/-1"><input type="checkbox" id="zap-ativo"> Receber todo dia as minhas missões, reuniões e hábitos no privado</label>
               <p class="nota" id="zap-nota" style="grid-column:1/-1"></p>
             </form>
@@ -2417,6 +2464,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
         <section id="vista-ajustes" style="display:grid;gap:14px" hidden>
           <div class="barra-lista"><h3 class="rotulo-vista">Ajustes</h3></div>
           <div class="aj-bloco">
+            <div class="painel ajustes-painel" id="aj-conta" hidden></div>
             <h4 class="aj-tit">Equipe</h4>
             <div class="painel ajustes-painel" id="aj-eu-painel">
               <p class="det-tit">Quem usa este navegador</p>
@@ -2426,7 +2474,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
               <p class="det-tit">Pessoas</p>
               <div class="campos-eq" id="campos-eq"></div>
             </div>
-            <div class="painel ajustes-painel" id="aj-conta" hidden></div>
+
           </div>
           <div class="aj-bloco">
             <h4 class="aj-tit">Clientes</h4>
@@ -2584,7 +2632,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     <label>Hoje ofereço meu trabalho por<input class="campo" id="od-texto" maxlength="140" placeholder="Ex.: minha família, um cliente, as almas"></label>
     <div class="ofe-chips" id="od-chips"></div>
     <div class="od-extra" id="od-extra" data-sem-tr hidden></div>
-    <div class="acoes"><button class="btn btn-escuro btn-grande" type="submit" id="od-ok">Amém</button><button class="btn btn-claro btn-grande" type="button" id="od-pular">Hoje não</button></div>
+    <div class="acoes"><button class="btn btn-escuro btn-grande" type="submit" id="od-ok">Amém</button><button class="btn btn-claro btn-grande" type="button" id="od-pular">Continuar sem registrar</button></div>
   </form>
 </div>
 
@@ -2596,7 +2644,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     <label>Pelo que você agradece hoje?<textarea class="campo" id="ex-grat" maxlength="600"></textarea></label>
     <label>Onde você faltou — com Deus, com os outros, no trabalho?<textarea class="campo" id="ex-falta" maxlength="600"></textarea></label>
     <label>Propósito para amanhã<input class="campo" id="ex-prop" maxlength="140" placeholder="Uma coisa pequena e concreta"></label>
-    <label class="check"><input type="checkbox" id="ex-prop-missao" checked> Lançar o propósito como missão pessoal para amanhã</label>
+    <label class="check"><input type="checkbox" id="ex-prop-missao" checked> Criar uma missão para amanhã na Minha área · só eu vejo</label>
     <p class="nota" style="margin:0">Só você vê o seu exame.</p>
     <div class="acoes"><button class="btn btn-escuro btn-grande" type="submit">Encerrar o dia</button><button class="btn btn-claro btn-grande" type="button" id="ex-depois">Agora não</button></div>
   </form>
@@ -4161,10 +4209,13 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     m.privada = true; m.dono = eu; m.resp = eu; m.area = area || m.area || null; m.aprovador = null; m.aprov = null;
   }
   function paraEquipe(m){ m.privada = false; m.resp = m.dono || eu; m.dono = null; m.area = null; }
+  function compartilharMissao(titulo){
+    return window.confirm('“'+titulo+'”\n'+L('A equipe poderá ver a missão e seu conteúdo, incluindo descrição, comentários e anexos. Compartilhar?', 'Your team will see the mission, description, comments and files. Share?', 'El equipo verá la misión, descripción, comentarios y archivos. ¿Compartir?', 'Sodales missionem et documenta videbunt. Communicare?'));
+  }
   function levarMissao(id){
     var m = achar(id); if (!m) return;
     var antes = JSON.stringify(state.missoes);
-    if (m.privada){ if (m.dono!==eu) return; paraEquipe(m); salvar(); render(); avisar(L('“'+m.titulo+'” voltou para as missões da equipe.','“'+m.titulo+'” is back in the team missions.','“'+m.titulo+'” volvió a las misiones del equipo.','“'+m.titulo+'” ad missiones sodalium rediit.'), antes); return; }
+    if (m.privada){ if (m.dono!==eu || !compartilharMissao(m.titulo)) return; paraEquipe(m); salvar(); render(); avisar(L('“'+m.titulo+'” voltou para as missões da equipe.','“'+m.titulo+'” is back in the team missions.','“'+m.titulo+'” volvió a las misiones del equipo.','“'+m.titulo+'” ad missiones sodalium rediit.'), antes); return; }
     if (!podeLevarParaMim(m)){ avisar(L('Só dá para levar para a sua área as missões em que você é o responsável.','You can only move missions you own to your space.','Solo puedes llevar a tu área las misiones de las que eres responsable.','Solum missiones tuas in aream tuam transferre potes.')); return; }
     paraPessoal(m); salvar(); render();
     avisar(L('“'+m.titulo+'” foi para a Minha área. Só você vê.','“'+m.titulo+'” moved to My space. Only you can see it.','“'+m.titulo+'” pasó a Mi área. Solo tú la ves.','“'+m.titulo+'” in Aream meam translata est.'), antes);
@@ -4178,7 +4229,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('cfg-ajustes').innerHTML = svgIcone(ICONES.ajustes)+'<span>'+tr('Ajustes')+'</span>';
     document.getElementById('cfg-ajustes').setAttribute('aria-current', String(vista==='ajustes'));
     var cf = document.getElementById('cfg-finalizar'), fdia = document.getElementById('finalizar-dia');
-    cf.hidden = !fdia || !fdia.hidden;
+    cf.hidden = !fdia;
     cf.innerHTML = svgIcone('<path d="M3 14.5h14M5.5 14.5a4.5 4.5 0 0 1 9 0M10 4.5v3M4.3 8.3l1.6 1.2M15.7 8.3l-1.6 1.2M5 17.5h10"/>')+'<span>'+L('Finalizar o dia','Close the day','Cerrar el día','Diem claudere')+'</span>';
   }
   function fecharConfig(){ var p = document.getElementById('config-pop'); if (p && !p.hidden){ p.hidden = true; document.getElementById('config-btn').setAttribute('aria-expanded','false'); } }
@@ -4532,7 +4583,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
           '<button class="icone-btn" type="button" data-anexo-del="'+chave+'|'+a.id+'" aria-label="Remover '+esc(a.nome)+'" title="Remover">×</button></div>';
       }
       return '<div class="anexo">'+(ehImagem(a) ? '<button class="anexo-thumb" type="button" data-anexo-ver="'+a.id+'" aria-label="Ver '+esc(a.nome)+'"><img data-anexo-img="'+a.id+'"'+(a.srv?' data-srv':'')+' alt=""></button>' : '<span class="anexo-ico">'+esc(extensao(a.nome))+'</span>')+
-        '<span class="anexo-info"><span class="anexo-nome" title="'+esc(a.nome)+'">'+esc(a.nome)+'</span><span class="anexo-tam">'+tamanho(a.tam)+'</span></span>'+
+        '<span class="anexo-info"><span class="anexo-nome" title="'+esc(a.nome)+'">'+esc(a.nome)+'</span><span class="anexo-tam">'+tamanho(a.tam)+(SERVIDOR?'':' · Neste navegador')+'</span></span>'+
         '<button class="icone-btn" type="button" data-anexo-baixar="'+a.id+'" aria-label="Baixar '+esc(a.nome)+'" title="Baixar">'+I_BAIXAR+'</button>'+
         '<button class="icone-btn" type="button" data-anexo-del="'+chave+'|'+a.id+'" aria-label="Remover '+esc(a.nome)+'" title="Remover">×</button></div>';
     }).join('');
@@ -4699,7 +4750,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var GRUPO_MISSOES = ['hoje','todas','atrasadas','proximas','cumpridas','aprovar'];
     var itemNav = function(v){
       var q = qtd[v[0]], nome = nomeVista(v);
-      if (v[0]==='aprovar' && !q && !ap.enviadas.length && vista!=='aprovar') return '';
+
       return (v[0]==='pessoal' ? '<div class="nav-sep" role="separator"></div>' : '')+'<button type="button" data-vista="'+v[0]+'" aria-current="'+(vista===v[0])+'" title="'+esc(tr(nome))+'">'+svgIcone(ICONES[v[0]])+nome+(q!=null ? '<span class="qtd'+((v[0]==='atrasadas'||v[0]==='aprovar')&&q?' alerta':'')+'">'+q+'</span>' : '')+'</button>';
     };
     qtdNav = qtd;
@@ -4729,7 +4780,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var it = function(k, ic, nome, atual){ return '<button type="button" data-inf="'+k+'" aria-current="'+atual+'">'+ic+'<span>'+nome+'</span></button>'; };
     var naMissoes = VISTAS_MENU_INF.indexOf(vista)>=0, q = (qtdNav.atrasadas||0) + (qtdNav.aprovar||0);
     bi.innerHTML = it('hoje', svgIcone(ICONES.hoje), L('Hoje','Today','Hoy','Hodie'), vista==='hoje')+
-      it('missoes', svgIcone(ICONES.todas), L('Missões','Missions','Misiones','Missiones')+(q ? ' ·'+q : ''), naMissoes)+
+      it('missoes', svgIcone(ICONES.todas), L('Menu','Menu','Menú','Index'), naMissoes)+
       it('agenda', svgIcone(ICONES.agenda), L('Agenda','Calendar','Agenda','Fasti'), vista==='agenda')+
       it('pessoal', svgIcone(ICONES.pessoal), L('Minha área','My space','Mi área','Area mea'), vista==='pessoal')+
       '<button type="button" data-inf="novo" class="inf-novo">'+svgIcone('<path d="M10 5v10M5 10h10"/>',1.8)+'<span>'+L('Novo','New','Nuevo','Novum')+'</span></button>';
@@ -4738,8 +4789,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var pop = document.getElementById('inf-pop'), ap = aprovacoes();
     pop.innerHTML = VISTAS.filter(function(v){ return VISTAS_MENU_INF.indexOf(v[0])>=0; }).map(function(v){
       var q = qtdNav[v[0]];
-      if (v[0]==='aprovar' && !q && !ap.enviadas.length) return '';
-      return '<button type="button" data-vista-inf="'+v[0]+'" aria-current="'+(vista===v[0])+'">'+svgIcone(ICONES[v[0]])+esc(tr(nomeVista(v)))+(q ? '<span class="qtd'+((v[0]==='atrasadas'||v[0]==='aprovar')?' alerta':'')+'">'+q+'</span>' : '')+'</button>';
+
+      return (v[0]==='todas'||v[0]==='clientes' ? '<strong class="ux-menu">'+(v[0]==='todas'?L('Trabalho','Work','Trabajo','Labor'):L('Recursos','Resources','Recursos','Opes'))+'</strong>':'')+'<button type="button" data-vista-inf="'+v[0]+'" aria-current="'+(vista===v[0])+'">'+svgIcone(ICONES[v[0]])+esc(tr(nomeVista(v)))+(q ? '<span class="qtd'+((v[0]==='atrasadas'||v[0]==='aprovar')?' alerta':'')+'">'+q+'</span>' : '')+'</button>';
     }).join('');
     pop.hidden = false;
   }
@@ -4873,7 +4924,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function rotuloPrazo(m){
     if (m.feita){ var d = new Date(m.feitaEm); return '<span class="r-prazo">'+esc(d.getTime()>=inicioDia() ? 'Hoje, '+pad(d.getHours())+':'+pad(d.getMinutes()) : fmt(d, {day:'numeric',month:'short'}))+'</span>'; }
     if (!m.data) return '<span class="r-prazo">Sem data</span>';
-    var p = prazoTxt(m.data); return '<span class="r-prazo '+p.c+'">'+esc(p.t)+'</span>';
+    var p = prazoTxt(m.data); return '<span class="r-prazo '+p.c+'">'+esc(p.t+(p.c==='atrasada'?' · '+dataCurta(m.data):''))+'</span>';
   }
   function itemSub(m, s){
     var k = m.id+'|'+s.id;
@@ -5166,6 +5217,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (!grav){ b.hidden = true; b.innerHTML = ''; return; }
     b.hidden = false;
     if (grav.fase==='gravando') b.innerHTML = '<span class="ponto-rec" aria-hidden="true"></span><span class="grav-txt"><span>'+L('Gravando','Recording','Grabando','Excipitur')+' · <b id="grav-tempo">'+fmtTempo(Date.now()-grav.inicio)+'</b> · '+esc(grav.titulo)+'</span><small>'+(grav.semAba ? L('Só o seu microfone está sendo gravado.','Only your microphone is being recorded.','Solo se graba tu micrófono.','Solum microphonum.') : L('Avise os participantes que a reunião está sendo gravada.','Let participants know the meeting is being recorded.','Avisa a los participantes que se está grabando.','Mone participes.'))+'</small></span><button type="button" id="grav-parar">'+L('Encerrar','Stop','Terminar','Finire')+'</button>';
+    else if (grav.fase==='enviando') b.textContent=L('Enviando trechos da gravação…','Uploading recording…','Enviando grabación…','Mittitur…');
     else b.innerHTML = '<span class="girando" aria-hidden="true"></span><span class="grav-txt"><span>'+L('Transcrevendo e separando as demandas…','Transcribing and finding the tasks…','Transcribiendo y separando las tareas…','Transcribitur…')+'</span><small>'+esc(grav.titulo)+' · '+fmtTempo(grav.duracao||0)+'</small></span>';
   }
   setInterval(function(){ if (grav && grav.fase==='gravando'){ var t = document.getElementById('grav-tempo'); if (t) t.textContent = fmtTempo(Date.now()-grav.inicio); } }, 1000);
@@ -5217,12 +5269,13 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   function encerrarGravacao(){
     var g = grav; if (!g || g.fase!=='gravando') return;
-    g.fase = 'processando'; g.duracao = Date.now()-g.inicio; clearTimeout(g.timer);
+    g.fase = 'enviando'; g.duracao = Date.now()-g.inicio; clearTimeout(g.timer);
     try { g.rec.stop(); } catch (e) {}
     pintarGrav();
     var r = acharReuniao(g.rid);
     g.fimSeg.then(function(){ return Promise.all(g.envios); }).then(function(){
       g.fontes.forEach(function(s){ s.getTracks().forEach(function(t){ t.stop(); }); }); try { g.ctx.close(); } catch (e) {}
+      g.fase='processando';pintarGrav();
       return api('POST','/api/gravacao/'+encodeURIComponent(g.gid)+'/finalizar',{contexto:ctxReuniao(r)});
     }).then(function(res){
       grav = null; pintarGrav();
@@ -5249,8 +5302,12 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var opsPes = function(sel){ return state.equipe.filter(function(p){ return p.nome; }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(p.id===sel?' selected':'')+'>'+esc(p.nome)+'</option>'; }).join(''); };
     var opsTag = function(sel){ return '<option value="">'+L('Sem cliente','No client','Sin cliente','Sine cliente')+'</option>'+state.tags.map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===sel?' selected':'')+'>'+esc(nomeCli(t.nome))+'</option>'; }).join(''); };
     document.getElementById('ata-dem').innerHTML = sug.length ? sug.map(function(d, i){
-      var resp = idPorNome(state.equipe, d.responsavel) || eu, tag = idPorNome(state.tags, d.cliente) || (r.tags||[])[0] || '';
-      return '<div class="ata-it" data-ata-i="'+i+'"><input type="checkbox" checked aria-label="'+esc(L('Lançar esta demanda','Launch this task','Lanzar esta tarea','Mittere'))+'"><div class="ata-corpo">'+
+      var reconhecido=idPorNome(state.equipe,d.responsavel);
+      var repetida=state.missoes.some(function(m){return !m.privada && m.reuniao===rid && norm(m.titulo)===norm(d.titulo);}) || sug.slice(0,i).some(function(outro){return norm(outro.titulo)===norm(d.titulo);});
+      var revisar=repetida||!reconhecido;
+      var resp = reconhecido || eu, tag = idPorNome(state.tags, d.cliente) || (r.tags||[])[0] || '';
+      return '<div class="ata-it'+(revisar?' off':'')+'" data-ata-i="'+i+'"><input type="checkbox" '+(revisar?'':'checked')+'  aria-label="'+esc(L('Lançar esta demanda','Launch this task','Lanzar esta tarea','Mittere'))+'"><div class="ata-corpo">'+
+        (revisar?'<strong class="ux-review">'+(repetida?L('Possível duplicata. ','Possible duplicate. ','Posible duplicado. ','Fortasse duplicata. '):'')+(!reconhecido?L('Confirme o responsável.','Review owner.','Confirme el responsable.','Confirma auctorem.'):'')+'</strong>':'')+
         '<input class="campo tit" name="titulo" maxlength="200" value="'+esc(d.titulo)+'" aria-label="'+esc(L('Título','Title','Título','Titulus'))+'">'+
         '<div class="ata-campos"><select class="campo" name="resp" aria-label="Responsável">'+opsPes(resp)+'</select><input class="campo" name="data" type="date" value="'+esc(d.data||'')+'" aria-label="Data"><select class="campo" name="tag" aria-label="Cliente">'+opsTag(tag)+'</select><select class="campo" name="peso" aria-label="XP">'+opcoesPeso(PESOS[d.peso] ? d.peso : 'media')+'</select>'+(usaTipos() ? '<select class="campo" name="tipo" aria-label="Tipo">'+opcoesTipo(d.tipo||'')+'</select>' : '')+'<select class="campo" name="aprov" aria-label="'+esc(L('Aprovação','Approval','Aprobación','Approbatio'))+'"><option value="">'+L('Sem aprovação','No approval','Sin aprobación','Sine approbatione')+'</option>'+state.equipe.filter(function(p){ return p.nome; }).map(function(p){ return '<option value="'+esc(p.id)+'"'+(d.aprov===p.id?' selected':'')+'>'+L('Aprovação de ','Approval by ','Aprobación de ','Approbatio: ')+esc(p.nome)+'</option>'; }).join('')+'</select></div>'+
         '<textarea class="campo" name="descricao" rows="2" placeholder="'+esc(L('Detalhes (opcional)','Details (optional)','Detalles (opcional)','Singula'))+'">'+esc(d.descricao||'')+'</textarea>'+
@@ -5267,6 +5324,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   document.getElementById('ata-fechar').addEventListener('click', function(){ document.getElementById('veu-ata').hidden = true; ataRid = null; });
   document.getElementById('ata-form').addEventListener('submit', function(e){
     e.preventDefault(); var r = acharReuniao(ataRid); if (!r || !r.ata) return;
+    if(!document.querySelector('#ata-dem input[type=checkbox]:checked')){document.getElementById('ata-aviso').textContent=L('Selecione ao menos uma demanda.','Select at least one task.','Seleccione al menos una tarea.','Elige saltem unum.');return;}
     var sug = r.ata.sugestoes || [], novas = [], ficam = [], antes = JSON.stringify(state.missoes), ataAntes = JSON.stringify(r.ata), tagsAntes = (r.tags||[]).slice();
     Array.prototype.forEach.call(document.querySelectorAll('#ata-dem .ata-it'), function(it){
       var i = +it.getAttribute('data-ata-i'), d = sug[i]; if (!d) return;
@@ -5473,7 +5531,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function htmlMencoesNovas(){
     var l = state.missoes.filter(function(m){ return !m.feita && (!m.privada || m.dono===eu); }).map(function(m){ return {m:m, c:comentNovos(m)}; }).filter(function(x){ return x.c.length; });
     if (!l.length) return '';
-    var it = l.slice(0,3).map(function(x){ var ult = x.c[x.c.length-1]; return '<button class="link" type="button" data-editar-m="'+x.m.id+'" data-foco="conversa"><b>'+esc(pessoa(ult.por).nome)+'</b> '+((ult.mencoes||[]).indexOf(eu)>=0 ? L('te mencionou em','mentioned you on','te mencionó en','te nominavit in') : L('comentou em','commented on','comentó en','scripsit in'))+' “'+esc(x.m.titulo)+'”</button>'; }).join('');
+    var it = l.slice(0,3).map(function(x){ var ult = x.c[0]; return '<button class="link" type="button" data-editar-m="'+x.m.id+'" data-foco="conversa"><b>'+x.c.length+' · '+esc(pessoa(ult.por).nome)+'</b> '+((ult.mencoes||[]).indexOf(eu)>=0 ? L('te mencionou em','mentioned you on','te mencionó en','te nominavit in') : L('comentou em','commented on','comentó en','scripsit in'))+' “'+esc(x.m.titulo)+'”</button>'; }).join('');
     return '<div class="nota-coment" data-sem-tr>'+I_BALAO+'<span class="nc-l">'+it+(l.length>3 ? '<span>'+L('e mais '+(l.length-3),'and '+(l.length-3)+' more','y '+(l.length-3)+' más','et alia')+'</span>' : '')+'</span></div>';
   }
 
@@ -5599,6 +5657,11 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function pintarCaptura(){
     var ls = linhasCaptura(), prev = document.getElementById('cap-prev');
     prev.innerHTML = ls.map(function(l){ var r = lerCaptura(l); return '<div class="cap-it"><b>'+(r.titulo ? esc(r.titulo) : '<i>'+L('sem título','no title','sin título','sine titulo')+'</i>')+'</b><div class="cap-chips">'+chipsCaptura(r)+'</div></div>'; }).join('');
+    if(ls.length){
+      var nota=document.createElement('p');nota.className='nota';
+      nota.textContent=L('Confira pessoa, prazo e cliente antes de criar.','Check owner, date and client.','Confirme responsable, fecha y cliente.','Inspice diem et curatorem.');
+      prev.appendChild(nota);
+    }
     var ok = document.getElementById('cap-ok'), n = ls.filter(function(l){ return lerCaptura(l).titulo; }).length;
     ok.disabled = !n; ok.textContent = n>1 ? L('Criar '+n+' missões','Create '+n+' missions','Crear '+n+' misiones','Creare '+n) : L('Criar missão','Create mission','Crear misión','Creare');
     document.getElementById('cap-form').hidden = ls.length>1;
@@ -5674,6 +5737,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var atraso = m.data && m.data < hoje ? '<span class="qd-atraso">'+esc(prazoTxt(m.data).t)+'</span>' : (m.data && m.data > dia(1) ? '<span class="qd-data">'+esc(dataCurta(m.data))+'</span>' : '');
     return '<div class="qd-card'+(ehPrioridade(m)?' prioridade':'')+(!m.feita && chegadas.indexOf(m.id)>=0?' nova-chegada':'')+'" draggable="true" data-qd="'+m.id+'">'+
       '<div class="qd-topo">'+circ+'<h4 class="r-titulo" data-editar-m="'+m.id+'" role="button" tabindex="0">'+esc(m.titulo)+'</h4></div>'+
+      (busca.trim() && subs.some(function(s){ return (s.titulo+' '+(s.descricao||'')).toLowerCase().includes(busca.trim().toLowerCase()); }) ? '<small class="ux-tag">'+L('Resultado em subtarefa','Subtask match','Coincidencia en subtarea','In parte')+'</small>' : '')+
+      '<details class="ux-move"><summary>'+L('Mover','Move','Mover','Movere')+'</summary><div>'+colunasQuadro().filter(function(c){return !c.oculta && c.alvo!==null && (m.data||'')!==c.alvo;}).map(function(c){return '<button type="button" data-ux-move="'+esc(m.id)+'" data-when="'+esc(c.alvo)+'">'+esc(c.t)+(c.alvo?' · '+esc(dataCurta(c.alvo)):'')+'</button>';}).join('')+'</div></details>'+
       ((m.tags||[]).length || badges ? '<div class="qd-tags">'+pilulas(m.tags)+badges+'</div>' : '')+
       '<div class="qd-pe">'+(m.privada ? '<span class="st priv">'+I_CADEADO+'</span>' : av(m.resp)+'<span class="qd-nome">'+esc(p.nome)+'</span>')+atraso+
         (subs.length ? '<span class="qd-mini" title="'+esc(L('Sub-missões','Sub-missions','Submisiones','Partes'))+'">'+I_RAMO+nf+'/'+subs.length+'</span>' : '')+
@@ -5693,9 +5758,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       return {c:c, l:l};
     }).filter(function(x){ return !(vista==='atrasadas' && x.c.k!=='atras') && !(vista==='proximas' && (x.c.k==='atras' || x.c.k==='hoje')); });
     var h = htmlMencoesNovas()+'<div class="quadro" id="quadro">'+porCol.map(function(x){
-      return '<section class="qd-col'+(x.c.alvo===null?' sem-soltar':'')+'" data-qd-col="'+x.c.k+'" data-qd-alvo="'+(x.c.alvo===null ? '__nao' : x.c.alvo)+'"><h3 class="qd-col-tit'+(x.c.alerta && x.l.length ? ' alerta' : '')+'">'+esc(x.c.t)+'<span class="n">'+x.l.length+'</span></h3><div class="qd-cards">'+
+      return '<section class="qd-col'+(x.c.alvo===null?' sem-soltar':'')+'" data-qd-col="'+x.c.k+'" data-qd-alvo="'+(x.c.alvo===null ? '__nao' : x.c.alvo)+'"><h3 class="qd-col-tit'+(x.c.alerta && x.l.length ? ' alerta' : '')+'">'+esc(x.c.t)+(x.c.alvo && ['semana','depois'].includes(x.c.k) ? ' · '+esc(dataCurta(x.c.alvo)) : '')+'<span class="n">'+x.l.length+'</span></h3><div class="qd-cards">'+
         (x.l.length ? x.l.map(cartaoQuadro).join('') : '<p class="qd-vazio">'+(x.c.alvo===null ? L('Nada atrasado.','Nothing overdue.','Nada atrasado.','Nihil.') : L('Solte uma missão aqui','Drop a mission here','Suelta una misión aquí','Hic dimitte'))+'</p>')+'</div></section>';
     }).join('')+'</div>';
+    if(!abertas.length)h='<p class="nota">'+L('Nenhuma missão aberta neste recorte. Confira os filtros.','No open tasks. Check filters.','Sin tareas abiertas. Revise los filtros.','Nulla missio aperta.')+'</p>'+h;
     var ed = editandoMissao && achar(editandoMissao);
     if (ed) h += '<div class="qd-veu" data-qd-fechar><div class="qd-painel">'+linha(ed)+'</div></div>';
     document.getElementById('lista').innerHTML = h;
@@ -5703,6 +5769,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('aviso').hidden = !state.missoes.some(function(m){ return m.exemplo; });
     hidratarImagens(); posicionarMenuM(); ultimaNova = null;
   }
+  document.addEventListener('click', function(e){
+    var btn=e.target.closest('[data-ux-move]');
+    if (btn) moverNoQuadro(btn.dataset.uxMove,btn.dataset.when);
+  });
   function moverNoQuadro(id, alvo){
     var m = achar(id); if (!m || alvo==='__nao') return;
     var nova = alvo || null; if ((m.data||null)===nova) return;
@@ -5794,6 +5864,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function focoIniciar(missao){
     var f = focoEstado();
     if (f && f.estado==='foco' && missao){ f.missao = missao; salvar(); focoPintar(); return; }
+    var proxima = proximaReuniao();
+    if (proxima && proxima.t-Date.now()<FOCO_MIN*60000 &&
+        !confirm(L('Reunião às ','Meeting at ','Reunión a las ','Conventus ')+proxima.r.inicio+' · '+proxima.r.titulo+'\n'+L('Iniciar o foco mesmo assim?','Start focus anyway?','¿Iniciar el enfoque de todos modos?','Incipere?'))) return;
     prefsEu().foco = {estado:'foco', inicio:new Date().toISOString(), acum:0, missao:missao||null, avisado:false};
     salvar(); focoPintar();
     try { if (window.Notification && Notification.permission==='default') Notification.requestPermission(); } catch(e){}
@@ -5910,6 +5983,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     }
     return '<div class="painel ritual" data-sem-tr><p class="rot">'+L('Antes das missões','Before the missions','Antes de las misiones','Ante missiones')+'</p>'+
       '<h3>'+L('Cinco passos para liberar o seu dia','Five steps to unlock your day','Cinco pasos para liberar tu día','Quinque gradus ut dies aperiatur')+'</h3>'+
+      '<progress max="5" value="'+['cel','limpa','fin','paz','sant'].filter(function(k){return p[k];}).length+'" aria-label="'+esc(L('Preparação do dia','Daily preparation','Preparación del día','Praeparatio'))+'"></progress>'+
       '<ol class="rit-lista">'+
       passo('cel', 1, L('Deixei o celular com a minha esposa.','I left my phone with my wife.','Dejé el celular con mi esposa.','Telephonum uxori reliqui.'), '', L('Confirmo','Confirm','Confirmo','Confirmo'))+
       passo('limpa', 2, L('Vou fazer uma limpa real nas demandas e definir as prioridades de hoje.','I will do a real clean-up of the tasks and set today’s priorities.','Haré una limpieza real de las tareas y definiré las prioridades de hoy.','Negotia vere purgabo et hodierna praecipua statuam.'), '<p class="rit-dica">'+L('Logo depois de liberar, revise a lista: o que não é para hoje, remarque ou exclua. Marque com a estrela ★ as prioridades.','Right after unlocking, review the list: reschedule or delete what is not for today.','Justo después de liberar, revisa la lista: reprograma o elimina lo que no es para hoy.','Statim post, indicem recense.')+'</p>', L('Confirmo','Confirm','Confirmo','Confirmo'))+
@@ -5947,18 +6021,38 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   document.addEventListener('focusin', function(e){ crescer(e.target); });
   function renderLista(){
     guardarRascunho();
+    var strip=document.getElementById('ux-today');
+    strip.hidden=true;
     if (ritualBloqueado()){ gruposNaTela = []; document.getElementById('lista').innerHTML = htmlRitual(); renderGruposTg(); return; }
-    if (quadroAtivo()){
-      var qq = busca.trim().toLowerCase();
-      renderQuadro(doFiltro().filter(function(m){ return !qq || (m.titulo+' '+(m.descricao||'')+' '+(m.tags||[]).map(function(t){ var x=tagPorId(t); return x?x.nome:''; }).join(' ')).toLowerCase().indexOf(qq)>=0; }));
-      return;
-    }
     var q = busca.trim().toLowerCase();
     var vis = doFiltro().filter(function(m){
       if (!q) return true;
       var txt = m.titulo+' '+(m.descricao||'')+' '+(m.tags||[]).map(function(t){ var x=tagPorId(t); return x?x.nome:''; }).join(' ')+' '+(m.subs||[]).map(function(s){ return s.titulo+' '+(s.descricao||''); }).join(' ');
       return txt.toLowerCase().indexOf(q)>=0;
     });
+    if(vista==='proximas' && !q){
+      var semanaUX=[];
+      for(var passoUX=1;passoUX<=7;passoUX++){
+        var dataUX=dia(passoUX);
+        var qtdUX=vis.filter(function(m){return !m.feita && m.data===dataUX;}).length;
+        semanaUX.push('<span>'+esc(dataCurta(dataUX))+' · '+qtdUX+'</span>');
+      }
+      strip.innerHTML=semanaUX.join('');strip.hidden=false;
+    }
+    if(vista==='hoje' && !q){
+      var diaVis=separar(vis), compromisso=proximaReuniao();
+      var rotulos=[L('Hoje','Today','Hoy','Hodie')+' · '+diaVis.hoje.length,L('Atrasadas','Overdue','Atrasadas','In mora')+' · '+diaVis.atras.length];
+      if((filtro==='todos'||filtro===eu)&&!filtroTag){
+        var pessoais=minhasPessoais().filter(function(m){return !m.feita && m.data && m.data<=hoje;}).length;
+        if(pessoais) rotulos.push(L('Pessoais','Personal','Personales','Privatae')+' · '+pessoais);
+      }
+      var pr=prioridades().map(achar).find(function(m){return m && !m.feita && (diaVis.hoje.includes(m)||diaVis.atras.includes(m));});
+      if(pr) rotulos.unshift('★ '+pr.titulo);
+      if(compromisso && compromisso.r.data===hoje) rotulos.push(L('Reunião','Meeting','Reunión','Conventus')+' · '+compromisso.r.inicio);
+      strip.innerHTML=rotulos.map(function(t){return '<span>'+esc(t)+'</span>';}).join('');
+      strip.hidden=false;
+    }
+    if (quadroAtivo()){ renderQuadro(vis); return; }
     var s = separar(vis), g, ap = aprovacoes(); agrupandoTipo = false;
     if (vista==='aprovar'){
       var filtra = function(l){ return l.filter(function(m){ return vis.indexOf(m)>=0; }); };
@@ -6102,13 +6196,13 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     for (var i=0;i<42;i++){
       var d = new Date(ini); d.setDate(ini.getDate()+i); var ds = iso(d), lt = liturgia(ds);
       var rs = reunioesDoDia(ds), ms = miss.filter(function(m){ return m.data===ds; });
-      var itens = rs.map(function(r){ return '<span class="ev reu">'+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; })
-        .concat(ms.map(function(m){ return '<span class="ev mis'+(m.privada?' pes':'')+(m.feita?' feita':(ds<hoje?' atrasada':''))+'">'+esc(m.titulo)+'</span>'; }))
+      var itens = rs.map(function(r){ return '<span class="ev reu">◷ '+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; })
+        .concat(ms.map(function(m){ return '<span class="ev mis'+(m.privada?' pes':'')+(m.feita?' feita':(ds<hoje?' atrasada':''))+'">'+(m.feita?'✓ ':'□ ')+esc(m.titulo)+'</span>'; }))
         .concat((prev[ds]||[]).map(function(x){ return x.tipo==='r' ? '<span class="ev reu prevista" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisus · iteratur ')+nomeRec(x.r.recorrencia).toLowerCase())+'">'+esc(x.r.inicio)+' '+esc(x.r.titulo)+'</span>' : '<span class="ev mis prevista'+(x.m.privada?' pes':'')+'" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisa · iteratur ')+nomeRec(x.m.recorrencia).toLowerCase())+'">'+esc(x.m.titulo)+'</span>'; }));
       var pts = rs.map(function(){ return '<i class="r"></i>'; }).concat(ms.map(function(){ return '<i></i>'; })).concat((prev[ds]||[]).map(function(){ return '<i class="p"></i>'; })).slice(0,5).join('');
       /* o santo ou a festa do dia aparece só na faixa colorida do topo, com a dica ao passar o mouse */
       var dicaFes = lt.fes ? tituloFes(lt.fes) : '';
-      h += '<button type="button" class="cal-dia'+(d.getMonth()!==mes?' fora':'')+(ds===hoje?' hoje':'')+(ds===diaSel?' sel':'')+'" data-dia="'+ds+'" style="--lc:'+CORES_LIT[lt.cor]+'"'+(dicaFes ? ' title="'+esc(dicaFes)+'"' : '')+' aria-label="'+esc(dataLonga(ds))+(lt.fes?', '+esc(tr(lt.fes.nome)):'')+', '+plural(rs.length,'reunião','reuniões')+L(' e ',' and ',' y ',' et ')+plural(ms.length,'missão','missões')+'">'+
+      h += '<button type="button" class="cal-dia'+(d.getMonth()!==mes?' fora':'')+(ds===hoje?' hoje':'')+(ds===diaSel?' sel':'')+'" data-dia="'+ds+'" aria-pressed="'+(ds===diaSel)+'" style="--lc:'+CORES_LIT[lt.cor]+'"'+(dicaFes ? ' title="'+esc(dicaFes)+'"' : '')+' aria-label="'+esc(dataLonga(ds))+(lt.fes?', '+esc(tr(lt.fes.nome)):'')+', '+plural(rs.length,'reunião','reuniões')+L(' e ',' and ',' y ',' et ')+plural(ms.length,'missão','missões')+'">'+
         '<span class="cal-lit'+(lt.fes && lt.fes.grau!=='m' ? ' fes' : '')+'" aria-hidden="true"></span><span class="cal-num">'+d.getDate()+'</span>'+itens.slice(0,3).join('')+(itens.length>3 ? '<span class="ev-mais">+'+(itens.length-3)+' mais</span>' : '')+'<span class="cal-pontos">'+pts+'</span></button>';
     }
     document.getElementById('cal').innerHTML = h;
@@ -6370,8 +6464,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
           '<td><input class="cel" type="date" data-pl-e="'+d.id+'|data" data-pl-k="'+d.id+'-dt" value="'+esc(e.data||'')+'"></td>'+
           '<td>'+(dd===null ? '<span class="pl-sub">—</span>' : '<span class="pl-tag '+(dd>30?'pend':dd<=7?'ok':'')+'">'+(dd===0?'hoje':dd<0?'em '+(-dd)+' dias':dd+(dd===1?' dia':' dias'))+'</span>')+'</td>'+
           '<td><input class="cel" data-pl-e="'+d.id+'|obs" data-pl-k="'+d.id+'-obs" value="'+esc(e.obs||'')+'"></td>'+
-          '<td><button class="btn btn-claro btn-p" type="button" data-pl-enviei="'+d.id+'">Enviei hoje</button></td></tr>';
-      }).join('')+'</tbody></table></div><p class="nota">Sem ordenação escolhida, aparece primeiro quem ainda não recebeu e depois o envio mais antigo. Em vermelho, mais de 30 dias sem copy.</p>';
+          '<td><button class="btn btn-claro btn-p" type="button" data-pl-enviei="'+d.id+'">Registrar envio de hoje</button></td></tr>';
+      }).join('')+'</tbody></table></div><p class="nota">Os registros são manuais. Esta tela não envia mensagens. Sem ordenação escolhida, aparece primeiro quem ainda não recebeu e depois o envio mais antigo. Em vermelho, mais de 30 dias sem copy.</p>';
   }
 
   /* ---------- edição ---------- */
@@ -6440,7 +6534,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       if ((k = t.getAttribute('data-pl-f'))){ PL[k] = t.value; renderPlanilha(); return; }
       if ((k = t.getAttribute('data-pl-ordsel'))){ var pz = t.value.split('|'); PL_ORD[k] = {k:pz[0], d:+pz[1]}; lsSet('ora-pl-ord', JSON.stringify(PL_ORD)); renderPlanilha(); return; }
       if (t.hasAttribute('data-pl-sofalta')){ PL.soFalta = t.checked; lsSet('ora-pl-falta', t.checked ? '1' : '0'); renderPlanilha(); return; }
-      if ((k = t.getAttribute('data-pl-ativa'))){ var d = state.dras.filter(function(x){ return x.id===k; })[0]; if (d){ d.ativa = t.checked; salvar(); renderPlanilha(); } return; }
+      if ((k = t.getAttribute('data-pl-ativa'))){ var d = state.dras.filter(function(x){ return x.id===k; })[0]; if (d){
+        if(!t.checked && !confirm('Pausar '+d.nome+'? Ela sai da lista de envios ativos. Os registros existentes ficam no histórico.')){t.checked=true;return;}
+        d.ativa = t.checked; salvar(); renderPlanilha();
+      } return; }
       if (t.getAttribute('data-pl-c') || t.getAttribute('data-pl-e') || t.getAttribute('data-pl-d')){ clearTimeout(plTimer); salvar(); setTimeout(renderPlanilha, 0); }
     });
     v.addEventListener('submit', function(e){
@@ -6513,6 +6610,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var novasC = copies.filter(function(c){ return !state.copies.some(function(x){ return x.id===c.id; }); }).length;
     var msg = 'Encontrei '+plural(dras.length,'Dra.','Dras')+' e '+plural(copies.length,'linha no Registro','linhas no Registro')+'.\n'+
       (state.dras.length || state.copies.length ? 'Entram '+novasD+' Dras novas e '+novasC+' linhas novas; as que já existem são atualizadas com o que está na planilha.' : 'Tudo vai entrar no Ora et Labora.');
+    msg+='\nAtualizações previstas · '+(dras.length-novasD)+' cadastros e '+(copies.length-novasC)+' registros.';
     plConfirmar(msg, function(){
       var antes = {d:JSON.stringify(state.dras), c:JSON.stringify(state.copies)};
       dras.forEach(function(d){ var x = state.dras.filter(function(y){ return y.id===d.id || norm(y.nome)===norm(d.nome); })[0]; if (x){ x.nome = d.nome; x.categoria = d.categoria; if (d.regiao) x.regiao = d.regiao; if (d.envio && (d.envio.status || d.envio.data)) x.envio = d.envio; } else state.dras.push(d); });
@@ -6539,7 +6637,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       var drs = [['Dra./Dr.','Categoria','Região','Ativa']].concat(ds.map(function(d){ return [d.nome, d.categoria||'', d.regiao||'', d.ativa===false ? 'pausada' : 'sim']; }));
       var env = [['Dra./Cliente','Região','Status','Data de Envio','Observações']].concat(ds.map(function(d){ var e = d.envio||{}; return [d.nome, d.regiao||'', e.status==='nao' ? 'Não enviado' : e.status==='sem' ? 'Sem roteiro' : e.status ? 'Enviado' : '', e.data ? dataBr(e.data)+'/'+e.data.slice(0,4) : '', e.obs||'']; }));
       [['Painel do Mês',painel],['Resumo Mensal',resumo],['Registro',reg],['Dras',drs],['Envio de Copies',env]].forEach(function(a){ var sh = X.utils.aoa_to_sheet(a[1], {cellDates:true}); sh['!cols'] = a[1][a[1].length>2?2:0].map(function(_, j){ return {wch: j===0 ? 28 : 16}; }); X.utils.book_append_sheet(wb, sh, a[0]); });
-      X.writeFile(wb, 'controle_copies_dras_'+hoje+'.xlsx');
+      X.writeFile(wb, 'controle_copies_completo_'+PL.mes+'_exportado_'+hoje+'.xlsx');
     });
   }
 
@@ -6598,14 +6696,16 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       '<p class="imp-resumo"><b>'+novas.length+'</b> '+L('tarefas novas','new tasks','tareas nuevas','opera nova')+(function(){ var pv = novas.filter(function(t){ return t.privada; }).length; return pv ? ' · '+pv+' '+L('pessoais (vão para a Minha área)','personal (go to My space)','personales (van a Mi área)','privata (in Area mea)') : ''; })()+(d.tarefas.length-novas.length ? ' · '+(d.tarefas.length-novas.length)+' '+L('já importadas','already imported','ya importadas','iam importata') : '')+(completar ? ' · '+completar+' '+L('serão completadas com descrição ou subtarefas','will get description or subtasks','se completarán con descripción o subtareas','descriptione vel partibus complebuntur') : '')+' · '+feitas+' '+L('concluídas','completed','completadas','perfecta')+'</p>'+
       (Object.keys(tags).length ? '<div><p class="det-tit" style="margin-bottom:6px">'+L('Clientes (tags)','Clients (tags)','Clientes (etiquetas)','Clientes (notae)')+'</p><div class="imp-tags">'+Object.keys(tags).sort().map(function(g){ return '<span>'+esc(g)+'</span>'; }).join('')+'</div></div>' : '')+
       (Object.keys(nomes).length ? '<div class="imp-mapa"><p class="det-tit">'+L('Responsáveis','Owners','Responsables','Curatores')+'</p>'+Object.keys(nomes).sort().map(function(n){
-        var id = acharPessoaPorNome(n) || eu;
-        return '<label>'+esc(n)+'<select class="campo" data-imp-resp="'+esc(n)+'">'+ops.replace('value="'+esc(id)+'"','value="'+esc(id)+'" selected')+'</select></label>';
+        var id = acharPessoaPorNome(n);
+        return '<label>'+esc(n)+'<select class="campo" data-imp-resp="'+esc(n)+'">'+(!id?'<option value="">'+L('Escolha o responsável','Choose owner','Elige responsable','Elige curatorem')+'</option>':'')+ops.replace('value="'+esc(id)+'"','value="'+esc(id)+'" selected')+'</select></label>';
       }).join('')+'</div>' : '')+
       (feitas ? '<label class="check"><input type="checkbox" id="imp-feitas"'+(feitas>novas.length/2 ? '' : ' checked')+'> '+L('Importar também as concluídas','Also import completed tasks','Importar también las completadas','Etiam perfecta importare')+'</label>' : '')+
       '<div class="acoes"><button class="btn btn-escuro btn-p" type="button" id="imp-ok"'+(novas.length||completar?'':' disabled')+'>'+L('Importar','Import','Importar','Importare')+'</button><button class="btn btn-claro btn-p" type="button" id="imp-cancelar">'+L('Cancelar','Cancel','Cancelar','Omittere')+'</button></div></div>';
     el.hidden = false;
   }
   function fazerImportar(){
+    var pendente=Array.from(document.querySelectorAll('[data-imp-resp]')).find(function(campo){return !campo.value;});
+    if(pendente){pendente.focus();avisar(L('Defina o responsável de ','Assign an owner for ','Asigne responsable a ','Elige curatorem ')+pendente.dataset.impResp);return;}
     var mapa = {}; Array.prototype.forEach.call(document.querySelectorAll('[data-imp-resp]'), function(s){ mapa[s.getAttribute('data-imp-resp')] = s.value; });
     var cb = document.getElementById('imp-feitas'), comFeitas = !cb || cb.checked, ja = {}, n = 0, agora = new Date().toISOString();
     state.missoes.forEach(function(m){ if (m.clickup) ja[m.clickup] = 1; });
@@ -6671,7 +6771,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       '<label class="aj-cor"><input type="radio" name="cor-app" value="ouro"'+(pcA==='ouro'?' checked':'')+'><span class="bolas"><i style="background:#d6ae4f"></i></span><span><b>'+L('Dourado fixo','Fixed gold','Dorado fijo','Aureus')+'</b><br><small style="color:var(--tx2)">'+L('Não muda durante o ano','Stays the same all year','No cambia durante el año','Semper idem')+'</small></span></label></div>';
     var ajr = document.getElementById('aj-ritual');
     ajr.hidden = !(SERVIDOR && pessoa(eu).admin);
-    if (!ajr.hidden) ajr.innerHTML = '<p class="det-tit">'+L('Antes das missões','Before the missions','Antes de las misiones','Ante missiones')+'</p><label class="check"><input type="checkbox" id="aj-ritual-on"'+(prefsEu().ritual!==false?' checked':'')+'> '+L('Pedir os três passos (celular, limpa e Oração de São Francisco) antes de liberar as minhas missões. Só vale para a conta de administrador.','Ask for the three steps before unlocking my missions. Admin account only.','Pedir los tres pasos antes de liberar mis misiones. Solo para la cuenta de administrador.','Tres gradus ante missiones petere.')+'</label>';
+    if (!ajr.hidden) ajr.innerHTML = '<p class="det-tit">'+L('Antes das missões','Before the missions','Antes de las misiones','Ante missiones')+'</p><label class="check"><input type="checkbox" id="aj-ritual-on"'+(prefsEu().ritual!==false?' checked':'')+'> '+L('Pedir os cinco passos do ritual antes de liberar as minhas missões. Só vale para a conta de administrador.','Ask for the five steps before unlocking my missions. Admin account only.','Pedir los cinco pasos antes de liberar mis misiones. Solo para la cuenta de administrador.','Quinque gradus ante missiones petere.')+'</label>';
     if (SERVIDOR){
       var souAdmin = !!(pessoa(eu).admin);
       document.getElementById('campos-eq').className = 'membros';
@@ -6699,6 +6799,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function renderPrincipal(){
     var h = new Date().getHours(), sauda = h<12 ? 'Bom dia' : h<18 ? 'Boa tarde' : 'Boa noite';
     document.getElementById('saudacao').innerHTML = esc(sauda)+', <em>'+esc(pessoa(eu).nome)+'</em>';
+    var litAcesso=document.getElementById('lit-hoje');
+    if(santosDoDia(hoje).length){litAcesso.setAttribute('role','button');litAcesso.tabIndex=0;}
+    else {litAcesso.removeAttribute('role');litAcesso.removeAttribute('tabindex');}
     document.getElementById('lit-hoje').innerHTML = htmlLit(liturgia(hoje)).replace(/^<p class="lit">|<\/p>$/g,'');
     var fd = document.getElementById('finalizar-dia'), ex = exameDeHoje();
     fd.innerHTML = ex ? svgIcone(ICONES.cumpridas)+'Dia encerrado' : svgIcone('<path d="M15.5 12.5A6.5 6.5 0 0 1 7.5 4.5a6.5 6.5 0 1 0 8 8z"/>')+'Finalizar o dia';
@@ -6757,7 +6860,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       if (c.s.hoje.length) nums.push('<span>'+c.s.hoje.length+' '+L('para hoje','today','para hoy','hodie')+'</span>');
       if (c.s.prox.length+c.s.sem.length) nums.push('<span>'+(c.s.prox.length+c.s.sem.length)+' '+L('depois','later','después','postea')+'</span>');
       return '<article class="cli-card'+(n?'':' vazio-cli')+'"'+(cor?' style="--t:'+cor+'"':'')+'>'+
-        '<div class="cli-cab"><span class="ponto'+(cor?'':' cinza')+'"></span><button type="button" class="cli-abrir" data-cli="'+esc(c.t.id)+'">'+esc(nomeCli(c.t.nome))+'</button><span class="cli-n">'+n+'</span></div>'+
+        '<div class="cli-cab"><span class="ponto'+(cor?'':' cinza')+'"></span><button type="button" class="cli-abrir" data-cli="'+esc(c.t.id)+'">'+esc(nomeCli(c.t.nome))+' <small>↗ '+L('Ver missões','View tasks','Ver misiones','Missiones')+'</small></button><span class="cli-n">'+n+'</span></div>'+
         '<p class="cli-nums">'+(nums.length ? nums.join('<i>·</i>') : L('Nenhuma missão aberta','No open missions','Ninguna misión abierta','Nulla missio'))+'</p>'+
         (prox.length ? '<ul class="cli-prox">'+prox.map(function(m){ return '<li><span class="cli-tit">'+esc(m.titulo)+'</span>'+rotuloPrazo(m)+'</li>'; }).join('')+(n>3 ? '<li class="cli-mais">+'+(n-3)+' '+L('missões','missions','misiones','missiones')+'</li>' : '')+'</ul>' : '')+
         '<div class="cli-pe"><span class="avs">'+c.resp.slice(0,4).map(av).join('')+'</span><span class="cli-sem">'+(c.semana ? c.semana+' '+(c.semana===1?L('cumprida na semana','done this week','cumplida esta semana','perfecta'):L('cumpridas na semana','done this week','cumplidas esta semana','perfectae')) : '')+'</span></div>'+
@@ -6881,7 +6984,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       (f.previa ? '<iframe class="dv-frame" src="/api/drive/ver/'+encodeURIComponent(f.id)+'" title="Pré-visualização de '+esc(f.nome)+'" loading="lazy"></iframe>' : '<div class="dv-frame dv-sem">'+icoDrive(f.mime)+'<span>Sem pré-visualização para este tipo de arquivo.</span></div>')+
       '<div class="dv-prev-acoes">'+(f.link ? '<a class="btn dv-abrir" href="'+esc(f.link)+'" target="_blank" rel="noopener">'+(f.google ? 'Abrir no '+esc(tipoDrive(f.mime).replace(' Google','').replace('Documento','Google Docs').replace('Planilha','Google Planilhas').replace('Apresentação','Google Apresentações')) : 'Abrir no Google Drive')+' ↗</a>' : '')+
       menuBaixarDrive(f.id, f.mime, f.nome, false)+'</div>'+
-      '<form class="dv-anexar" data-dv-anexar><label class="dv-rot" for="dv-missao">Anexar a missão</label><div class="dv-form"><select class="campo" id="dv-missao" name="missao" required>'+missoesParaAnexar()+'</select><button class="btn btn-claro btn-p" type="submit">Anexar</button></div></form>';
+      '<form class="dv-anexar" data-dv-anexar><label class="dv-rot" for="dv-missao">Vincular à missão</label><p class="nota">O arquivo permanece no Drive. Confira quem tem acesso ao link.</p><div class="dv-form"><select class="campo" id="dv-missao" name="missao" required>'+missoesParaAnexar()+'</select><button class="btn btn-claro btn-p" type="submit">Anexar</button></div></form>';
     var html = '<div class="dv-grade'+(DRV.sug ? ' dv-grade-sug' : '')+'"><nav class="dv-pastas" aria-label="Pastas">'+pastas+status+'</nav><div class="dv-lista">'+cab+'<div class="dv-arqs">'+lista+'</div></div>'+(DRV.sug ? '' : '<aside class="dv-previa">'+previa+'</aside>')+'</div>'+
       '<input type="file" id="dv-arquivo" multiple hidden>';
     if (antes !== html) corpo.innerHTML = html; corpo._h = html;
@@ -7106,6 +7209,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   document.getElementById('comecar').addEventListener('click', entrar);
   /* a linha do dia, lá em cima, reabre o santo do dia */
+  document.getElementById('lit-hoje').addEventListener('keydown',function(e){
+    if(e.target===this && (e.key==='Enter'||e.key===' ')){e.preventDefault();this.click();}
+  });
   document.getElementById('lit-hoje').addEventListener('click', function(){ if (santosDoDia(hoje).length) abrirSantoDia(function(){}, true); });
   document.addEventListener('change', function(e){ if (e.target && e.target.id==='pes-area-sel'){ areaSel = e.target.value || null; renderPessoal(); } });
   document.getElementById('ab-eu').addEventListener('change', function(e){ eu = e.target.value; lsSet(KEY_EU, eu); });
@@ -7164,7 +7270,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   menuNovo.addEventListener('click', function(e){
     var b = e.target.closest('[data-novo]'); if (!b) return; fecharMenu();
     var tp = b.getAttribute('data-novo');
-    if (tp==='missao') abrirMissao(false); else if (tp==='pessoal') abrirMissao(true); else if (tp==='gravar') gravarAgora(); else if (tp==='captura') abrirCaptura(); else if (tp==='foco') focoIniciar(null); else if (tp==='modelo') abrirModelos(); else abrirReuniao(null, vista==='agenda' ? diaSel : hoje);
+    if (tp==='missao') abrirMissao(vista==='pessoal'); else if (tp==='pessoal') abrirMissao(true); else if (tp==='gravar') gravarAgora(); else if (tp==='captura') abrirCaptura(); else if (tp==='foco') focoIniciar(null); else if (tp==='modelo') abrirModelos(); else abrirReuniao(null, vista==='agenda' ? diaSel : hoje);
   });
 
   /* ---------- Nova missão ---------- */
@@ -7172,6 +7278,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   var fPessoal = document.getElementById('f-pessoal');
   function modoPessoal(sim){
     fPessoal.checked = sim;
+    document.getElementById('ux-scope-label').textContent=L('Missão pessoal','Personal mission','Misión personal','Missio privata');
+    document.getElementById('ux-public').textContent=sim?L('Só você vê','Only you','Solo tú','Tibi soli'):L('Visível à equipe','Visible to team','Visible para el equipo','Sodalibus visibilis');
+    document.getElementById('f-cri-det').hidden=sim;
     form.querySelectorAll('.so-trab').forEach(function(x){ x.hidden = sim; });
     form.querySelectorAll('.so-pes').forEach(function(x){ x.hidden = !sim; });
     document.getElementById('f-tit').innerHTML = '<span data-sem-tr>'+(sim ? L('Nova missão <em>pessoal</em>','New <em>personal</em> mission','Nueva misión <em>personal</em>','Nova missio <em>privata</em>') : L('Nova <em>missão</em>','New <em>mission</em>','Nueva <em>misión</em>','Nova <em>missio</em>'))+'</span>';
@@ -7186,7 +7295,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('f-area').innerHTML = areasEu().map(function(a){ return '<option value="'+esc(a)+'"'+(a===areaSel?' selected':'')+'>'+esc(a)+'</option>'; }).join('');
     document.getElementById('f-cri-aviso').innerHTML = ''; document.getElementById('f-cri-det').open = false; preencherListas();
     document.getElementById('f-mais').open = lsGet('ora-f-mais')==='1';
-    document.getElementById('f-mais-sum').textContent = L('Mais opções · sub-missões, anexos, criativo e missão pessoal','More options · sub-missions, attachments, creative and personal mission','Más opciones · submisiones, adjuntos, creativo y misión personal','Plura · partes, adiuncta, praeconium, missio privata');
+    document.getElementById('f-mais-sum').textContent = L('Mais opções · sub-missões, anexos','More options · sub-missions, attachments','Más opciones · submisiones, adjuntos','Plura · partes, adiuncta, praeconium, missio privata');
     modoPessoal(pessoal); setTimeout(syncFReu, 0);
     form.hidden = false; document.getElementById('f-data').value = hoje; document.getElementById('f-resp').value = filtro!=='todos' ? filtro : eu; sincAprov(document.getElementById('f-resp'), document.getElementById('f-aprov'));
     form.scrollIntoView({block:'nearest'}); document.getElementById('f-titulo').focus();
@@ -7267,7 +7376,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var t = document.getElementById('r-titulo').value.trim(), d = document.getElementById('r-data').value, ini = document.getElementById('r-inicio').value;
     if (!t || !d || !ini) return;
     var fim = document.getElementById('r-fim').value;
-    if (fim && fim<=ini){ avisar('O fim precisa ser depois do início.'); return; }
+    if (fim && fim<=ini){ document.getElementById('r-fim').focus(); avisar('O fim precisa ser depois do início.'); return; }
     if (!reuniaoPessoas.length) reuniaoPessoas = [eu];
     var dados = {titulo:t, data:d, inicio:ini, fim:fim, pessoas:reuniaoPessoas.slice(), local:document.getElementById('r-local').value.trim(), descricao:document.getElementById('r-desc').value.trim(), tags:reuniaoTags.slice(), recorrencia:valorRec(document.getElementById('r-rec'))};
     if (editandoReuniao){ var re0 = acharReuniao(editandoReuniao); Object.assign(re0, dados); if (dados.recorrencia && !re0.serie) re0.serie = re0.id; }
@@ -7295,6 +7404,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if ((el = t.closest('[data-anexo-baixar]'))){ baixar(el.getAttribute('data-anexo-baixar')); return true; }
     if ((el = t.closest('[data-anexo-del]'))){
       var partes = el.getAttribute('data-anexo-del'), cut = partes.lastIndexOf('|'), chave = partes.slice(0,cut), aid = partes.slice(cut+1), alvo = alvoDe(chave);
+      if(alvo){
+        var itemAnexo=alvo.anexos.find(function(a){return a.id===aid;});
+        if(!itemAnexo||!confirm((itemAnexo.tipo==='drive'?'Remover apenas o vínculo com o Drive?':'Remover este anexo da missão?')+'\n'+itemAnexo.nome))return true;
+      }
       if (alvo){ alvo.anexos = alvo.anexos.filter(function(a){ return a.id!==aid; }); if (aid.charAt(0)==='a') apagarArquivo(aid); salvar(); render(); avisar('Anexo removido.'); }
       return true;
     }
@@ -7345,6 +7458,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       avisar('Ajustes pedidos para '+pessoa(ma.resp).nome+'.'); return; }
     var fm = e.target.closest('[data-m-form]');
     if (fm){ e.preventDefault(); var mm = achar(fm.getAttribute('data-m-form')); if (!mm) return; var tt0 = fm.elements.titulo.value.trim(); if (!tt0) return;
+      if (mm.privada && (!fm.elements.espaco || !fm.elements.espaco.value) && !compartilharMissao(tt0)) return;
       var antesM = JSON.stringify(state.missoes), velho = {titulo:mm.titulo, data:mm.data||null, resp:mm.resp, peso:mm.peso, tipo:mm.tipo||null, rec:mm.recorrencia||null, aprov:mm.aprovador||null, desc:mm.descricao||''};
       mm.titulo = tt0; mm.descricao = fm.elements.descricao.value.trim(); if (fm.elements.resp) mm.resp = fm.elements.resp.value;
       mm.data = fm.elements.data.value || null; mm.peso = fm.elements.peso.value || 'media'; mm.recorrencia = valorRec(fm.elements.recorrencia); if (fm.elements.tipo) mm.tipo = fm.elements.tipo.value || null;
@@ -7491,6 +7605,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (!selecionando) return;
     document.getElementById('massa-n').textContent = nTot ? nTot+' '+(nTot===1 ? L('selecionada','selected','seleccionada','electa') : L('selecionadas','selected','seleccionadas','electae'))+(nSubs ? ' ('+nSubs+' sub)' : '') : L('Clique nas missões para selecionar','Click missions to select them','Haz clic en las misiones para seleccionarlas','Missiones preme ut eligas');
     var vis = linhasVisiveis(), todas = vis.length && vis.every(function(r){ return selecao[r.getAttribute('data-id')]; });
+    var fora=ids.filter(function(id){return !vis.some(function(row){return row.getAttribute('data-id')===id;});}).length;
+    if(fora) document.getElementById('massa-n').textContent+=' · '+fora+L(' fora da vista',' outside view',' fuera de vista',' extra conspectum');
     document.getElementById('massa-todas').textContent = todas ? L('Limpar seleção','Clear selection','Limpiar selección','Electionem purgare') : L('Selecionar todas','Select all','Seleccionar todas','Omnes eligere');
     document.getElementById('massa-l-resp').textContent = L('Responsável','Owner','Responsable','Curator');
     var rs = document.getElementById('massa-resp');
@@ -7532,6 +7648,12 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   function nMissoes(n, abl){ return n+' '+(n===1 ? L('missão','mission','misión', abl ? 'missione' : 'missio') : L('missões','missions','misiones', abl ? 'missionibus' : 'missiones')); }
   function mudarDataMassa(v){
+    if(totalSel()>1){
+      var afetadas=idsSel().map(achar).filter(function(m){return m&&!m.feita;});
+      var destino=v?dataLonga(v):L('Sem data','No date','Sin fecha','Sine die');
+      var totalDia=state.missoes.filter(function(m){return !m.feita && (m.data||null)===(v||null) && !afetadas.includes(m);}).length+afetadas.length;
+      if(!confirm(totalSel()+' '+L('itens selecionados','selected items','elementos seleccionados','electa')+' → '+destino+'\n'+L('Missões abertas no destino após a mudança','Open missions after change','Misiones abiertas después del cambio','Missiones post mutationem')+' · '+totalDia))return;
+    }
     emMassa(function(m){ if (m.feita) return false; m.data = v || null; registrar(m, 'mudou a data para '+dataCurta(m.data)); }, L('Data alterada em {n} missões.','Date changed on {n} missions.','Fecha cambiada en {n} misiones.','Dies mutatus in {n} missionibus.'), function(sb){ if (sb.feita) return false; sb.data = v || null; });
     fecharPops();
   }
@@ -7623,6 +7745,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   });
   function tornarSub(srcId, tgtId){
     var src = achar(srcId), tgt = achar(tgtId); if (!src || !tgt || src===tgt) return;
+    if(!!src.privada!==!!tgt.privada){avisar('Escolha uma missão com a mesma visibilidade.');return;}
+    if(!confirm('Transformar “'+src.titulo+'” em subtarefa de “'+tgt.titulo+'”? O título, a descrição, o responsável, o prazo, os clientes e os anexos acompanham a mudança.'))return;
     var antes = JSON.stringify(state.missoes), herdadas = (src.subs||[]).map(function(s){ return Object.assign({}, s); });
     tgt.subs = (tgt.subs||[]).concat([{id:uid(), titulo:src.titulo, descricao:src.descricao||'', resp:src.resp, data:src.data||null, feita:!!src.feita, tags:(src.tags||[]).slice(), anexos:(src.anexos||[]).slice()}], herdadas);
     state.missoes = state.missoes.filter(function(m){ return m.id!==srcId; });
@@ -7632,7 +7756,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function selecaoPara(tgtId){
     var tgt = achar(tgtId); if (!tgt) return;
     var antes = JSON.stringify(state.missoes), n = 0, fora = {};
-    subsSel().forEach(function(x){ if (x.m===tgt) return; x.m.subs = x.m.subs.filter(function(y){ return y!==x.s; }); tgt.subs = (tgt.subs||[]).concat([x.s]); n++; });
+    subsSel().forEach(function(x){ if (x.m===tgt || !!x.m.privada!==!!tgt.privada) return; x.m.subs = x.m.subs.filter(function(y){ return y!==x.s; }); tgt.subs = (tgt.subs||[]).concat([x.s]); n++; });
     idsSel().forEach(function(id){
       var src = achar(id); if (!src || src===tgt || !!src.privada !== !!tgt.privada) return;
       var herdadas = (src.subs||[]).map(function(x){ return Object.assign({}, x); });
@@ -7654,7 +7778,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     avisar(ss.length===1 ? L('1 sub-missão voltou a ser missão.','1 subtask is a mission again.','1 submisión volvió a ser misión.','1 pars iterum missio est.') : L(ss.length+' sub-missões voltaram a ser missões.', ss.length+' subtasks are missions again.', ss.length+' submisiones volvieron a ser misiones.', ss.length+' partes iterum missiones sunt.'), antes);
   }
   function moverSub(k, tgtId){
-    var r = acharSub(k), tgt = achar(tgtId); if (!r || !tgt || r.m===tgt) return;
+    var r = acharSub(k), tgt = achar(tgtId); if (!r || !tgt || r.m===tgt || !!r.m.privada!==!!tgt.privada) return;
     var antes = JSON.stringify(state.missoes);
     r.m.subs = r.m.subs.filter(function(x){ return x.id!==r.s.id; }); tgt.subs = (tgt.subs||[]).concat([r.s]);
     abertas[tgtId] = true; editandoSub = null; salvar(); render(); avisar('“'+r.s.titulo+'” foi para “'+tgt.titulo+'”.', antes);
@@ -7680,6 +7804,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function podeReabrir(m){ return !!m && m.feita && (!m.privada || m.dono===eu); }
   function reabrir(id){
     var m = achar(id); if (!podeReabrir(m)) return;
+    if(m.recorrencia&&!confirm(L('Reabrir pode remover a próxima ocorrência ainda pendente desta série. Continuar?','Reopening may remove the next pending occurrence. Continue?','Reabrir puede eliminar la próxima tarea pendiente. ¿Continuar?','Proxima missio deleri potest. Pergere?')))return;
     var quando = m.feitaEm || '';
     m.feita = false; m.feitaEm = null; m.oferecida = false; registrar(m, 'voltou a missão para fazer');
     if (m.aprovadaPor) delete m.aprovadaPor;
@@ -7725,6 +7850,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var ant = (m.aprov && m.aprov.links) || m.entrega || [];
     document.getElementById('ent-missao').textContent = m.titulo;
     document.getElementById('ent-para').textContent = 'Cole o link da entrega (Drive, Figma, vídeo…) para '+pessoa(m.aprovador).nome+' aprovar. Pode colocar mais de um.';
+    document.getElementById('ent-para').textContent+=' Confira as permissões de acesso antes de enviar. O comentário acompanha os links.';
     document.getElementById('ent-links').innerHTML = (ant.length ? ant : ['']).map(linhaLink).join('');
     document.getElementById('ent-coment').value = (m.aprov && m.aprov.comentario) || m.entregaComentario || '';
     veuEnt.hidden = false; var i = document.querySelector('#ent-links input'); if (i) i.focus();
@@ -7755,7 +7881,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var u = document.getElementById('rec-u').value;
     document.getElementById('rec-dias-bloco').hidden = u!=='semana';
     var v = montarRec(document.getElementById('rec-n').value, u, u==='semana' ? recDias : []);
-    document.getElementById('rec-resumo').textContent = nomeRec(v);
+    var inputData=recSel && recSel.form && recSel.form.querySelector('input[type=date]');
+    var prox=paraData(inputData && inputData.value || hoje), datas=[], dd=prox.getDate();
+    for(var i=0;i<3 && passoRec(prox,v,dd);i++) datas.push(prox.toLocaleDateString());
+    document.getElementById('rec-resumo').textContent=nomeRec(v)+' · '+datas.join(' → ');
     return v;
   }
   function pintarDias(){
@@ -7944,6 +8073,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     b += '<button class="btn btn-claro btn-p" type="button" data-z="luzes">Acender as luzes</button><button class="btn btn-claro btn-p" type="button" data-z="chamar">Chamar os moradores</button><button class="btn btn-claro btn-p" type="button" data-z="aves">Dar comida aos pássaros</button>';
     b += '<button class="btn btn-claro btn-p" type="button" data-z="conversa">Puxar conversa</button>';
     document.getElementById('z-acoes').innerHTML = b;
+    document.getElementById('z-dicas').insertAdjacentHTML('beforeend','<span>'+esc(seuEstagio(n,true).replace(/<[^>]*>/g,''))+' · '+n+' '+L('obras','works','obras','opera')+'</span>');
     document.getElementById('z-fechar').focus();
   }
   function etapaFeita(nome){ for (var k=0;k<state.obras;k++){ var e = elementoN(k); if (e && e.nome===nome) return true; } return false; }
@@ -8214,6 +8344,18 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var el = document.getElementById('rot-resumo'), ta = document.getElementById('rot-txt'); if (!el || !ta) return;
     var d = rotinaParse(ta.value), nomes = ['dom','seg','ter','qua','qui','sex','sáb'];
     el.textContent = d.some(function(x){ return x.length; }) ? [1,2,3,4,5,6,0].map(function(i){ var e = d[i].filter(function(b){ return ehEncerrar(b.t); })[0]; return nomes[i]+' '+d[i].filter(function(b){ return !ehEncerrar(b.t); }).length+(e ? ' (para '+hmMin(e.min)+')' : ''); }).join(' · ') : L('Nenhum horário reconhecido ainda.','No times recognised yet.','Ningún horario aún.','Nihil.');
+    var invalidas=[],temDia=false;
+    ta.value.split(/\r?\n/).forEach(function(l,i){
+      l=l.trim(); if(!l)return;
+      if(DIAS3.includes(semAcento(l).slice(0,3))){temDia=true;return;}
+      var h=l.match(/^(\d{1,2})(?:[:h](\d\d))?/);
+      if(!temDia||!h||+h[1]>23||+h[2]>59||/^\d{1,2}:\d(?!\d)/.test(l))invalidas.push(i+1);
+    });
+    if(invalidas.length)el.textContent+=' · '+L('Revise as linhas ','Review lines ','Revisa las líneas ','Inspice ')+invalidas.join(', ');
+    var juntos=[];
+    d.forEach(function(dia,i){if(dia.some(function(a,k){return k>0 && a.min===dia[k-1].min;}))juntos.push(nomes[i]);});
+    if(juntos.length)el.textContent+=' · '+L('Horários repetidos em ','Duplicate times on ','Horas repetidas en ','Horae duplicatae ')+juntos.join(', ');
+
   }
   (function(){
     var ta = document.getElementById('rot-txt'), bt = document.getElementById('rot-salvar'), det = document.getElementById('pes-rotina-det'); if (!ta) return;
@@ -8255,13 +8397,13 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var hs = state.habitos.filter(function(h){ return h.dono===eu; });
     document.getElementById('pes-habitos').innerHTML = hs.length ? hs.map(function(h){
       var r = registro(h.id, hoje), seq = sequencia(h.id), dias = '', folgaHoje = habFolga(h, hoje), abertoDias = hbDiasAberto===h.id;
-      for (var i=6;i>=0;i--){ var rr = registro(h.id, dia(-i)), fg = !rr && habFolga(h, dia(-i)); dias += '<i class="'+(rr ? (rr.tipo==='minimo'?'m':'c') : fg ? 'f' : '')+'" title="'+esc(dataLonga(dia(-i)))+(fg ? ' · folga' : '')+'"></i>'; }
+      for (var i=6;i>=0;i--){ var rr = registro(h.id, dia(-i)), fg = !rr && habFolga(h, dia(-i)); dias += '<i class="'+(rr ? (rr.tipo==='minimo'?'m':'c') : fg ? 'f' : '')+'" title="'+esc(dataLonga(dia(-i)))+' · '+(fg?'Folga':rr?(rr.tipo==='minimo'?'Mínimo':'Feito'):'Pendente')+'">'+(fg?'–':rr?(rr.tipo==='minimo'?'½':'✓'):'·')+'</i>'; }
       return '<div class="habito'+(folgaHoje && !r ? ' folga' : '')+'"><div class="hb-info"><b>'+esc(h.nome)+'</b><span>'+(h.minimo ? 'Mínimo: '+esc(h.minimo) : 'Sem versão mínima')+(h.area ? ' · '+esc(h.area) : '')+'</span>'+
         '<button type="button" class="hb-quando" data-hb-dias="'+h.id+'" aria-expanded="'+abertoDias+'">'+esc(resumoFolga(h))+'</button>'+
         (seq ? '<span class="hb-seq">'+plural(seq,'dia seguido','dias seguidos')+'</span>' : '')+
         (abertoDias ? '<div class="hb-dias-ed">'+chipsDias('data-hb-dia', h.folga, h.id+'|')+'<small>'+L('Toque nos dias em que ele não precisa ser feito. Nesses dias a sequência não quebra.','Tap the days it is not needed. On those days the streak does not break.','Toca los días en que no hace falta. Esos días la racha no se rompe.','Dies vacationis.')+'</small></div>' : '')+
         '</div>'+
-        '<div class="hb-dias" aria-label="Últimos 7 dias">'+dias+'</div><div class="hb-acoes">'+
+        '<div class="hb-dias" aria-label="Últimos 7 dias" title="✓ Feito · ½ Mínimo · – Folga · Ponto para pendente">'+dias+'</div><div class="hb-acoes">'+
         (r ? '<span class="hb-feito">'+CHECK+(r.tipo==='minimo' ? 'Fiz o mínimo' : 'Feito hoje')+'</span><button class="link" type="button" data-hb-desfazer="'+h.id+'">desfazer</button>'
            : (folgaHoje ? '<span class="hb-folga">'+L('Folga hoje','Day off','Día libre','Vacatio')+'</span><button class="link" type="button" data-hb="'+h.id+'" data-tipo="completo">'+L('fiz mesmo assim','did it anyway','lo hice igual','tamen feci')+'</button>'
               : '<button class="btn btn-escuro btn-p" type="button" data-hb="'+h.id+'" data-tipo="completo">Fiz</button>'+(h.minimo ? '<button class="btn btn-claro btn-p" type="button" data-hb="'+h.id+'" data-tipo="minimo">Fiz o mínimo</button>' : '')))+
@@ -8294,6 +8436,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     var v = virtudesDe(eu), max = 1, tot = 0; for (var k in v){ max = Math.max(max, v[k]); tot += v[k]; }
     var nv = nivel(xpDe(eu));
     document.getElementById('vt-total').textContent = xpDe(eu)+' XP · '+nv.atual.nome;
+    document.getElementById('vt-total').title=L('Hábitos · 4 ou 6 XP. Exame · 5 XP. Revisão concluída · 15 XP.','Habits · 4 or 6 XP. Review · 15 XP.','Hábitos · 4 o 6 XP. Revisión · 15 XP.','Habitus · 4 vel 6 XP. Recognitio · 15 XP.');
     document.getElementById('pes-virtudes').innerHTML = VIRTUDES.map(function(x){
       return '<li class="vt"><div class="vt-topo"><b>'+x[1]+'</b><span>'+v[x[0]]+'</span></div><div class="barra"><i style="width:'+Math.round(v[x[0]]/max*100)+'%"></i></div><small>'+x[2]+'</small></li>';
     }).join('');
@@ -8370,6 +8513,9 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   });
   document.getElementById('zap-teste').addEventListener('click', function(){
     if (!SERVIDOR){ avisar('O teste funciona na versão de servidor.'); return; }
+    var salvo=String(meuPerfil.whatsapp||'').replace(/\D/g,'');
+    if(!salvo || salvo!==document.getElementById('zap-num').value.replace(/\D/g,'')){avisar('Salve o número antes de enviar o teste.');return;}
+    if(!confirm('Enviar uma mensagem de teste agora para o WhatsApp terminado em '+salvo.slice(-4)+'?'))return;
     var b = this; b.disabled = true;
     api('POST','/api/whatsapp/teste',{}).then(function(){ avisar('Mensagem de teste enviada para o seu WhatsApp.'); }).catch(function(err){ avisar(err.message); }).then(function(){ b.disabled = false; });
   });
@@ -8518,7 +8664,8 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   function abrirRevisao(){
     rvRev = revisaoDaSemana(false);
     if (!rvRev){ rvRev = {id:uid(), dono:eu, semana:segundaDaSemana(), areas:{}, concluida:false, criadaEm:new Date().toISOString()}; state.revisoes.push(rvRev); }
-    rvPasso = 0; pintarRevisao(); veuRev.hidden = false; document.getElementById('rv-percebi').focus();
+    rvPasso=rvRev.concluida?0:Math.max(0,areasEu().indexOf(rvRev.retomar));
+    pintarRevisao(); veuRev.hidden = false; document.getElementById('rv-percebi').focus();
   }
   function contextoArea(a){
     var ini = paraData(segundaDaSemana()).getTime() - 12*3600e3, l = [];
@@ -8547,14 +8694,14 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     document.getElementById('rv-prox').textContent = rvPasso===areas.length-1 ? 'Concluir revisão' : 'Próxima área';
     document.getElementById('rv-voltar').hidden = rvPasso===0;
   }
-  function guardarPasso(){ var a = areasEu()[rvPasso]; rvRev.areas = rvRev.areas || {}; rvRev.areas[a] = {percebi:document.getElementById('rv-percebi').value.trim(), decidi:document.getElementById('rv-decidi').value.trim()}; }
+  function guardarPasso(){ var a = areasEu()[rvPasso]; rvRev.retomar=a; rvRev.areas = rvRev.areas || {}; rvRev.areas[a] = {percebi:document.getElementById('rv-percebi').value.trim(), decidi:document.getElementById('rv-decidi').value.trim()}; }
   document.getElementById('rv-form').addEventListener('submit', function(e){
     e.preventDefault(); guardarPasso();
     if (rvPasso===areasEu().length-1){
       var primeira = !rvRev.concluida; rvRev.concluida = true; setTimeout(checarRevisao, 0); rvRev.concluidaEm = new Date().toISOString(); salvar(); veuRev.hidden = true; render();
       avisar(primeira ? 'Revisão da semana concluída. +15 Prudência.' : 'Revisão atualizada.'); return;
     }
-    rvPasso++; salvar(); pintarRevisao(); document.getElementById('rv-percebi').focus();
+    rvPasso++; rvRev.retomar=areasEu()[rvPasso]; salvar(); pintarRevisao(); document.getElementById('rv-percebi').focus();
   });
   document.getElementById('rv-voltar').addEventListener('click', function(){ guardarPasso(); rvPasso = Math.max(0, rvPasso-1); pintarRevisao(); });
   document.getElementById('rv-fechar').addEventListener('click', function(){ guardarPasso(); salvar(); veuRev.hidden = true; render(); });
@@ -8654,7 +8801,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   function htmlConjCartao(x){
     var c = conjDe(x.k); if (!c || !conjugalAtiva() || horasFeitas().indexOf(c.k)>=0) return '';
-    return '<div class="conj-cartao"><p><b>'+esc(nomeHora(c))+'</b> · '+L('sua esposa reza por você.','your wife prays for you.','tu esposa reza por ti.','uxor tua pro te orat.')+'</p>'+
+    return '<div class="conj-cartao"><p>'+L('Registro na Minha área','My space','Mi área','Area mea')+' · <b>'+esc(nomeHora(c))+'</b> · '+L('sua esposa reza por você.','your wife prays for you.','tu esposa reza por ti.','uxor tua pro te orat.')+'</p>'+
       '<button class="btn btn-claro btn-p" type="button" data-hora-feita="'+c.k+'">'+L('Ela rezou por mim','She prayed for me','Ella rezó por mí','Pro me oravit')+'</button></div>';
   }
   function marcarHora(k){
@@ -8724,7 +8871,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     if (e.target.closest('[data-hora-fechar]')) cartaoHora.hidden = true;
   });
   document.addEventListener('change', function(e){
-    if (e.target.id==='aj-ritual-on'){ prefsEu().ritual = e.target.checked; salvar(); avisar(e.target.checked ? L('Os três passos voltam amanhã cedo.','The three steps are on.','Los tres pasos están activados.','Accensum.') : L('Os três passos foram desligados.','The three steps are off.','Los tres pasos están desactivados.','Exstinctum.')); return; }
+    if (e.target.id==='aj-ritual-on'){ prefsEu().ritual = e.target.checked; salvar(); avisar(e.target.checked ? L('Os cinco passos voltam amanhã cedo.','The five steps are on.','Los cinco pasos están activados.','Accensum.') : L('Os cinco passos foram desligados.','The five steps are off.','Los cinco pasos están desactivados.','Exstinctum.')); return; }
     if (e.target.id==='horas-conjugal'){ prefsEu().conjugal = e.target.checked; salvar(); if (vista==='pessoal') renderPessoal(); return; }
     if (e.target.id==='horas-lembrar'){ prefsEu().horas = e.target.checked; salvar(); avisar(e.target.checked ? L('Lembretes das horas ligados.','Hour reminders on.','Recordatorios de las horas activados.','Monitiones horarum accensae.') : L('Lembretes das horas desligados.','Hour reminders off.','Recordatorios de las horas desactivados.','Monitiones horarum exstinctae.')); }
   });
@@ -8776,7 +8923,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 
 
   /* ---------- Servidor: login, equipe e sincronização ---------- */
-  var SYNC = {desde:0, ultimo:{}, enviando:false, timer:null, sujo:false, pendRender:false, laco:null, equipeJ:null};
+  var SYNC = {pendente:false, versao:0, desde:0, ultimo:{}, enviando:false, timer:null, sujo:false, pendRender:false, laco:null, equipeJ:null};
   var PRIV = {habitos:1, registros:1, revisoes:1, exames:1, oferecimentos:1}, meuPerfil = {}, membroSenha = null;
   function api(metodo, url, corpo){
     var op = {method:metodo, credentials:'same-origin', headers:{'X-Ora':'1'}};
@@ -8791,20 +8938,45 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     r['prefs|'+eu] = {col:'prefs', id:eu, privado:true, dados:prefsEu()};
     return r;
   }
-  function empurrar(){ if (!SERVIDOR || !logado) return; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(enviarAgora, 200); }
+  function empurrar(){ if (!SERVIDOR || !logado) return; SYNC.versao++; clearTimeout(SYNC.timer); SYNC.timer = setTimeout(enviarAgora, 200); }
   function enviarAgora(){
     SYNC.timer = null;
     if (SYNC.enviando){ SYNC.sujo = true; return; }
     var atual = itensLocais(), ops = [], novos = {}, k;
     for (k in atual){ var j = JSON.stringify(atual[k].dados); if (SYNC.ultimo[k]!==j){ ops.push({col:atual[k].col, id:atual[k].id, privado:atual[k].privado, dados:atual[k].dados}); novos[k] = j; } }
     for (k in SYNC.ultimo){ if (!(k in atual)){ var i = k.indexOf('|'); ops.push({col:k.slice(0,i), id:k.slice(i+1), apagado:true}); novos[k] = null; } }
-    if (!ops.length) return;
+    if (!ops.length){ SYNC.pendente=false; return; }
+    var lote=ops.slice(0,2000);
+    var contaEnvio=eu;
+    var estadoEnvio=document.getElementById('sync');
+    estadoEnvio.hidden=false;
+    estadoEnvio.textContent=L('Sincronizando…','Syncing…','Sincronizando…','Mittitur…');
     SYNC.enviando = true;
-    api('POST','/api/itens',{ops:ops}).then(function(){
-      for (var k2 in novos){ if (novos[k2]===null) delete SYNC.ultimo[k2]; else SYNC.ultimo[k2] = novos[k2]; }
-      estadoSync(true);
-    }).catch(function(e){ if (e.status===401) sessaoExpirou(); else estadoSync(false); })
-    .then(function(){ SYNC.enviando = false; if (SYNC.sujo){ SYNC.sujo = false; enviarAgora(); } });
+    api('POST','/api/itens',{ops:lote}).then(function(res){
+      if(!logado||contaEnvio!==eu)return;
+      if(res.aceitos!==lote.length){
+        SYNC.pendente=false;
+        SYNC.incompleto=true;
+        estadoSync(false);
+        avisar(L('O servidor não confirmou todos os itens. Confira as alterações antes de sair.','Some changes were not confirmed. Review before leaving.','Revise los cambios sin confirmar.','Mutationes inspice.'));
+        return;
+      }
+      lote.forEach(function(op){
+        var chave=op.col+'|'+op.id;
+        if(novos[chave]===null)delete SYNC.ultimo[chave];else SYNC.ultimo[chave]=novos[chave];
+      });
+      SYNC.pendente=false; SYNC.incompleto=false;
+      if(ops.length>lote.length) SYNC.sujo=true;
+      if(!SYNC.sujo&&!SYNC.timer)estadoSync(true);
+    }).catch(function(e){
+      if(e.status===401){sessaoExpirou();return;}
+      SYNC.pendente=!e.status||e.status>=500;
+      SYNC.incompleto=!SYNC.pendente;
+      estadoSync(false);
+    }).finally(function(){
+      SYNC.enviando=false;
+      if(SYNC.sujo&&logado){SYNC.sujo=false;clearTimeout(SYNC.timer);enviarAgora();}
+    });
   }
   function substituir(alvo, novo){ Object.keys(alvo).forEach(function(k){ if (!(k in novo)) delete alvo[k]; }); for (var k in novo) alvo[k] = novo[k]; }
   function aplicarItens(itens){
@@ -8832,8 +9004,11 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
     return true;
   }
   function puxar(){
-    if (SYNC.enviando || SYNC.timer) return Promise.resolve();
+    if (SYNC.enviando || SYNC.timer || !logado) return Promise.resolve();
+    if (SYNC.pendente){enviarAgora();return Promise.resolve();}
+    var versao=SYNC.versao;
     return api('GET','/api/sync?desde='+SYNC.desde).then(function(r){
+      if(versao!==SYNC.versao||!logado||SYNC.enviando)return;
       SYNC.desde = r.agora; estadoSync(true);
       if (r.eu) meuPerfil = r.eu;
       var a = aplicarEquipe(r.equipe), b = aplicarItens(r.itens||[]);
@@ -8847,7 +9022,10 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
   }
   function agendarRender(){ if (app.hidden){ renderAbertura(); return; } if (seguroRenderizar()){ SYNC.pendRender = false; render(); } else SYNC.pendRender = true; }
   function cicloSync(){ if (document.hidden) return; puxar().then(function(){ if (SYNC.pendRender && seguroRenderizar() && !app.hidden){ SYNC.pendRender = false; render(); } }); }
-  function estadoSync(ok){ if (!SERVIDOR) return; var s = document.getElementById('sync'); s.hidden = false; s.className = 'sync'+(ok?'':' off'); s.textContent = ok ? 'Sincronizado' : 'Sem conexão · tentando de novo'; }
+  function estadoSync(ok){ if (!SERVIDOR) return; var s = document.getElementById('sync'); s.hidden = false; s.className = 'sync'+(ok&&!SYNC.incompleto?'':' off'); var texto=SYNC.incompleto?'Alterações sem confirmação':ok?'Sincronizado':'Sem conexão · sincronização pendente';if(s.textContent!==texto)s.textContent=texto; }
+  window.addEventListener('beforeunload',function(e){
+    if(SERVIDOR&&logado&&(SYNC.pendente||SYNC.incompleto||SYNC.timer||SYNC.enviando)){e.preventDefault();e.returnValue='';}
+  });
   function sessaoExpirou(){ if (!logado) return; logado = false; clearInterval(SYNC.laco); mostrarLogin('Sua sessão terminou. Entre de novo.'); }
   var lgPrimeiro = false;
   function mostrarLogin(msg, primeiro){
@@ -8875,7 +9053,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       meuPerfil = r.eu || {}; eu = meuPerfil.id; logado = true;
       state = {equipe:[], tags:[], missoes:[], reunioes:[], obras:0, visita:null, semVisita:0, prefs:{}, v3:true, v4:true};
       COLS.forEach(function(c){ state[c] = []; });
-      SYNC.ultimo = {}; SYNC.equipeJ = null;
+      SYNC.versao++; SYNC.pendente=false; SYNC.incompleto=false; SYNC.sujo=false; clearTimeout(SYNC.timer); SYNC.timer=null; SYNC.ultimo = {}; SYNC.equipeJ = null;
       aplicarEquipe(r.equipe); aplicarItens(r.itens||[]); SYNC.desde = r.agora;
       prepararEstado();
       var pi = prefsEu().idioma; if (pi && pi!==LANG && IDIOMAS.indexOf(pi)>=0){ LANG = pi; lsSet('ora-idioma', pi); aplicarIdioma(); }
@@ -8886,7 +9064,12 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
       iniciarApp();
     });
   }
-  document.getElementById('sair').addEventListener('click', function(){ api('POST','/api/sair',{}).catch(function(){}).then(function(){ location.reload(); }); });
+  document.getElementById('sair').addEventListener('click', function(){
+    if(SYNC.pendente||SYNC.incompleto||SYNC.timer||SYNC.enviando){
+      if(!confirm('Há alterações sem confirmação. Sair e perder as alterações não salvas?'))return;
+      logado=false;clearTimeout(SYNC.timer);clearInterval(SYNC.laco);
+    }
+    api('POST','/api/sair',{}).catch(function(){}).then(function(){ location.reload(); }); });
   function atualizarEquipe(msg){ return puxar().then(function(){ renderAjustes(); renderNav(); if (msg) avisar(msg); }); }
   ajustesEl().addEventListener('submit', function(e){
     if (e.target.id==='membro-form'){
