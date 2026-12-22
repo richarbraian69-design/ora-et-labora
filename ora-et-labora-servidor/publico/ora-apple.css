@@ -293,7 +293,7 @@ html body .linha.nova-chegada.prioridade{box-shadow:inset 3px 0 0 var(--laranja)
 html body .nota-chegou{color:var(--tx)!important}
 /* telas com várias seções (Minha área, Reuniões): só o primeiro título é grande */
 html body #vista-pessoal .rotulo-vista,html body #vista-reunioes .rotulo-vista,html body #rh-notas .rotulo-vista{font-size:22px!important;line-height:28px}
-html body #vista-reunioes #rh-notas .rotulo-vista:first-of-type{font-size:var(--fs-2xl)!important}
+html body #vista-reunioes #rh-tit{font-size:var(--fs-2xl)!important;line-height:1.2}
 html body .det-sec > summary{font-size:var(--fs-base)!important;font-weight:600!important}
 /* Agenda: linhas finas, dias de fora mais apagados */
 html body .cal{border-color:var(--separador)!important;border-top-width:.5px!important;border-left-width:.5px!important}
@@ -399,7 +399,6 @@ html body #vista-missoes .barra-lista{flex-wrap:wrap;align-items:flex-start;gap:
 html body #vista-missoes .rotulo-vista{flex:1;min-width:0}
 html body #vista-missoes .barra-dir{flex:none;width:auto;overflow:visible;padding:0;margin-top:3px}
 html body #vista-missoes #ux-today[hidden] ~ .lista{margin-top:8px}
-html body #vista-reunioes #rh-notas .rotulo-vista:first-of-type{line-height:1.2!important}
 html body .grupo-rot .so-voce{font-size:13px;white-space:nowrap}
 html body .barra-dir .exibir-btn{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px 0 16px;font-size:var(--fs-md);background:var(--sup)!important}
 html body .barra-dir .exibir-btn:hover,html body .barra-dir .exibir-btn[aria-expanded="true"]{background:var(--sup-2)!important}
@@ -464,7 +463,6 @@ html body .qd-card.mv-ctx-alvo,html body .cli-card.mv-ctx-alvo{background:var(--
   html body .app{align-content:start}
   html body #vista-missoes .rotulo-vista{padding-top:3px}
   html body #vista-missoes .barra-dir{margin-top:0}
-  html body #vista-reunioes #rh-notas .rotulo-vista:first-of-type{font-size:min(28px,7vw)!important}
   html body #vista-reunioes .barra-dir{overflow:visible;gap:8px}
   html body #vista-reunioes #rh-busca{flex:1 1 0;width:auto;min-width:0}
   html body .cli-vista .barra-dir{overflow:visible;gap:8px}

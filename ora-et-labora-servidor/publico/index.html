@@ -2325,6 +2325,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         </section>
 
         <section id="vista-reunioes" style="display:grid;gap:14px" hidden>
+          <div class="barra-lista"><h3 class="rotulo-vista" id="rh-tit">Reuniões</h3></div>
           <div id="rh-notas"></div>
           <div class="barra-lista"><h3 class="rotulo-vista" id="rh-rot">Histórico de reuniões</h3>
             <div class="barra-dir"><div class="seg" id="rh-seg" role="group" data-sem-tr><button type="button" data-rh="data"></button><button type="button" data-rh="cliente"></button></div>
@@ -2344,7 +2345,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         </section>
 
         <section id="vista-criativos" class="pl-vista" style="display:grid;gap:14px" hidden data-sem-tr>
-          <div class="barra-lista pl-cab"><h3 class="rotulo-vista">Controle de copies das Dras</h3><div class="pl-cab-acoes"><button class="btn btn-claro btn-p" type="button" data-pl-importar>Importar .xlsx</button><button class="btn btn-claro btn-p" type="button" data-pl-exportar>Baixar .xlsx</button></div></div>
+          <div class="barra-lista pl-cab"><h3 class="rotulo-vista" id="pl-tit"></h3><div class="pl-cab-acoes"><button class="btn btn-claro btn-p" type="button" data-pl-importar>Importar .xlsx</button><button class="btn btn-claro btn-p" type="button" data-pl-exportar>Baixar .xlsx</button></div></div>
           <div class="seg pl-abas" id="pl-abas" role="group" aria-label="Abas da planilha"></div>
           <div class="painel pl-confirma" id="pl-confirma" hidden></div>
           <div id="pl-corpo" style="display:grid;gap:12px"></div>
@@ -2422,7 +2423,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         </section>
 
         <section id="vista-ajustes" style="display:grid;gap:14px" hidden>
-          <div class="barra-lista"><h3 class="rotulo-vista">Ajustes</h3></div>
+          <div class="barra-lista"><h3 class="rotulo-vista">Configurações</h3></div>
           <div class="aj-bloco">
             <div class="painel ajustes-painel" id="aj-conta" hidden></div>
             <h4 class="aj-tit">Equipe</h4>
@@ -2784,6 +2785,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     }
     return c;
   }
+  Object.assign(I18N.dic, {'Reuniões':['Meetings','Reuniones','Conventus'], 'Configurações':['Settings','Configuración','Optiones'], 'Mais opções':['More options','Más opciones','Plura'], 'Tipo':['Type','Tipo','Genus'], 'Vincular a':['Link to','Vincular a','Coniungere'],
+    'O que precisa ser feito':['What needs to be done','Qué hay que hacer','Quid faciendum sit'], 'Assunto da reunião':['Meeting subject','Asunto de la reunión','Argumentum conventus']});
   function t1(x){ return trCore(x); }
   var PREFIXOS = {
     'Anexar arquivo em':['Attach file to','Adjuntar archivo a','Documentum adiungere:'], 'Cliente de':['Client of','Cliente de','Cliens:'],
@@ -4035,8 +4038,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     pessoal:'<rect x="4.5" y="9" width="11" height="8" rx="2"/><path d="M7 9V6.6a3 3 0 0 1 6 0V9"/>'
   };
   var VISTAS = [ ['hoje','Hoje','Missões de hoje'], ['todas','Todas as missões','Todas as missões'], ['atrasadas','Atrasadas','Atrasadas'],
-    ['proximas','Próximos dias','Próximos dias'], ['cumpridas','Cumpridas','Cumpridas'], ['aprovar','Para aprovar','Aprovações'], ['agenda','Agenda','Agenda'], ['reunioes','Reuniões','Histórico de reuniões'],
-    ['clientes','Clientes','Clientes'], ['drive','Drive','Google Drive'], ['criativos','Criativos','Controle de copies das Dras'], ['pessoal','Minha área','Minha área'], ['ajustes','Ajustes','Ajustes'] ];
+    ['proximas','Próximos dias','Próximos dias'], ['cumpridas','Cumpridas','Cumpridas'], ['aprovar','Para aprovar','Para aprovar'], ['agenda','Agenda','Agenda'], ['reunioes','Reuniões','Reuniões'],
+    ['clientes','Clientes','Clientes'], ['drive','Drive','Drive'], ['criativos','Criativos','Criativos'], ['pessoal','Minha área','Minha área'], ['ajustes','Configurações','Configurações'] ];
   var I_REPETE = svgIcone('<path d="M4 8.5A6 6 0 0 1 15 6.2M16 11.5A6 6 0 0 1 5 13.8"/><path d="M15.5 3v3.4h-3.4M4.5 17v-3.4h3.4"/>',1.6);
   var I_ESCUDO = svgIcone(ICONES.aprovar,1.6), I_CADEADO = svgIcone(ICONES.pessoal,1.6);
   var CHECK = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 6.3l2.3 2.3 4.7-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>';
@@ -4256,7 +4259,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var b = document.getElementById('config-btn'); if (!b) return;
     var t = L('Configurações','Settings','Configuración','Optiones');
     b.innerHTML = I_ENGRENAGEM+'<span>'+t+'</span>'; b.title = t;
-    document.getElementById('cfg-ajustes').innerHTML = svgIcone(ICONES.ajustes)+'<span>'+tr('Ajustes')+'</span>';
+    document.getElementById('cfg-ajustes').innerHTML = svgIcone(ICONES.ajustes)+'<span>'+L('Todas as configurações','All settings','Toda la configuración','Omnes optiones')+'</span>';
     document.getElementById('cfg-ajustes').setAttribute('aria-current', String(vista==='ajustes'));
     var cf = document.getElementById('cfg-finalizar'), fdia = document.getElementById('finalizar-dia');
     cf.hidden = !fdia;
@@ -4811,7 +4814,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var it = function(k, ic, nome, atual){ return '<button type="button" data-inf="'+k+'" aria-current="'+atual+'">'+ic+'<span>'+nome+'</span></button>'; };
     var naMissoes = VISTAS_MENU_INF.indexOf(vista)>=0, q = (qtdNav.atrasadas||0) + (qtdNav.aprovar||0);
     bi.innerHTML = it('hoje', svgIcone(ICONES.hoje), L('Hoje','Today','Hoy','Hodie'), vista==='hoje')+
-      it('missoes', svgIcone(ICONES.todas), L('Menu','Menu','Menú','Index'), naMissoes)+
+      it('missoes', svgIcone('<circle cx="10" cy="10" r="7"/><path d="M6.8 10h.01M10 10h.01M13.2 10h.01"/>', 1.7), L('Mais','More','Más','Plura'), naMissoes)+
       it('agenda', svgIcone(ICONES.agenda), L('Agenda','Calendar','Agenda','Fasti'), vista==='agenda')+
       it('pessoal', svgIcone(ICONES.pessoal), L('Minha área','My space','Mi área','Area mea'), vista==='pessoal')+
       '<button type="button" data-inf="novo" class="inf-novo">'+svgIcone('<path d="M10 5v10M5 10h10"/>',1.8)+'<span>'+L('Novo','New','Nuevo','Novum')+'</span></button>';
@@ -5203,7 +5206,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function htmlNotasPainel(){
     if (!usaTipos()) return '';
     var ns = state.missoes.filter(function(m){ return ehNota(m) && !m.feita; }).sort(function(a,b){ return (a.criadaEm||'')<(b.criadaEm||'')?1:-1; });
-    return '<div class="notas-painel"><div class="barra-lista"><h3 class="rotulo-vista">'+L('Anotações para as reuniões','Notes for meetings','Notas para las reuniones','Notae conventibus')+'</h3></div>'+
+    return '<div class="notas-painel"><div class="barra-lista"><h3 class="rotulo-vista">'+L('Anotações','Notes','Notas','Notae')+'</h3></div>'+
       '<div class="painel">'+(ns.length ? ns.map(function(m){
         var v = notaVinculo(m);
         return '<div class="nota-linha"><button class="chk-mini" type="button" data-nota-ok="'+m.id+'" aria-label="'+esc(L('Tratado','Discussed','Tratado','Tractatum'))+': '+esc(m.titulo)+'">'+CHECK+'</button><span class="nota-t">'+esc(m.titulo)+'</span>'+pilulas(m.tags)+
@@ -5518,7 +5521,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var seg = document.getElementById('rh-seg').querySelectorAll('button');
     seg[0].textContent = L('Por data','By date','Por fecha','Per diem'); seg[0].setAttribute('aria-pressed', String(rhModo==='data'));
     seg[1].textContent = L('Por cliente','By client','Por cliente','Per clientem'); seg[1].setAttribute('aria-pressed', String(rhModo==='cliente'));
-    document.getElementById('rh-rot').textContent = L('Histórico de reuniões','Meeting history','Historial de reuniones','Conventus praeteriti');
+    document.getElementById('rh-rot').textContent = L('Histórico','History','Historial','Praeteriti');
     document.getElementById('rh-notas').innerHTML = htmlNotasPainel();
     document.getElementById('rh-ia').innerHTML = htmlFaltaIa(iaEstado);
     if (SERVIDOR && !iaEstado) carregarIa().then(function(){ if (vista==='reunioes') document.getElementById('rh-ia').innerHTML = htmlFaltaIa(iaEstado); });
@@ -5596,7 +5599,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     return {id:'md'+uid(), nome:m.titulo, titulo:m.titulo, descricao:m.descricao||'', peso:m.peso||'media', tipo:m.tipo||null, aprovador:m.aprovador||null, recorrencia:m.recorrencia||null, tags:(m.tags||[]).slice(),
       subs:(m.subs||[]).map(function(s){ return {titulo:s.titulo, peso:PESOS[s.peso] ? s.peso : null, descricao:s.descricao||''}; }), criadoPor:eu, criadoEm:new Date().toISOString()};
   }
-  function salvarModelo(m){ var md = modeloDe(m); state.modelos.push(md); salvar(); if (vista==='ajustes') renderAjustes(); avisar(L('Modelo “'+md.nome+'” salvo. Para usar: Novo → A partir de um modelo.','Template “'+md.nome+'” saved. To use it: New → From a template.','Modelo “'+md.nome+'” guardado. Para usarlo: Nuevo → Desde un modelo.','Exemplar servatum.')); }
+  function salvarModelo(m){ var md = modeloDe(m); state.modelos.push(md); salvar(); if (vista==='ajustes') renderAjustes(); avisar(L('Modelo “'+md.nome+'” salvo. Para usar, abra Configurações e toque em Usar.','Template “'+md.nome+'” saved. To use it, open Settings and tap Use.','Modelo “'+md.nome+'” guardado. Para usarlo, abre Configuración y toca Usar.','Exemplar servatum.')); }
   function modelosExemplo(){
     var M = function(nome, peso, tipo, subs){ return {id:'md'+uid(), nome:nome, titulo:nome, descricao:'', peso:peso, tipo:tipo, aprovador:null, recorrencia:null, tags:[], subs:subs.map(function(s){ return {titulo:s, peso:null, descricao:''}; }), criadoPor:eu, criadoEm:new Date().toISOString()}; };
     state.modelos.push(
@@ -6421,6 +6424,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   var ST_ORD = {pend:0, falta:1, ok:2};
 
   function renderPlanilha(){
+    document.getElementById('pl-tit').textContent = L('Criativos','Creatives','Creativos','Praeconia');
     if (!PL.mes) PL.mes = lsGet('ora-pl-mes') || mesAtual();
     var el = document.getElementById('pl-corpo'), seg = document.getElementById('pl-abas');
     seg.innerHTML = PL_ABAS.map(function(a){ return '<button type="button" data-pl-aba="'+a[0]+'" aria-pressed="'+(PL.aba===a[0])+'">'+a[1]+'</button>'; }).join('');
@@ -6878,7 +6882,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         return '<div class="linha-modelo"><input class="campo" data-modelo-nome="'+md.id+'" value="'+esc(md.nome)+'" maxlength="60" aria-label="'+esc(L('Nome do modelo','Template name','Nombre del modelo','Nomen'))+'"><small>'+plural((md.subs||[]).length,'sub-missão','sub-missões')+'</small>'+
           '<button class="btn btn-claro btn-p" type="button" data-modelo-usar="'+md.id+'">'+L('Usar','Use','Usar','Uti')+'</button><button class="icone-btn" type="button" data-modelo-apagar="'+md.id+'" aria-label="'+esc(L('Apagar modelo','Delete template','Borrar modelo','Delere'))+'" title="'+esc(L('Apagar','Delete','Borrar','Delere'))+'">'+I_LIXO+'</button></div>';
       }).join('') : '<p class="sub-dica" style="padding:0">'+L('Nenhum modelo ainda. No menu “…” de qualquer missão, escolha “Salvar como modelo”.','No templates yet. In any mission’s “…” menu, choose “Save as template”.','Aún no hay modelos. En el menú “…” de una misión, elige “Guardar como modelo”.','Nulla exemplaria.')+'</p><div><button class="btn btn-claro btn-p" type="button" data-modelos-exemplo>'+L('Criar 3 modelos de exemplo','Create 3 sample templates','Crear 3 modelos de ejemplo','Tria exempla')+'</button></div>')+
-      '<p class="nota">'+L('Os modelos valem para toda a equipe. Para usar: Novo → A partir de um modelo.','Templates are shared with the whole team. To use: New → From a template.','Los modelos son de todo el equipo. Para usar: Nuevo → Desde un modelo.','Exemplaria communia sunt.')+'</p>';
+      '<p class="nota">'+L('Os modelos valem para toda a equipe. Toque em Usar para criar uma missão a partir de um deles.','Templates are shared with the whole team. Tap Use to create a mission from one.','Los modelos son de todo el equipo. Toca Usar para crear una misión a partir de uno.','Exemplaria communia sunt. Preme “Uti” ut missionem crees.')+'</p>';
     document.getElementById('lista-tags').innerHTML = state.tags.length ? state.tags.map(function(t){
       return '<div class="linha-tag">'+pilula(t)+'<input class="campo" id="tg-n-'+t.id+'" data-tag-nome="'+t.id+'" value="'+esc(t.nome)+'" maxlength="30" aria-label="Nome do cliente">'+
         '<select class="campo" id="tg-c-'+t.id+'" data-tag-cor="'+t.id+'" aria-label="Cor">'+TAG_CORES.map(function(c){ return '<option value="'+c[0]+'"'+(c[0]===t.cor?' selected':'')+'>'+c[2]+'</option>'; }).join('')+'</select>'+
@@ -9341,7 +9345,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     lgPrimeiro = !!primeiro; app.hidden = true; abertura.hidden = false; abertura.classList.remove('direta'); pararCitacoes();
     abertura.querySelector('.ab-acoes').hidden = true; document.getElementById('ab-info').hidden = true;
     document.getElementById('ab-login').hidden = false; abertura.classList.add('com-login');
-    document.getElementById('lg-tit').innerHTML = primeiro ? 'Primeiro acesso. Crie a conta do <b>administrador</b>; depois você adiciona a equipe em Ajustes.' : 'Entre com seu nome e sua senha.';
+    document.getElementById('lg-tit').innerHTML = primeiro ? 'Primeiro acesso. Crie a conta do <b>administrador</b>; depois você adiciona a equipe em Configurações.' : 'Entre com seu nome e sua senha.';
     document.getElementById('lg-conf-rot').hidden = !primeiro;
     document.getElementById('lg-senha').setAttribute('autocomplete', primeiro ? 'new-password' : 'current-password');
     document.getElementById('lg-btn').textContent = primeiro ? 'Criar conta e entrar' : 'Entrar';
@@ -9498,7 +9502,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var oque = L('Receba um aviso quando uma entrega esperar a sua aprovação ou quando pedirem ajustes numa missão sua.','Get notified when a delivery needs your approval or when changes are requested on your mission.','Recibe un aviso cuando una entrega espere tu aprobación o cuando pidan ajustes en una misión tuya.','Nuntium accipe cum opus approbandum vel emendandum est.');
     if (!e) h = nota(L('Conferindo este aparelho…','Checking this device…','Comprobando este dispositivo…','Exspecta…'));
     else if (!e.disponivel) h = nota(e.motivo==='disco' ? L('Os avisos estão desligados porque este servidor não tem um disco que guarde os aparelhos. Crie um Volume no Railway com Mount path /data.','Notifications are off because this server has no persistent disk. Create a Railway Volume with mount path /data.','Los avisos están desactivados porque este servidor no tiene un disco persistente. Crea un Volume en Railway con Mount path /data.','Nuntii non praesto sunt: discus deest.')
-      : e.motivo==='iniciando' ? L('O servidor ainda está ligando. Abra os Ajustes de novo em instantes.','The server is still starting. Open Settings again shortly.','El servidor aún está arrancando. Vuelve a abrir Ajustes en un momento.','Servitor incipit. Mox redi.')
+      : e.motivo==='iniciando' ? L('O servidor ainda está ligando. Abra as Configurações de novo em instantes.','The server is still starting. Open Settings again shortly.','El servidor aún está arrancando. Vuelve a abrir Configuración en un momento.','Servitor incipit. Mox redi.')
       : L('Os avisos estão desligados porque o servidor não conseguiu preparar as chaves de envio. O registro do Railway mostra o motivo.','Notifications are off because the server could not prepare its sending keys. See the Railway log.','Los avisos están desactivados porque el servidor no pudo preparar las claves de envío. Mira el registro de Railway.','Nuntii non praesto sunt: claves desunt.'));
     else if (AV_IOS && !avNoInicio()) h = nota(oque)+nota(L('No iPhone, os avisos só funcionam com o app na tela de início: no Safari, toque em Compartilhar, depois em “Adicionar à Tela de Início”, e abra o Ora por lá.','On iPhone, notifications only work from the Home Screen: in Safari, tap Share, then “Add to Home Screen”, and open Ora from there.','En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: en Safari, toca Compartir, luego “Añadir a pantalla de inicio”, y abre Ora desde ahí.','In iPhone, applicationem in tabulam primam adde et inde aperi.'));
     else if (!avSuporte()) h = nota(AV_IOS ? L('Este iPhone precisa do iOS 16.4 ou mais novo para receber avisos. Atualize em Ajustes › Geral › Atualização de Software.','This iPhone needs iOS 16.4 or later. Update in Settings › General › Software Update.','Este iPhone necesita iOS 16.4 o posterior. Actualiza en Ajustes › General › Actualización de software.','iOS 16.4 vel recentius requiritur.')
@@ -10003,7 +10007,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         { rotulo: L('Nova missão','New mission','Nueva misión','Nova missio'), fazer: ir('todas', function(){ abrirMissao(false); }) },
         { rotulo: L('Nova reunião','New meeting','Nueva reunión','Novus conventus'), fazer: ir('agenda', function(){ abrirReuniao(null, hoje); }) },
         { rotulo: L('Abrir no Drive','Open in Drive','Abrir en Drive','In Drive aperire'), fazer: function(){ vista = 'drive'; if (DRV.est && DRV.est.conectado) abrirPastaDrive(id, null); else { DRV.cli = id; DRV.caminho = []; DRV.lista = null; } render(); window.scrollTo(0,0); } },
-        { rotulo: L('Editar em Ajustes','Edit in Settings','Editar en Ajustes','In Optionibus emendare'), fazer: function(){ vista = 'ajustes'; render(); setTimeout(function(){ var c = document.getElementById('tg-n-'+id); if (c){ c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); } }
+        { rotulo: L('Editar em Configurações','Edit in Settings','Editar en Configuración','In Optionibus emendare'), fazer: function(){ vista = 'ajustes'; render(); setTimeout(function(){ var c = document.getElementById('tg-n-'+id); if (c){ c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); } }
       ];
     }
     [[listaEl, LINHA_M+', .qd-card, .linha.reuniao'], [listaPes, LINHA_M], [document.getElementById('dia-painel'), '.dia-item[data-id], .dia-item[data-reuniao]'], [document.getElementById('rh-lista'), '.rh-it'], [document.getElementById('cli-grade'), '.cli-card']].forEach(function(x){
