@@ -462,3 +462,118 @@ html body .qd-card.mv-ctx-alvo,html body .cli-card.mv-ctx-alvo{background:var(--
   html body #vista-missoes > .btn-fim{margin-top:16px;min-height:44px}
 }
 @media (max-width:350px){html body #ux-today:not([hidden]){font-size:12px}}
+
+/* ---------- 13. Acertos finos: Quadro e atas (22/12/2026) ---------- */
+/* campos em painel branco: cinza por baixo, senão o campo some no claro */
+html body .m-painel .campo,html body .ata-it .campo{background:var(--sup)!important}
+html body .m-painel .campo:focus,html body .ata-it .campo:focus{background:var(--painel)!important}
+/* cliente ainda não escolhido: legível, e o escolhido com o anel índigo */
+html body .tp-chip{opacity:1;border-radius:var(--r-pill)}
+html body .tp-chip[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ac)}
+html body .tp-chip[aria-pressed="true"] .tag{color:var(--tx)!important;font-weight:600!important}
+
+/* Quadro: colunas sem contorno, com a mesma margem das listas */
+html body .qd-col{border:0;background:var(--sup);overflow:clip}
+html body .qd-col.alvo{background:var(--ac-suave);box-shadow:inset 0 0 0 2px var(--ac)}
+html body .qd-col-tit{padding:14px 14px 10px;font-size:var(--fs-md)!important;color:var(--tx)!important}
+html body .qd-col-tit.alerta{color:var(--alerta)!important}
+html body .qd-col-tit .n{background:var(--sup);color:var(--tx2);font-size:var(--fs-sm);font-variant-numeric:tabular-nums}
+html body .qd-vazio{border:0;padding:20px 6px}
+html body .qd-card{grid-template-columns:minmax(0,1fr) auto;padding:12px}
+html body .qd-card > *{grid-column:1/-1}
+html body .qd-card .r-titulo{font-size:var(--fs-md)}
+html body .qd-card .circ{position:relative}
+html body .qd-card.prioridade{background:var(--painel)!important}
+html body .qd-card.prioridade .r-titulo::before{content:"★ ";color:var(--laranja)}
+html body .qd-card.nova-chegada{box-shadow:inset 0 0 0 1.5px var(--ac)!important}
+html body .qd-card .qd-tags{order:1}
+html body .qd-card .qd-pe{order:2;grid-column:1;font-size:var(--fs-sm)}
+html body .qd-pe .av{border-radius:50%}
+/* "Mover" fica no pé do cartão; aberto, ocupa a linha toda */
+html body .qd-card .ux-move{order:3;grid-column:2;align-self:center}
+html body .qd-card .ux-move[open]{grid-column:1/-1}
+html body .ux-move summary{position:relative;display:inline-flex;align-items:center;gap:4px;padding:0;list-style:none;text-decoration:none;color:var(--ac-tx);font-size:var(--fs-sm);font-weight:600}
+html body .ux-move summary::-webkit-details-marker{display:none}
+html body .ux-move summary::after{content:"";width:5px;height:5px;margin-top:-3px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+html body .ux-move[open] summary::after{margin-top:3px;transform:rotate(225deg)}
+html body .ux-move[open] summary{margin-bottom:8px}
+html body .ux-move > div{border-radius:var(--r-md);background:var(--sup);overflow:hidden}
+html body .ux-move button{margin:0;padding:8px 12px;border-radius:0;background:transparent;font:inherit;font-size:var(--fs-md)}
+html body .ux-move button + button{box-shadow:inset 0 .5px 0 var(--separador)}
+html body .ux-move button:hover{background:var(--sup)}
+html body .qd-veu{background:rgba(0,0,0,.35)}
+
+/* Atas: lista e ata aberta */
+html body .rh-it{border-top:.5px solid var(--separador)}
+html body .rh-it:first-child{border-top:0}
+html body .rh-t b{font-weight:600}
+html body .rh-det p,html body .rh-det ul{line-height:1.45}
+html body .rh-acoes a.btn{text-decoration:none!important}
+html body #rh-busca{background:var(--sup)!important;border:0!important;border-radius:var(--r-md)!important}
+html body .nota-linha{border-bottom:.5px solid var(--separador)}
+
+/* Revisar demandas: uma rolagem só, círculo de marcar como nas missões, citação na fonte do sistema */
+html body .ata-dem{max-height:none;overflow:visible;padding:0}
+html body .ata-resumo{background:var(--sup);font-size:var(--fs-md);line-height:1.45}
+html body .ata-it{grid-template-columns:32px minmax(0,1fr);gap:8px;border:0}
+html body .ata-corpo{display:contents}
+html body .ata-it > input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;grid-row:1;grid-column:1;align-self:center;width:44px;height:44px;margin:-6px;background:none;cursor:pointer}
+html body .ata-it > input[type=checkbox]::before{content:"";position:absolute;inset:11px;border:1.5px solid var(--tx3);border-radius:50%}
+html body .ata-it > input[type=checkbox]:checked::before{border-color:var(--ac);background:var(--ac)}
+html body .ata-it > input[type=checkbox]:checked::after{content:"";position:absolute;left:19px;top:15.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+html body .ata-it > input[type=checkbox]:focus-visible{outline:0;box-shadow:none}
+html body .ata-it > input[type=checkbox]:focus-visible::before{box-shadow:0 0 0 3px var(--ac-suave),0 0 0 2px var(--ac)}
+html body .ata-it .campo.tit{grid-row:1;grid-column:2;font-weight:600}
+html body .ata-it.off .campo.tit{font-weight:400}
+html body .ata-it :is(.ux-review,.ata-campos,textarea,.ata-trecho){grid-column:1/-1}
+html body .ux-review{order:-1;margin:0;font-size:var(--fs-sm);color:var(--espera-tx)}
+html body .ata-it .ux-review{order:0;grid-row:2}
+html body .ata-trecho{font-family:var(--f-ui);font-style:normal;font-size:var(--fs-sm);line-height:1.4}
+html body .colar-ler{min-height:44px;font-size:var(--fs-md);font-weight:400;color:var(--tx)}
+html body .colar-ler input{flex:none;width:20px;height:20px;margin:0}
+
+@media (min-width:861px){
+  html body #vista-reunioes .barra-dir{flex-wrap:nowrap}
+  html body #rh-busca{width:300px}
+}
+@media (max-width:860px){
+  html body .quadro{scroll-padding-inline:16px}
+  html body .qd-card .r-titulo{font-size:var(--fs-base)}
+  /* o desenho continua pequeno; a área do toque tem 44 */
+  html body .qd-card .circ::before{content:"";position:absolute;inset:-11px}
+  html body .ux-move summary::before{content:"";position:absolute;inset:-13px -12px}
+  /* anotações: o texto numa linha, a reunião e o botão na outra */
+  html body .nota-linha{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;padding:8px 0}
+  html body .nota-linha .nota-t{grid-column:2;grid-row:1}
+  html body .nota-linha .tag{grid-column:2;justify-self:start}
+  html body .nota-linha .icone-btn{grid-column:3;grid-row:1;width:44px;height:44px;margin-right:-10px;font-size:var(--fs-lg)}
+  html body .nota-linha .nota-vinc{grid-column:2/-1;width:100%;max-width:none;min-height:44px}
+  html body .nota-linha .chk-mini{position:relative;width:22px;height:22px;border-radius:50%}
+  html body .nota-linha .chk-mini svg{width:12px;height:12px}
+  html body .nota-linha .chk-mini::before{content:"";position:absolute;inset:-11px}
+  html body .nota-add-geral{display:grid;grid-template-columns:minmax(0,1fr) auto}
+  html body .nota-add-geral input{grid-column:1/-1}
+  html body .nota-add-geral .campo,html body .nota-add-geral .btn{min-height:44px}
+  html body .nota-add-geral .nota-vinc{width:100%;max-width:none}
+  /* histórico: o seletor e a busca, cada um na sua linha */
+  html body #vista-reunioes .barra-dir{flex-wrap:wrap}
+  html body #rh-seg,html body #colar-seg{width:100%;min-height:44px}
+  html body #rh-seg button,html body #colar-seg button{flex:1;min-height:40px;font-size:var(--fs-md)!important}
+  html body #vista-reunioes #rh-busca{flex:1 1 100%;min-height:44px}
+  /* reunião: o título ocupa a largura toda e as etiquetas vão para baixo */
+  html body .rh-cab{grid-template-columns:minmax(0,1fr);gap:6px}
+  html body .rh-quando{display:flex;gap:6px;align-items:baseline}
+  html body .rh-quando small{font-size:inherit;color:inherit}
+  html body .rh-t b{flex:1 0 100%}
+  html body .rh-badges{justify-content:flex-start}
+  html body .rh-badges:empty{display:none}
+  html body .rh-acoes .btn{min-height:44px}
+  html body .rh-acoes .link{display:inline-flex;align-items:center;min-height:44px}
+  html body .ata-it .campo{min-height:44px}
+  html body .ata-resumo .link{display:inline-flex;align-items:center;min-height:44px}
+  html body #form-reuniao .chip-p{min-height:44px}
+}
+/* no escuro, o cartão precisa ser mais claro que a coluna e que a folha */
+@media (prefers-color-scheme:dark){
+  html body .qd-card,html body .qd-card:hover,html body .qd-card.prioridade,html body .qd-card.mv-ctx-alvo,html body .ata-it{background:var(--folha-campo)!important}
+}
