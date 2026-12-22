@@ -2627,12 +2627,12 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   </form>
 </div>
 
-<div class="veu folha-veu" id="veu-nova" hidden>
-  <form class="folha" id="form-nova" role="dialog" aria-modal="true" aria-labelledby="f-tit" hidden autocomplete="off">
-    <header class="folha-topo"><button class="folha-b" type="button" id="cancelar-nova">Cancelar</button><h3 id="f-tit">Nova <em>missão</em></h3><button class="folha-b forte" type="submit">Criar</button></header>
-    <div class="folha-corpo">
-      <input class="campo folha-tit" id="f-titulo" name="titulo" required maxlength="120" placeholder="O que precisa ser feito" aria-label="Missão" enterkeyhint="done">
-      <div class="folha-grupo">
+<div class="veu ficha-veu" id="veu-nova" hidden>
+  <form class="ficha" id="form-nova" role="dialog" aria-modal="true" aria-labelledby="f-tit" hidden autocomplete="off">
+    <header class="ficha-topo"><button class="ficha-b" type="button" id="cancelar-nova">Cancelar</button><h3 id="f-tit">Nova <em>missão</em></h3><button class="ficha-b forte" type="submit">Criar</button></header>
+    <div class="ficha-corpo">
+      <input class="campo ficha-tit" id="f-titulo" name="titulo" required maxlength="120" placeholder="O que precisa ser feito" aria-label="Missão" enterkeyhint="done">
+      <div class="ficha-grupo">
         <label><span>Data</span><input class="campo" id="f-data" name="data" type="date"></label>
         <label class="so-trab"><span>Cliente</span><select class="campo" id="f-cli" data-sem-tr></select></label>
         <label class="so-trab"><span>Responsável</span><select class="campo" id="f-resp" name="resp"></select></label>
@@ -2641,7 +2641,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       <div class="so-trab" id="f-tags-l" hidden><div id="f-tags"></div></div>
       <details class="f-mais" id="f-mais">
         <summary id="f-mais-sum">Mais opções</summary>
-        <div class="folha-grupo">
+        <div class="ficha-grupo">
           <label class="ux-scope"><span id="ux-scope-label">Missão pessoal</span><small id="ux-public" role="status"></small><input type="checkbox" id="f-pessoal" aria-describedby="ux-public"></label>
           <label><span>Peso</span><select class="campo" id="f-peso" name="peso" data-sem-tr></select></label>
           <label id="f-tipo-l"><span>Tipo</span><select class="campo" id="f-tipo" data-sem-tr></select></label>
@@ -2649,8 +2649,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
           <label><span>Repetir</span><select class="campo" id="f-rec"></select></label>
           <label class="so-trab"><span>Aprovação</span><select class="campo" id="f-aprov"></select></label>
         </div>
-        <label class="folha-texto">Descrição<textarea class="campo" id="f-desc" name="descricao" placeholder="O que precisa ser feito, onde estão os arquivos, como entregar."></textarea></label>
-        <label class="folha-texto">Sub-missões<textarea class="campo" id="f-subs" name="subs" placeholder="Uma por linha (opcional)"></textarea></label>
+        <label class="ficha-texto">Descrição<textarea class="campo" id="f-desc" name="descricao" placeholder="O que precisa ser feito, onde estão os arquivos, como entregar."></textarea></label>
+        <label class="ficha-texto">Sub-missões<textarea class="campo" id="f-subs" name="subs" placeholder="Uma por linha (opcional)"></textarea></label>
         <details class="det-extra so-trab" id="f-cri-det">
           <summary>Criativo de anúncio · histórico por cidade</summary>
           <div class="campos">
@@ -2660,30 +2660,30 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
             <div class="largo" id="f-cri-aviso"></div>
           </div>
         </details>
-        <div class="folha-anexos"><label class="btn btn-claro" for="f-anexos">Escolher arquivos</label><span class="arquivos-sel" id="f-anexos-sel">Nenhum arquivo · do Google Drive você anexa depois de criar</span></div>
+        <div class="ficha-anexos"><label class="btn btn-claro" for="f-anexos">Escolher arquivos</label><span class="arquivos-sel" id="f-anexos-sel">Nenhum arquivo · do Google Drive você anexa depois de criar</span></div>
         <input id="f-anexos" type="file" multiple hidden>
       </details>
     </div>
   </form>
 
-  <form class="folha" id="form-reuniao" role="dialog" aria-modal="true" aria-labelledby="fr-tit" hidden autocomplete="off">
-    <header class="folha-topo"><button class="folha-b" type="button" id="cancelar-reuniao">Cancelar</button><h3 id="fr-tit">Nova <em>reunião</em></h3><button class="folha-b forte" type="submit" id="r-ok">Criar</button></header>
-    <div class="folha-corpo">
-      <input class="campo folha-tit" id="r-titulo" required maxlength="120" placeholder="Assunto da reunião" aria-label="Assunto" enterkeyhint="done">
-      <div class="folha-grupo">
+  <form class="ficha" id="form-reuniao" role="dialog" aria-modal="true" aria-labelledby="fr-tit" hidden autocomplete="off">
+    <header class="ficha-topo"><button class="ficha-b" type="button" id="cancelar-reuniao">Cancelar</button><h3 id="fr-tit">Nova <em>reunião</em></h3><button class="ficha-b forte" type="submit" id="r-ok">Criar</button></header>
+    <div class="ficha-corpo">
+      <input class="campo ficha-tit" id="r-titulo" required maxlength="120" placeholder="Assunto da reunião" aria-label="Assunto" enterkeyhint="done">
+      <div class="ficha-grupo">
         <label><span>Data</span><input class="campo" id="r-data" type="date" required></label>
         <label><span>Início</span><input class="campo" id="r-inicio" type="time" required value="10:00"></label>
         <label><span>Fim</span><input class="campo" id="r-fim" type="time" value="11:00"></label>
       </div>
-      <div class="folha-texto"><span>Participantes</span><div class="chips-pessoas" id="r-pessoas"></div></div>
+      <div class="ficha-texto"><span>Participantes</span><div class="chips-pessoas" id="r-pessoas"></div></div>
       <details class="f-mais" id="r-mais">
         <summary>Mais opções</summary>
-        <div class="folha-grupo"><label><span>Repetir</span><select class="campo" id="r-rec"></select></label></div>
-        <div class="folha-texto"><span>Cliente</span><div id="r-tags"></div></div>
-        <label class="folha-texto">Local ou link<input class="campo" id="r-local" maxlength="300" placeholder="Ex.: https://meet.google.com/... ou escritório"></label>
-        <label class="folha-texto">Descrição<textarea class="campo" id="r-desc" placeholder="O que será decidido nesta reunião."></textarea></label>
+        <div class="ficha-grupo"><label><span>Repetir</span><select class="campo" id="r-rec"></select></label></div>
+        <div class="ficha-texto"><span>Cliente</span><div id="r-tags"></div></div>
+        <label class="ficha-texto">Local ou link<input class="campo" id="r-local" maxlength="300" placeholder="Ex.: https://meet.google.com/... ou escritório"></label>
+        <label class="ficha-texto">Descrição<textarea class="campo" id="r-desc" placeholder="O que será decidido nesta reunião."></textarea></label>
       </details>
-      <button class="folha-apagar" type="button" id="excluir-reuniao" hidden>Excluir reunião</button>
+      <button class="ficha-apagar" type="button" id="excluir-reuniao" hidden>Excluir reunião</button>
     </div>
   </form>
 </div>
@@ -2785,7 +2785,9 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     }
     return c;
   }
-  Object.assign(I18N.dic, {'Reuniões':['Meetings','Reuniones','Conventus'], 'Configurações':['Settings','Configuración','Optiones'], 'Mais opções':['More options','Más opciones','Plura'], 'Tipo':['Type','Tipo','Genus'], 'Vincular a':['Link to','Vincular a','Coniungere'],
+  Object.assign(I18N.dic, {'; depois você adiciona a equipe em Configurações.':[' account; you can add the team later in Settings.', '; después agregas al equipo en Configuración.', '; deinde sodales in Optionibus addes.'], 'Rotina da semana':['Weekly routine','Rutina de la semana','Ordo hebdomadae'], 'Salvar rotina':['Save routine','Guardar rutina','Servare'],
+    'Escreva o nome do dia (ou dias, como “Terça a sexta”) e, embaixo, um horário por linha. Na tela Hoje aparece o que fazer agora e o que vem depois. Uma linha “Encerrar expediente” abre o aviso de parar naquele horário.':['Write the day in Portuguese (or days, like “Terça a sexta”) and, below it, one time per line. The Today screen shows what to do now and what comes next. A line “Encerrar expediente” opens the stop reminder at that time.','Escribe el día en portugués (o días, como “Terça a sexta”) y, debajo, una hora por línea. La pantalla Hoy muestra qué hacer ahora y qué viene después. Una línea “Encerrar expediente” abre el aviso de parar a esa hora.','Diem Lusitane scribe (vel dies, ut “Terça a sexta”), deinde horam in singulis versibus. Versus “Encerrar expediente” monet ut desinas.'],
+    'Reuniões':['Meetings','Reuniones','Conventus'], 'Configurações':['Settings','Configuración','Optiones'], 'Mais opções':['More options','Más opciones','Plura'], 'Tipo':['Type','Tipo','Genus'], 'Vincular a':['Link to','Vincular a','Coniungere'],
     'O que precisa ser feito':['What needs to be done','Qué hay que hacer','Quid faciendum sit'], 'Assunto da reunião':['Meeting subject','Asunto de la reunión','Argumentum conventus']});
   function t1(x){ return trCore(x); }
   var PREFIXOS = {
@@ -5076,9 +5078,11 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function fecharMenuM(){ if (!menuM) return; menuM = null; var cm = document.querySelector('.card-menu'); if (cm) cm.remove(); document.querySelectorAll('[data-menu-m][aria-expanded="true"]').forEach(function(b){ b.setAttribute('aria-expanded','false'); var ra = b.closest('.r-acoes'); if (ra) ra.classList.remove('aberto'); }); }
   function posicionarMenuM(){
     var cm = document.querySelector('.card-menu'); if (!cm) return;
-    var b = document.querySelector('[data-menu-m="'+cm.getAttribute('data-menu-de')+'"]'); if (!b || !b.offsetParent){ cm.remove(); menuM = null; return; }
+    var b = [].filter.call(document.querySelectorAll('[data-menu-m="'+cm.getAttribute('data-menu-de')+'"]'), function(x){ return x.offsetParent; })[0]; if (!b)   /* a missão pessoal também está na lista de Hoje, escondida */{ cm.remove(); menuM = null; return; }
+    /* no celular o menu para acima da barra de abas; se não couber, rola por dentro */
+    var bar = document.getElementById('barra-inf'), pe = bar.offsetHeight ? bar.getBoundingClientRect().top - 8 : innerHeight - 8; cm.style.maxHeight = (pe-8)+'px';
     var r = b.getBoundingClientRect(), w = cm.offsetWidth, h = cm.offsetHeight;
-    var top = r.bottom + 4; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 4);
+    var top = r.bottom + 4; if (top + h > pe) top = r.top - h - 4 >= 8 ? r.top - h - 4 : Math.max(8, pe - h);
     cm.style.top = top+'px'; cm.style.left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8))+'px';
   }
   document.addEventListener('click', function(e){
@@ -5097,7 +5101,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   /* tudo o que a linha deixou de mostrar, em uma frase, quando a missão é aberta para ver */
   function detalheMissao(m){
     var l = [L('Peso ','Weight ','Peso ','Pondus ')+nomePeso(m.peso||'media').toLowerCase()];
-    if (!m.feita) l.push(m.data ? prazoTxt(m.data).t.replace(/^(Hoje|Amanhã)$/, function(x){ return tr(x); }) : L('Sem data','No date','Sin fecha','Sine die'));
+    if (!m.feita) l.push(m.data && m.data<hoje ? prazoTxt(m.data).t+' ('+dataCurta(m.data)+')' : m.data ? prazoTxt(m.data).t.replace(/^(Hoje|Amanhã)$/, function(x){ return tr(x); }) : L('Sem data','No date','Sin fecha','Sine die'));
     if (!m.privada) l.push(pessoa(m.resp).nome);
     if (m.tipo && nomeTipo(m.tipo) && usaTipos()) l.push(nomeTipo(m.tipo));
     if (m.recorrencia) l.push(L('repete: ','repeats: ','se repite: ','iteratur: ')+tr(nomeRec(m.recorrencia)).toLowerCase());
@@ -5134,7 +5138,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     /* linha leve (22/12): à vista só título, cliente e atraso. A data aparece quando não é hoje, a pessoa quando não é você
        e o peso quando não é leve; o resto fica ao abrir a missão, no "…" e no segurar */
     var atrasadaM = !m.feita && m.data && m.data<hoje, pesoM = m.peso||'media', prio = ehPrioridade(m);
-    var prazoM = m.feita ? rotuloPrazo(m) : '<button class="prazo-btn'+(atrasadaM?' prazo-chip':'')+'" type="button" data-mudar-data="'+m.id+'" title="'+L('Mudar a data','Change the date','Cambiar la fecha','Diem mutare')+'">'+rotuloPrazo(m)+I_CAL.replace('<svg ','<svg class="cal-ic" ')+'</button>';
+    var prazoM = m.feita ? rotuloPrazo(m) : '<button class="prazo-btn'+(atrasadaM?' prazo-chip':'')+'" type="button" data-mudar-data="'+m.id+'" title="'+L('Mudar a data','Change the date','Cambiar la fecha','Diem mutare')+(atrasadaM ? ' · '+esc(dataCurta(m.data)) : '')+'">'+(atrasadaM ? '<span class="r-prazo atrasada">'+esc(prazoTxt(m.data).t)+'</span>' : rotuloPrazo(m))+I_CAL.replace('<svg ','<svg class="cal-ic" ')+'</button>';
     var respM = m.privada || m.resp===eu ? '' : '<span class="r-resp" data-rapido="resp:'+m.id+'" role="button" tabindex="-1" title="'+esc(L('Trocar o responsável','Change owner','Cambiar responsable','Curatorem mutare'))+'">'+av(m.resp)+'<span class="r-nome">'+esc(String(p.nome||'').split(' ')[0])+'</span></span>';
     var infoM = (atrasadaM || (!m.feita && m.data===hoje) ? '' : prazoM)+respM, pesoV = !m.feita && pesoM!=='leve';
     /* os botões que saíram da vista: os atalhos S, R, P e Enter (Mac) abrem por eles, junto do "…" */
@@ -7392,7 +7396,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function folhaAbrir(f, foco){
     if (veuNova.hidden) folhaVolta = document.activeElement;
     form.hidden = f!==form; formR.hidden = f!==formR; veuNova.hidden = false; folhaAltura();
-    f.querySelector('.folha-corpo').scrollTop = 0; crescerTodas(f); folhaAntes = folhaTexto(); document.getElementById(foco).focus();
+    f.querySelector('.ficha-corpo').scrollTop = 0; crescerTodas(f); folhaAntes = folhaTexto(); document.getElementById(foco).focus();
   }
   function folhaFechar(){
     var tinha = !veuNova.hidden, v = folhaVolta;
@@ -7570,7 +7574,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if (cliqueGeral(e)) return;
     var t = e.target, el, renderLista = renderListas;
     if ((el = t.closest('[data-coment-del]'))){ var pc = el.getAttribute('data-coment-del').split('|'), mcd = achar(pc[0]); if (mcd){ if (!el.classList.contains('confirmar')){ el.classList.add('confirmar'); el.textContent = L('apagar mesmo?','really delete?','¿borrar?','delere?'); return; } mcd.comentarios = (mcd.comentarios||[]).filter(function(c){ return c.id!==pc[1]; }); salvar(); renderLista(); } return; }
-    if ((el = t.closest('[data-menu-m]'))){ var mid = el.getAttribute('data-menu-m'); menuM = menuM===mid ? null : mid; renderLista(); return; }
+    if ((el = t.closest('[data-menu-m]'))){ var mid = el.getAttribute('data-menu-m'); menuM = menuM===mid ? null : mid; document.documentElement.removeAttribute('data-mov'); renderLista(); return; }   /* sem a entrada animada dos grupos: ela tiraria o menu do lugar */
     if (t.closest('[data-chegou-ok]')){ chegadas = []; renderLista(); return; }
     if ((el = t.closest('[data-vista-ir]'))){ vista = el.getAttribute('data-vista-ir'); chegadas = []; render(); window.scrollTo(0,0); return; }
     if ((el = t.closest('[data-aprovar]'))){ cumprir(el.getAttribute('data-aprovar')); return; }
