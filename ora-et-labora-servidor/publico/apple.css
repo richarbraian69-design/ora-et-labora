@@ -121,7 +121,7 @@
 .t-legenda{font-size:12px;line-height:16px;letter-spacing:0}
 .t-legenda2{font-size:11px;line-height:13px;letter-spacing:.006em}
 .c2{color:var(--texto-2)}.c3{color:var(--texto-3)}
-.cabec-secao{font-size:13px;line-height:18px;color:var(--texto-2);text-transform:uppercase;letter-spacing:-.006em;padding:0 var(--margem) 6px}
+.cabec-secao{font-size:13px;line-height:18px;color:var(--texto-2);letter-spacing:-.006em;padding:0 var(--margem) 6px}
 .rodape-secao{font-size:13px;line-height:18px;color:var(--texto-2);padding:6px var(--margem) 0}
 
 /* ---------- lista agrupada (inset grouped) ---------- */

@@ -9485,7 +9485,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
        Trocar o responsável e apagar abrem uma segunda etapa no mesmo lugar; apagar pede de novo, como no menu "…". */
     var etapa = null, alvoCtx = null, dedo = false;
     ['pointerdown','contextmenu'].forEach(function(t){ document.addEventListener(t, function(e){ alvoCtx = e.target; if (t==='pointerdown') dedo = e.pointerType!=='mouse'; }, true); });
-    document.addEventListener('keydown', function(){ dedo = false; }, true);
+    document.addEventListener('keydown', function(e){ dedo = false; alvoCtx = e.target; }, true); /* Shift+F10: vale a linha com o foco, não o último clique */
     function semMenu(){
       if (etapa) return false;
       if (selecionando || editandoMissao && alvoCtx && alvoCtx.closest('.editando')) return true;

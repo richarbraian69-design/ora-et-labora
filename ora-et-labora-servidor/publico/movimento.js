@@ -578,22 +578,31 @@
   }
 
   /* 23 · menu de contexto: segurar (toque), botão direito ou Shift+F10 (teclado).
-     itens(linha) devolve [{ rotulo, fazer, perigo, desligado }]; vazio = deixa o menu do navegador. */
+     itens(linha) devolve [{ rotulo, fazer, perigo, desligado }]; vazio = deixa o menu do navegador.
+     Com o menu aberto, tocar ou clicar fora só fecha: não aciona nem põe foco no que está embaixo. Soltar o dedo
+     que abriu o menu também não (sem isso, o toque vira clique na linha e tira o foco do menu). */
+  let ctxAberto = null, soFecha = false, engole = false;
+  const foraDoCtx = e => !!ctxAberto && !ctxAberto.contains(e.target);
+  doc.addEventListener('pointerdown', e => { engole = false; soFecha = e.button === 0 && foraDoCtx(e); }, true);
+  doc.addEventListener('mousedown', e => { if (soFecha) e.preventDefault(); }, true);
+  doc.addEventListener('touchend', e => { if (e.cancelable && (soFecha || foraDoCtx(e))) { soFecha = false; e.preventDefault(); } }, { capture: true, passive: false });
+  doc.addEventListener('click', e => { if (soFecha && e.detail) { soFecha = false; e.preventDefault(); e.stopPropagation(); } }, true);
   function menuContexto(el, { seletor = '[data-item]', itens, segurar = 450 } = {}) {
-    let caixa = null, volta = null, timer = null, toque = null, engole = false;
+    let caixa = null, volta = null, timer = null, toque = null;
     const fechar = (foco = true) => {
-      if (!caixa) return; const c = caixa; caixa = null; c.classList.remove('on');
-      doc.removeEventListener('pointerdown', fora, true); G.removeEventListener('scroll', some, true); G.removeEventListener('resize', some);
+      if (!caixa) return; const c = caixa; caixa = null; if (ctxAberto === c) ctxAberto = null; c.classList.remove('on');
+      doc.removeEventListener('pointerdown', fora, true); doc.removeEventListener('keydown', esc_, true); G.removeEventListener('scroll', some, true); G.removeEventListener('resize', some);
       $$('.mv-ctx-alvo').forEach(x => x.classList.remove('mv-ctx-alvo'));
       setTimeout(() => c.remove(), calmo() ? 0 : 120);
       if (foco && volta && volta.isConnected) volta.focus({ preventScroll: true });
     };
     const some = () => fechar(false);
     const fora = e => { if (caixa && !caixa.contains(e.target)) fechar(false); };
+    const esc_ = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); fechar(); } }; // fecha mesmo se o foco saiu do menu
     const abrir = (linha, x, y) => {
       const lista = (itens(linha) || []).filter(Boolean); if (!lista.length) return false;
       fechar(false); volta = doc.activeElement; linha.classList.add('mv-ctx-alvo');
-      const c = caixa = cria('div', 'mv-menu mv-ctx'); c.setAttribute('role', 'menu');
+      const c = caixa = ctxAberto = cria('div', 'mv-menu mv-ctx'); c.setAttribute('role', 'menu');
       lista.forEach(it => {
         const b = cria('button', it.perigo ? 'perigo' : '', esc(it.rotulo)); b.type = 'button'; b.tabIndex = -1; b.disabled = !!it.desligado;
         b.setAttribute('role', 'menuitem'); b.addEventListener('click', () => { fechar(); it.fazer(linha); }); c.append(b);
@@ -606,10 +615,11 @@
       c.addEventListener('keydown', e => {
         const i = bs.indexOf(doc.activeElement), n = bs.length;
         if (e.key === 'ArrowDown') bs[(i + 1) % n].focus(); else if (e.key === 'ArrowUp') bs[(i - 1 + n) % n].focus();
-        else if (e.key === 'Escape') fechar(); else if (e.key === 'Tab') fechar(); else return;
+        else if (e.key === 'Tab') fechar(); else return;
         e.preventDefault(); e.stopPropagation();
       });
-      doc.addEventListener('pointerdown', fora, true); G.addEventListener('scroll', some, true); G.addEventListener('resize', some);
+      c.addEventListener('contextmenu', e => e.preventDefault());
+      doc.addEventListener('pointerdown', fora, true); doc.addEventListener('keydown', esc_, true); G.addEventListener('scroll', some, true); G.addEventListener('resize', some);
       return true;
     };
     const alvo = e => { if (e.target.closest('input, textarea, select, [contenteditable]')) return null; const l = e.target.closest(seletor); return l && el.contains(l) ? l : null; };
@@ -621,13 +631,17 @@
       let { clientX: x, clientY: y } = e; if (!x && !y) { const r = l.getBoundingClientRect(); x = r.left + 16; y = r.top + r.height / 2; }
       if (abrir(l, x, y)) { e.preventDefault(); clearTimeout(timer); }
     });
+    el.addEventListener('keydown', e => { // o Chrome do Mac não avisa "contextmenu" com Shift+F10
+      const l = (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) && alvo(e); if (!l) return;
+      const r = l.getBoundingClientRect(); if (abrir(l, r.left + 16, r.top + Math.min(r.height / 2, 28))) e.preventDefault();
+    });
     el.addEventListener('pointerdown', e => {
-      engole = false; larga(); if (e.pointerType === 'mouse') return;
+      larga(); if (e.pointerType === 'mouse') return;
       const l = alvo(e); if (!l) return; toque = { x: e.clientX, y: e.clientY };
       timer = setTimeout(() => { if (toque && !l.classList.contains('mv-puxa') && abrir(l, toque.x, toque.y)) engole = true; larga(); }, segurar);
     });
     el.addEventListener('pointermove', e => { if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 10) larga(); });
-    ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, larga));
+    ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, () => { larga(); if (engole) setTimeout(() => { engole = false; }, 400); }));
     el.addEventListener('click', e => { if (engole) { engole = false; e.preventDefault(); e.stopPropagation(); } }, true); // soltar o dedo não abre a linha
     el.classList.add('mv-segura');
     return { abrir, fechar };

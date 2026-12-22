@@ -48,6 +48,7 @@ button.mv-aviso-acao{flex:none;height:44px;padding:0 16px;border-radius:var(--r-
 
 /* ---------- 8 · busca estilo Spotlight ---------- */
 .mv-busca{position:fixed;inset:0;z-index:96;display:flex;justify-content:center;align-items:flex-start;padding:max(12px,14vh) 16px 16px;background:var(--mv-veu);opacity:0;transition:opacity .2s}
+.mv-busca[hidden],.mv-menu[hidden]{display:none}
 .mv-busca.on{opacity:1}
 .mv-busca-caixa{width:min(640px,100%);transform:scale(.97);transition:transform .35s var(--mola)}
 .mv-busca.on .mv-busca-caixa{transform:none}
@@ -149,7 +150,7 @@ button.mv-cit{display:inline-flex;align-items:center;justify-content:center;min-
 .mv-inclina.mexendo .mv-luz{opacity:1}
 
 /* ---------- 2 · barras do app Saúde ---------- */
-.mv-saude-rot{font-size:12px;line-height:16px;font-weight:600;color:var(--texto-2);text-transform:uppercase;letter-spacing:.02em}
+.mv-saude-rot{font-size:12px;line-height:16px;font-weight:600;color:var(--texto-2);letter-spacing:.02em}
 .mv-saude-val{display:flex;align-items:baseline;gap:4px}
 .mv-saude-num{font-size:28px;line-height:34px;font-weight:700}
 .mv-saude-un{font-size:15px;font-weight:600;color:var(--texto-2)}
