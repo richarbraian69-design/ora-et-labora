@@ -268,7 +268,7 @@ html body .anel-dia .feito{stroke:var(--ac)}
     display:flex!important;align-items:center;gap:10px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
   html body .barra-inf::before{content:"";position:absolute;left:0;top:0;bottom:0;right:66px;border-radius:var(--r-pill);
     background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);box-shadow:var(--vidro-brilho),var(--vidro-sombra);z-index:0}
-  html body .barra-inf button{position:relative;z-index:1;flex:1;min-height:56px!important;margin:4px 0;padding:6px 2px 5px;gap:2px;border-radius:var(--r-pill);color:var(--tx)!important;font-size:10px!important;line-height:12px;font-weight:600!important;background:transparent}
+  html body .barra-inf button{position:relative;z-index:1;flex:1;min-height:56px!important;margin:4px 0;padding:6px 2px 5px;gap:2px;border-radius:var(--r-pill);color:var(--tx)!important;font-size:11px!important;line-height:13px;font-weight:600!important;letter-spacing:-.01em;background:transparent}
   html body .barra-inf button:first-child{margin-left:4px}
   html body .barra-inf button svg{width:26px!important;height:26px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
   html body .barra-inf button[aria-current="true"]{color:var(--ac-tx)!important;background:var(--sup)!important}
@@ -355,9 +355,10 @@ html body .r-peso:hover{background:var(--sup);color:var(--tx2)}
 @media (min-width:861px){html body .barra-inf .mv-bolha{display:none}}
 
 /* 5 · título grande que encolhe: a barrinha de vidro com o título pequeno (só no celular) */
-.mv-mini{position:fixed;left:0;right:0;top:0;z-index:24;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;
-  background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border-bottom:.5px solid var(--separador);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.mv-mini{position:fixed;left:0;right:0;top:0;z-index:24;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s ease}
 .mv-mini span{font-size:17px;font-weight:600;color:var(--tx);max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:translateY(4px);transition:transform .3s var(--mola)}
+/* sem linha: o que rola se desfaz por baixo do título, como no JARVIS */
+.mv-mini::before{content:"";position:absolute;z-index:-1;inset:0 0 -22px;background:linear-gradient(var(--fundo) 45%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
 .mv-mini.encolhida{opacity:1}
 .mv-mini.encolhida span{transform:none}
 @media (min-width:861px){.mv-mini{display:none}}
@@ -782,3 +783,11 @@ html body .rot-dia-mais .campo{width:auto;min-height:44px;color:var(--ac-tx);fon
   html body .pes-missoes-topo .btn,html body .pes-parte .barra-lista .btn,html body .pes-parte .barra-lista .link{min-height:44px}
   .rot-sec h4 .link{min-height:44px}
 }
+
+/* setinhas de recolher: desenhadas, com tamanho de ver */
+html body :is(.grupo-tg,.nav-rot-tg) .seta{position:static;flex:none;display:inline-grid;place-items:center;width:16px;height:16px;padding:0;font-size:0;line-height:0;opacity:1;background:none;color:var(--tx2)}
+html body :is(.grupo-tg,.nav-rot-tg) .seta::before{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+html body .nav-rot-tg .seta::before{width:5px;height:5px;margin-top:-3px;border-width:0 1.5px 1.5px 0}
+html body .det-sec > summary::before,html body .sub-tg .caret{content:"";flex:none;display:inline-block;width:7px;height:7px;font-size:0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);color:var(--tx2)}
+html body .sub-tg .caret{width:5px;height:5px;margin:0 3px 0 0;border-width:0 1.5px 1.5px 0}
+html body .det-sec[open] > summary::before,html body .sub-tg.aberta .caret{transform:rotate(45deg)}
