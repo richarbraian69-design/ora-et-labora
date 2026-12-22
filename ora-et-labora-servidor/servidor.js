@@ -114,7 +114,7 @@ const ICONE = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www
 function pagina() {
   const corpo = fs.readFileSync(path.join(__dirname, 'publico', 'index.html'), 'utf8');
   const icones = fs.existsSync(path.join(__dirname, 'publico', 'icones', 'apple-touch-icon.png'))
-    ? '<link rel="icon" type="image/png" sizes="32x32" href="/icones/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="/icones/favicon-64.png"><link rel="apple-touch-icon" sizes="180x180" href="/icones/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14110D"><meta name="apple-mobile-web-app-title" content="Ora et Labora"><meta name="application-name" content="Ora et Labora"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+    ? '<link rel="icon" type="image/png" sizes="32x32" href="/icones/favicon-32.png?v=2"><link rel="icon" type="image/png" sizes="64x64" href="/icones/favicon-64.png?v=2"><link rel="apple-touch-icon" sizes="180x180" href="/icones/apple-touch-icon.png?v=2"><link rel="manifest" href="/manifest.webmanifest?v=2"><meta name="theme-color" content="#14110D"><meta name="apple-mobile-web-app-title" content="Ora et Labora"><meta name="application-name" content="Ora et Labora"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
     : '<link rel="icon" href="' + ICONE + '">';
   return '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' + icones + '<script>window.ORA_SERVIDOR=true</script>' + corpo + '</html>';
 }
@@ -122,10 +122,10 @@ const MANIFESTO = JSON.stringify({
   name: 'Ora et Labora', short_name: 'Ora et Labora', start_url: '/', scope: '/', display: 'standalone',
   background_color: '#14110D', theme_color: '#14110D', lang: 'pt-BR',
   icons: [
-    { src: '/icones/icone-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-    { src: '/icones/icone-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-    { src: '/icones/icone-192-maskable.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-    { src: '/icones/icone-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+    { src: '/icones/icone-192.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'any' },
+    { src: '/icones/icone-512.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'any' },
+    { src: '/icones/icone-192-maskable.png?v=2', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+    { src: '/icones/icone-512-maskable.png?v=2', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
   ]
 });
 app.get('/manifest.webmanifest', (req, res) => { res.set('Cache-Control', 'public, max-age=86400'); res.type('application/manifest+json').send(MANIFESTO); });
