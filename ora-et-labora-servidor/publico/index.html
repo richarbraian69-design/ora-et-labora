@@ -7211,16 +7211,21 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   document.getElementById('ch-ver').addEventListener('click', function(){ document.getElementById('veu-chegada').hidden = true; if (chegadaAprovar) vista = 'aprovar'; else { filtro = eu; vista = 'todas'; } render(); });
   document.getElementById('ch-fechar').addEventListener('click', function(){ document.getElementById('veu-chegada').hidden = true; });
-  function entrar(){
+  /* a abertura aparece na primeira entrada do dia de cada pessoa neste aparelho; nas outras, o app abre direto em Hoje.
+     Pelo nome do app, no topo, ela continua a um toque. Entrar por um aviso não conta: a abertura fica para a próxima vez. */
+  function abertaHoje(){ return lsGet('ora-aberta-'+eu)===iso(new Date()); }
+  function entrar(direto){
     if (!logado || abertura.hidden || abertura.classList.contains('saindo')) return;
-    abertura.classList.add('saindo');
+    direto = direto===true;
+    if (!direto) abertura.classList.add('saindo');
+    if (!AV.abrir){ lsSet('ora-aberta-'+eu, iso(new Date())); lsSet('ora-aberta', iso(new Date())); }
     var lt = liturgia(hoje);
     setTimeout(function(){
-      abertura.hidden = true; abertura.classList.remove('saindo');
+      abertura.hidden = true; abertura.classList.remove('saindo', 'direta');
       app.hidden = false; app.classList.remove('surgindo'); void app.offsetWidth; app.classList.add('surgindo');
       cidadeN = {}; render(); window.scrollTo(0,0); iniciarCitacoes();
       setTimeout(depoisDeEntrar, 700);
-    }, 450);
+    }, direto ? 0 : 450);
   }
   /* Uma tela só ao entrar: oferecimento do dia + o que chegou + a hora de oração do momento.
      O que chegou fica destacado na lista, com um aviso no topo (sem janela separada). */
@@ -7280,7 +7285,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     b.addEventListener('click', fechar); document.addEventListener('keydown', esc1, true);
     setTimeout(function(){ b.focus(); }, 60);
   }
-  document.getElementById('comecar').addEventListener('click', entrar);
+  document.getElementById('comecar').addEventListener('click', function(){ entrar(); });
   /* a linha do dia, lá em cima, reabre o santo do dia */
   document.getElementById('lit-hoje').addEventListener('keydown',function(e){
     if(e.target===this && (e.key==='Enter'||e.key===' ')){e.preventDefault();this.click();}
@@ -9188,7 +9193,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function sessaoExpirou(){ if (!logado) return; logado = false; clearInterval(SYNC.laco); mostrarLogin('Sua sessão terminou. Entre de novo.'); }
   var lgPrimeiro = false;
   function mostrarLogin(msg, primeiro){
-    lgPrimeiro = !!primeiro; app.hidden = true; abertura.hidden = false; pararCitacoes();
+    lgPrimeiro = !!primeiro; app.hidden = true; abertura.hidden = false; abertura.classList.remove('direta'); pararCitacoes();
     abertura.querySelector('.ab-acoes').hidden = true; document.getElementById('ab-info').hidden = true;
     document.getElementById('ab-login').hidden = false; abertura.classList.add('com-login');
     document.getElementById('lg-tit').innerHTML = primeiro ? 'Primeiro acesso. Crie a conta do <b>administrador</b>; depois você adiciona a equipe em Ajustes.' : 'Entre com seu nome e sua senha.';
@@ -9220,7 +9225,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       document.getElementById('ab-eu-rot').hidden = true;
       var sair = document.getElementById('sair'); sair.hidden = false; sair.innerHTML = svgIcone('<path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 6l4 4-4 4M16 10H8"/>')+'Sair';
       clearInterval(SYNC.laco); SYNC.laco = setInterval(cicloSync, 4000); estadoSync(true);
-      iniciarApp(); avIniciar(); if (AV.abrir) entrar();
+      iniciarApp(); avIniciar(); if (AV.abrir) entrar(); else if (abertaHoje()) entrar(true); else abertura.classList.remove('direta');
     });
   }
   document.getElementById('sair').addEventListener('click', function(){
@@ -9886,6 +9891,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   if (SERVIDOR){
     montarAbertura();
+    if (lsGet('ora-aberta')===iso(new Date())) abertura.classList.add('direta');   /* já entrou hoje: só o desenho enquanto carrega, sem o convite de começar */
     function avisoSemDisco(sem){
     var a = document.getElementById('aviso-disco');
     if (!sem){ if (a) a.remove(); return; }

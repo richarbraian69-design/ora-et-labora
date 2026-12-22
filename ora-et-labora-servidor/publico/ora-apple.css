@@ -725,3 +725,7 @@ html body .folha .det-extra .campo{background:var(--sup)!important}
   .folha{max-width:none;border-radius:var(--r-tela) var(--r-tela) 0 0}
 }
 @media (prefers-reduced-motion:reduce){.folha{animation:none}}
+
+/* abertura: depois da primeira entrada do dia, só o desenho, enquanto os dados chegam */
+.abertura.direta :is(.ab-marca,.ab-info,.ab-acoes,.ab-idioma){visibility:hidden}
+.abertura.direta .ab-arte{animation:aparecer .4s ease .5s both}
