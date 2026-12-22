@@ -804,3 +804,6 @@ html body #app .linha.leve .r-nome{display:inline}
 html body .rotina-agora .ra-ag b{color:var(--laranja-tx)}
 html body .notas-tit .n{color:var(--laranja-tx)}
 html body .ev.prevista{opacity:1;border-color:var(--traco)}
+@media (min-width:861px){html body #app .linha.leve .r-acoes .icone-btn{width:28px;height:28px}html body #app .linha.leve .r-linha-tit{min-height:26px}}
+/* tela média: cabe tudo em uma linha */
+@media (min-width:600px) and (max-width:860px){html body #app .linha.leve .r-titulo{flex:0 1 auto}html body .linha.leve .r-linha-tit{min-height:24px}}
