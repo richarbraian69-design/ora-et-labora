@@ -2484,6 +2484,10 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
             </div>
 
           </div>
+          <div class="aj-bloco" id="aj-avisos-bloco" data-sem-tr hidden>
+            <h4 class="aj-tit" id="aj-avisos-tit"></h4>
+            <div class="painel ajustes-painel" id="aj-avisos"></div>
+          </div>
           <div class="aj-bloco">
             <h4 class="aj-tit">Clientes</h4>
             <div class="painel ajustes-painel">
@@ -6774,7 +6778,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     if (e.target.id==='imp-cancelar'){ impDados = null; document.getElementById('imp-previa').hidden = true; document.getElementById('imp-arq').value = ''; }
   });
   function renderAjustes(){
-    txtImportar();
+    txtImportar(); avPintar();
     var ai = document.getElementById('areas-in'); if (ai && document.activeElement!==ai) ai.value = areasEu().join(', ');
     document.getElementById('aj-eu').innerHTML = opcoesPessoas(eu);
     document.getElementById('aj-eu-painel').hidden = SERVIDOR;
@@ -7112,7 +7116,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       if (det && det.open) movAbrir(det);
     }, 30);
   }, true);
-  function render(){ if (vista==='cidade') vista = 'hoje'; var apMov = document.getElementById('app'); if (apMov && !apMov.hidden && apMov.getAttribute('data-vista') && apMov.getAttribute('data-vista')!==vista) mov('vista'); aplicarCorApp(); if (eu && typeof focoPintar==='function') focoPintar(); if (eu && logado && typeof checarHabitos==='function') checarHabitos(); document.getElementById('app').setAttribute('data-vista', vista); if (state && state.reunioes && manterSeriesReunioes()) salvar(); if (state && state.missoes && aplicarAprovDono()) salvar(); renderNav(); aplicarNavSec(); renderLado(); renderPrincipal(); renderAbertura(); renderMassa(); renderContador(); if (typeof rotinaEditorPintar==='function' && eu){ rotinaEditorPintar(); encPintar(); } setTimeout(function(){ crescerTodas(); }, 0); var ftl = document.getElementById('f-tipo-l'); if (ftl) ftl.hidden = !usaTipos(); movDif(); }
+  function render(){ if (vista==='cidade') vista = 'hoje'; var apMov = document.getElementById('app'); if (apMov && !apMov.hidden && apMov.getAttribute('data-vista') && apMov.getAttribute('data-vista')!==vista) mov('vista'); aplicarCorApp(); if (eu && typeof focoPintar==='function') focoPintar(); if (eu && logado && typeof checarHabitos==='function') checarHabitos(); document.getElementById('app').setAttribute('data-vista', vista); if (state && state.reunioes && manterSeriesReunioes()) salvar(); if (state && state.missoes && aplicarAprovDono()) salvar(); renderNav(); aplicarNavSec(); renderLado(); renderPrincipal(); renderAbertura(); renderMassa(); renderContador(); if (typeof rotinaEditorPintar==='function' && eu){ rotinaEditorPintar(); encPintar(); } avSelo(); setTimeout(function(){ crescerTodas(); }, 0); var ftl = document.getElementById('f-tipo-l'); if (ftl) ftl.hidden = !usaTipos(); movDif(); }
 
   /* ---------- Abertura e chegada de missões ---------- */
   var abertura = document.getElementById('abertura'), app = document.getElementById('app');
@@ -7172,6 +7176,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     chegadaInfo.aprov = nv.filter(function(m){ return m.aprov && m.aprov.estado==='aguardando' && m.aprovador===eu; }).length;
     chegadaInfo.novas = nv.length - chegadaInfo.aprov;
     if (nv.length){ marcarVistas(eu, nv.map(chaveAviso)); render(); }
+    if (AV.abrir){ avAbrir(AV.abrir); return; }   /* veio de um aviso: direto na missão; o santo e o oferecimento ficam para a próxima entrada */
     var seguir = function(){ checarAngelus(); checarHoras(); checarRevisao(); checarHabitos(); };
     var oferta = function(){ if (!ofertaDoDia() && !lsGet('ora-ofdia-'+eu+'-'+hoje)) abrirOfertaDia(seguir, true); else seguir(); };
     abrirSantoDia(oferta);
@@ -9044,7 +9049,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       SYNC.desde = r.agora; estadoSync(true);
       if (r.eu) meuPerfil = r.eu;
       var a = aplicarEquipe(r.equipe), b = aplicarItens(r.itens||[]);
-      if (a || b) agendarRender();
+      if (a || b){ agendarRender(); avSelo(); }
     }).catch(function(e){ if (e.status===401) sessaoExpirou(); else estadoSync(false); });
   }
   function seguroRenderizar(){
@@ -9093,7 +9098,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       document.getElementById('ab-eu-rot').hidden = true;
       var sair = document.getElementById('sair'); sair.hidden = false; sair.innerHTML = svgIcone('<path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3M12 6l4 4-4 4M16 10H8"/>')+'Sair';
       clearInterval(SYNC.laco); SYNC.laco = setInterval(cicloSync, 4000); estadoSync(true);
-      iniciarApp();
+      iniciarApp(); avIniciar(); if (AV.abrir) entrar();
     });
   }
   document.getElementById('sair').addEventListener('click', function(){
@@ -9101,7 +9106,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       if(!confirm('Há alterações sem confirmação. Sair e perder as alterações não salvas?'))return;
       logado=false;clearTimeout(SYNC.timer);clearInterval(SYNC.laco);
     }
-    api('POST','/api/sair',{}).catch(function(){}).then(function(){ location.reload(); }); });
+    avSair().then(function(){ return api('POST','/api/sair',{}); }).catch(function(){}).then(function(){ location.reload(); }); });
   function atualizarEquipe(msg){ return puxar().then(function(){ renderAjustes(); renderNav(); if (msg) avisar(msg); }); }
   ajustesEl().addEventListener('submit', function(e){
     if (e.target.id==='membro-form'){
@@ -9131,6 +9136,153 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     }
   });
   function ajustesEl(){ return document.getElementById('vista-ajustes'); }
+
+  /* ---------- Avisos neste aparelho (Web Push) ----------
+     Desligados até a pessoa tocar em "Ligar". O service worker (sw.js) só mostra o aviso e o número no ícone;
+     não guarda página nenhuma. Quem pode ver esta seção é o servidor que diz (perfil.avisos). */
+  var AV = {est:null, sub:null, ocupado:false, erro:'', selo:null, abrir:null};
+  var AV_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  function avNoInicio(){ return navigator.standalone===true || !!(window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+  function avSuporte(){ return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+  function avPode(){ return SERVIDOR && logado && !!meuPerfil.avisos; }
+  function avMarca(){ return 'ora-avisos-'+eu; }   /* '1' = esta pessoa ligou os avisos neste aparelho */
+  function avReg(){ return navigator.serviceWorker.getRegistration('/').catch(function(){ return null; }); }
+  function avBytes(b64){ var t = atob((b64+'==='.slice((b64.length+3)%4)).replace(/-/g,'+').replace(/_/g,'/')), r = new Uint8Array(t.length); for (var i=0;i<t.length;i++) r[i] = t.charCodeAt(i); return r; }
+  function avMesmaChave(sub, chave){
+    var k = sub.options && sub.options.applicationServerKey; if (!k) return true;
+    var a = new Uint8Array(k), b = avBytes(chave); return a.length===b.length && a.every(function(x, i){ return x===b[i]; });
+  }
+  /* inscreve o aparelho (ou renova a inscrição, se a chave do servidor mudou) e conta ao servidor */
+  function avInscrever(tipos){
+    return navigator.serviceWorker.register('/sw.js', {scope:'/', updateViaCache:'none'}).then(function(){ return navigator.serviceWorker.ready; }).then(function(reg){
+      return reg.pushManager.getSubscription().then(function(s){
+        if (s && !avMesmaChave(s, AV.est.chave)) return s.unsubscribe().then(function(){ return null; });
+        return s;
+      }).then(function(s){ return s || reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:avBytes(AV.est.chave)}); });
+    }).then(function(s){
+      AV.sub = s; var c = {inscricao:s.toJSON(), idioma:LANG}; if (tipos) c.tipos = tipos;
+      return api('POST','/api/avisos/ligar',c);
+    }).then(function(r){ AV.est = r; lsSet(avMarca(), '1'); });
+  }
+  /* ao entrar: confere o que este aparelho tem e mantém a inscrição em dia */
+  function avIniciar(){
+    AV.est = null; AV.sub = null; AV.erro = ''; AV.selo = null;
+    if (!avPode()) return avSoltar();
+    var ler = avSuporte() ? avReg().then(function(r){ return r ? r.pushManager.getSubscription() : null; }).catch(function(){ return null; }) : Promise.resolve(null);
+    return ler.then(function(s){ AV.sub = s; return api('POST','/api/avisos/estado',{endereco:s ? s.endpoint : ''}); }).then(function(r){
+      AV.est = r;
+      if (!r.disponivel) return null;
+      if (!avSuporte() || Notification.permission!=='granted' || lsGet(avMarca())!=='1') return AV.sub && !r.aparelho ? avSoltar() : null;
+      /* o servidor já não conhece esta inscrição (venceu): pede outra */
+      return (AV.sub && !r.aparelho ? avSoltar() : Promise.resolve()).then(function(){ return avInscrever(null); });
+    }).catch(function(){}).then(function(){ avPintar(); avSelo(); });
+  }
+  /* a inscrição que ficou de outra pessoa neste navegador não vale para quem entrou agora */
+  function avSoltar(){ return avSuporte() ? avReg().then(function(r){ return r ? r.pushManager.getSubscription() : null; }).then(function(s){ if (s) return s.unsubscribe(); }).catch(function(){}).then(function(){ AV.sub = null; }) : Promise.resolve(); }
+  function avLigar(){
+    if (AV.ocupado || !AV.est || !AV.est.disponivel) return;
+    AV.ocupado = true; AV.erro = '';
+    /* o pedido de permissão vem primeiro, ainda dentro do toque: o iPhone exige isso */
+    Promise.resolve(Notification.requestPermission()).then(function(p){ if (p==='granted') return avInscrever(null).then(function(){ avisar(L('Avisos ligados neste aparelho.','Notifications are on for this device.','Avisos activados en este dispositivo.','Nuntii accensi.')); }); })
+      .catch(function(e){ AV.erro = e.status ? e.message : L('Não deu para ligar os avisos agora. Confira a internet e tente de novo.','Could not turn on notifications. Check your connection and try again.','No se pudieron activar los avisos. Revisa la conexión e inténtalo de nuevo.','Fieri non potuit. Iterum tempta.'); })
+      .then(function(){ AV.ocupado = false; avPintar(); avSelo(); });
+    avPintar();
+  }
+  function avDesligar(){
+    var s = AV.sub; lsSet(avMarca(), '');
+    if (AV.est) AV.est.aparelho = null;
+    return (s ? api('POST','/api/avisos/desligar',{endereco:s.endpoint}).catch(function(){}) : Promise.resolve()).then(avSoltar).then(function(){ avPintar(); avSelo(); });
+  }
+  /* sair da conta desliga este aparelho; sem internet, não prende a pessoa aqui */
+  function avSair(){
+    if (!avSuporte()) return Promise.resolve();
+    var fim = AV.sub ? avDesligar() : avSoltar();
+    return Promise.race([fim, new Promise(function(r){ setTimeout(r, 2500); })]).catch(function(){});
+  }
+  /* o número no ícone: só com os avisos ligados, e só dos tipos escolhidos; zero some */
+  function avSelo(){
+    if (!AV || !logado || !navigator.setAppBadge) return;
+    var ap = AV.est && AV.est.aparelho, a = ap ? aprovacoes() : null, tem = function(t){ return ap.tipos.indexOf(t)>=0; };
+    var l = ap ? (tem('aprovar') ? a.minhas : []).concat(tem('ajustes') ? a.ajustes : []) : [];
+    if (l.length===AV.selo) return;
+    AV.selo = l.length;
+    try { (l.length ? navigator.setAppBadge(l.length) : navigator.clearAppBadge()).catch(function(){}); } catch(e){}
+    /* o que já foi resolvido sai da Central de Notificações */
+    avReg().then(function(r){ return r && r.getNotifications ? r.getNotifications() : []; }).then(function(ns){
+      ns.forEach(function(n){ var id = n.data && n.data.missao; if (id ? !l.some(function(m){ return m.id===id; }) : !l.length) n.close(); });
+    }).catch(function(){});
+  }
+  function avPintar(){
+    var bl = document.getElementById('aj-avisos-bloco'), el = document.getElementById('aj-avisos'); if (!bl || !AV) return;
+    bl.hidden = !avPode(); if (bl.hidden) return;
+    document.getElementById('aj-avisos-tit').textContent = L('Avisos','Notifications','Avisos','Nuntii');
+    var nota = function(t){ return '<p class="nota">'+esc(t)+'</p>'; }, h = '', e = AV.est, ap = e && e.aparelho;
+    var oque = L('Receba um aviso quando uma entrega esperar a sua aprovação ou quando pedirem ajustes numa missão sua.','Get notified when a delivery needs your approval or when changes are requested on your mission.','Recibe un aviso cuando una entrega espere tu aprobación o cuando pidan ajustes en una misión tuya.','Nuntium accipe cum opus approbandum vel emendandum est.');
+    if (!e) h = nota(L('Conferindo este aparelho…','Checking this device…','Comprobando este dispositivo…','Exspecta…'));
+    else if (!e.disponivel) h = nota(e.motivo==='disco' ? L('Os avisos estão desligados porque este servidor não tem um disco que guarde os aparelhos. Crie um Volume no Railway com Mount path /data.','Notifications are off because this server has no persistent disk. Create a Railway Volume with mount path /data.','Los avisos están desactivados porque este servidor no tiene un disco persistente. Crea un Volume en Railway con Mount path /data.','Nuntii non praesto sunt: discus deest.')
+      : e.motivo==='iniciando' ? L('O servidor ainda está ligando. Abra os Ajustes de novo em instantes.','The server is still starting. Open Settings again shortly.','El servidor aún está arrancando. Vuelve a abrir Ajustes en un momento.','Servitor incipit. Mox redi.')
+      : L('Os avisos estão desligados porque o servidor não conseguiu preparar as chaves de envio. O registro do Railway mostra o motivo.','Notifications are off because the server could not prepare its sending keys. See the Railway log.','Los avisos están desactivados porque el servidor no pudo preparar las claves de envío. Mira el registro de Railway.','Nuntii non praesto sunt: claves desunt.'));
+    else if (AV_IOS && !avNoInicio()) h = nota(oque)+nota(L('No iPhone, os avisos só funcionam com o app na tela de início: no Safari, toque em Compartilhar, depois em “Adicionar à Tela de Início”, e abra o Ora por lá.','On iPhone, notifications only work from the Home Screen: in Safari, tap Share, then “Add to Home Screen”, and open Ora from there.','En el iPhone, los avisos solo funcionan con la app en la pantalla de inicio: en Safari, toca Compartir, luego “Añadir a pantalla de inicio”, y abre Ora desde ahí.','In iPhone, applicationem in tabulam primam adde et inde aperi.'));
+    else if (!avSuporte()) h = nota(AV_IOS ? L('Este iPhone precisa do iOS 16.4 ou mais novo para receber avisos. Atualize em Ajustes › Geral › Atualização de Software.','This iPhone needs iOS 16.4 or later. Update in Settings › General › Software Update.','Este iPhone necesita iOS 16.4 o posterior. Actualiza en Ajustes › General › Actualización de software.','iOS 16.4 vel recentius requiritur.')
+      : L('Este navegador não recebe avisos. Use o Safari, o Chrome, o Edge ou o Firefox atualizado.','This browser does not support notifications. Use an up-to-date Safari, Chrome, Edge or Firefox.','Este navegador no recibe avisos. Usa Safari, Chrome, Edge o Firefox actualizado.','Hoc navigatrum nuntios non accipit.'));
+    else if (Notification.permission==='denied') h = nota(AV_IOS ? L('Os avisos do Ora estão bloqueados neste iPhone. Para liberar, abra Ajustes › Notificações › Ora et Labora e ligue “Permitir Notificações”.','Notifications are blocked on this iPhone. Open Settings › Notifications › Ora et Labora and turn on “Allow Notifications”.','Los avisos están bloqueados en este iPhone. Abre Ajustes › Notificaciones › Ora et Labora y activa “Permitir notificaciones”.','Nuntii prohibiti sunt. In Ajustes eos permitte.')
+      : L('Os avisos do Ora estão bloqueados neste navegador. Libere nas configurações do site, no ícone ao lado do endereço, e recarregue a página.','Notifications are blocked in this browser. Allow them in the site settings, next to the address, and reload the page.','Los avisos están bloqueados en este navegador. Permítelos en la configuración del sitio, junto a la dirección, y recarga la página.','Nuntii prohibiti sunt. In navigatro eos permitte.'));
+    else if (!ap) h = nota(oque)+'<div class="acoes"><button class="btn btn-escuro" type="button" data-av="ligar"'+(AV.ocupado?' disabled':'')+'>'+(AV.ocupado ? L('Ligando…','Turning on…','Activando…','Accenditur…') : L('Ligar neste aparelho','Turn on for this device','Activar en este dispositivo','Accendere'))+'</button></div>';
+    else {
+      var linhaAv = function(t, nome, det){ var on = ap.tipos.indexOf(t)>=0; return '<div class="av-linha"><span><b id="av-'+t+'">'+esc(nome)+'</b><small>'+esc(det)+'</small></span><button class="chave'+(on?' on':'')+'" type="button" role="switch" aria-checked="'+on+'" aria-labelledby="av-'+t+'" data-av-tipo="'+t+'"></button></div>'; };
+      h = '<div class="av-tipos">'+linhaAv('aprovar', L('Entregas para aprovar','Deliveries to approve','Entregas por aprobar','Probanda'), L('Quando alguém enviar um trabalho para você aprovar.','When someone sends work for your approval.','Cuando alguien envíe un trabajo para que lo apruebes.','Cum quis opus mittit.'))+
+        linhaAv('ajustes', L('Ajustes pedidos','Changes requested','Ajustes pedidos','Emendanda'), L('Quando pedirem uma mudança numa missão sua.','When changes are requested on your mission.','Cuando pidan un cambio en una misión tuya.','Cum mutatio petitur.'))+'</div>'+
+        nota(ap.tipos.length ? L('Das 21h às 5h e no domingo nada toca. O que chegar nesse tempo vem num aviso só, no fim do silêncio.','Nothing arrives from 9 pm to 5 am or on Sundays. Anything from that time comes as a single notification afterwards.','De 21 h a 5 h y el domingo no llega nada. Lo de ese tiempo viene en un solo aviso, al final del silencio.','Noctu et die dominico silentium est; postea unus nuntius venit.') : L('Com os dois tipos desligados, este aparelho não recebe nada.','With both types off, this device receives nothing.','Con los dos tipos desactivados, este dispositivo no recibe nada.','Nihil accipies.'))+
+        '<div class="acoes"><button class="btn btn-claro" type="button" data-av="teste">'+L('Enviar um teste','Send a test','Enviar una prueba','Experiri')+'</button><button class="btn btn-claro" type="button" data-av="desligar">'+L('Desligar neste aparelho','Turn off for this device','Desactivar en este dispositivo','Exstinguere')+'</button></div>';
+    }
+    if (AV.erro) h += '<p class="nota av-erro" role="alert">'+esc(AV.erro)+'</p>';
+    if (el.__h!==h){ el.__h = h; el.innerHTML = h; }
+  }
+  document.getElementById('aj-avisos').addEventListener('click', function(e){
+    var t = e.target.closest('[data-av-tipo]'), b = e.target.closest('[data-av]'), ap = AV.est && AV.est.aparelho;
+    if (t && ap && !AV.ocupado){
+      var q = t.getAttribute('data-av-tipo'), antes = ap.tipos.slice(), novos = antes.indexOf(q)>=0 ? antes.filter(function(x){ return x!==q; }) : antes.concat(q);
+      ap.tipos = novos; AV.ocupado = true; avPintar(); var de = document.querySelector('[data-av-tipo="'+q+'"]'); if (de) de.focus();
+      avInscrever(novos).catch(function(err){ ap.tipos = antes; avisar(err.message); }).then(function(){ AV.ocupado = false; avPintar(); avSelo(); });
+      return;
+    }
+    if (!b) return;
+    var qual = b.getAttribute('data-av');
+    if (qual==='ligar') avLigar();
+    if (qual==='desligar') avDesligar().then(function(){ avisar(L('Avisos desligados neste aparelho.','Notifications are off for this device.','Avisos desactivados en este dispositivo.','Nuntii exstincti.')); });
+    if (qual==='teste' && AV.sub){
+      b.disabled = true;
+      api('POST','/api/avisos/teste',{endereco:AV.sub.endpoint}).then(function(){ avisar(L('Teste enviado. Ele chega em alguns segundos.','Test sent. It arrives in a few seconds.','Prueba enviada. Llega en unos segundos.','Missum est.')); }).catch(function(err){ avisar(err.message); avIniciar(); }).then(function(){ b.disabled = false; });
+    }
+  });
+  /* tocar no aviso: a missão certa, na janela que já está aberta ou no app que acabou de abrir */
+  function avNoMeio(){
+    if (document.querySelector('.veu:not([hidden])') || !form.hidden || !formR.hidden) return true;
+    var f = document.querySelector('[data-m-form]'), m = f && achar(f.getAttribute('data-m-form')); if (!m) return false;
+    var ct = document.querySelector('[data-coment-add="'+m.id+'"] textarea');   /* missão aberta só para ler não conta; com algo escrito, sim */
+    return !!(ct && ct.value.trim()) || ['titulo','descricao','data','resp','peso'].some(function(n){ var el = f.elements[n]; return el && el.value!==(m[n]||''); });
+  }
+  function avAbrir(id){
+    if (!logado || app.hidden){ AV.abrir = id; if (logado) entrar(); return; }
+    if (avNoMeio()){   /* algo sendo escrito ou uma janela aberta: não apaga nada, abre a missão assim que fechar */
+      if (!AV.abrir) avisar(L('A missão do aviso abre quando você fechar o que está aberto.','The mission will open once you close what is on screen.','La misión del aviso se abre cuando cierres lo que está abierto.','Missio aperietur cum haec clauseris.'));
+      AV.abrir = id; clearInterval(AV.laco); AV.laco = setInterval(function(){ if (!AV.abrir || !logado) return clearInterval(AV.laco); if (!avNoMeio()){ clearInterval(AV.laco); avAbrir(AV.abrir); } }, 600);
+      return;
+    }
+    AV.abrir = null;
+    if (id && id!=='lista'){
+      if (achar(id)){ if (window.oraIrParaMissao) window.oraIrParaMissao(id, true); return; }
+      puxar().then(function(){ if (achar(id) && window.oraIrParaMissao) window.oraIrParaMissao(id, true); else avisar(L('Essa missão não está mais aqui.','This mission is no longer here.','Esa misión ya no está aquí.','Missio non iam adest.')); });
+      return;
+    }
+    vista = aprovacoes().minhas.length ? 'aprovar' : 'todas'; filtro = 'todos'; render(); window.scrollTo(0,0);
+  }
+  if (SERVIDOR && 'serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message', function(e){ var d = e.data || {}; if (d.ora==='aviso' && d.tipo!=='teste') puxar().then(function(){ avAbrir(d.missao || 'lista'); }); });
+    document.addEventListener('visibilitychange', function(){ if (!document.hidden && AV.est && AV.est.aparelho){ AV.selo = null; avSelo(); } });
+    var avUrl = /[?&]aviso=([^&]+)/.exec(location.search);
+    if (avUrl){ try { AV.abrir = decodeURIComponent(avUrl[1]).slice(0,120); history.replaceState(null, '', location.pathname+location.hash); } catch(e){} }
+  }
 
   /* ---------- Início ---------- */
   var agora = new Date();
@@ -9256,14 +9408,15 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
         irParaMissao(it.id);
       }
     });
-    function irParaMissao(id){
+    window.oraIrParaMissao = irParaMissao;   /* tocar num aviso usa o mesmo caminho da busca */
+    function irParaMissao(id, noTopo){
         var m = achar(id); if (!m) return;
         vista = m.privada ? 'pessoal' : m.feita ? 'cumpridas' : 'todas'; filtro = 'todos'; filtroTag = null;
         busca = ''; var bi = document.getElementById('busca'); if (bi) bi.value = '';
         editandoMissao = m.id; rascunho = null; menuM = null; cartaoPend = { id: m.id, rect: null };
         render();
         var row = document.querySelector('#app section:not([hidden]) .linha[data-id="'+m.id+'"]');
-        if (row && !celular()) row.scrollIntoView({ block: 'center', behavior: calmo() ? 'auto' : 'smooth' });
+        if (row && !celular()) row.scrollIntoView({ block: noTopo ? 'start' : 'center', behavior: calmo() ? 'auto' : 'smooth' });   /* vindo de um aviso, o Aprovar fica no topo da missão */
     }
     var caixaBusca = document.querySelector('.mv-busca');
     function alternarBusca(){ if (app.hidden) return; if (caixaBusca && !caixaBusca.hidden) pesca.fechar(); else pesca.abrir(); }

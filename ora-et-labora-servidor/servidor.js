@@ -86,10 +86,12 @@ function cookies(req) {
   const o = {}; (req.headers.cookie || '').split(';').forEach(c => { const i = c.indexOf('='); if (i > 0) o[c.slice(0, i).trim()] = decodeURIComponent(c.slice(i + 1).trim()); });
   return o;
 }
-function perfil(u) { return { id: u.id, nome: u.nome, admin: !!u.admin, whatsapp: u.whatsapp || '', resumoHora: u.resumoHora || '07:30', resumoAtivo: !!u.resumoAtivo }; }
+function perfil(u) { return { id: u.id, nome: u.nome, admin: !!u.admin, whatsapp: u.whatsapp || '', resumoHora: u.resumoHora || '07:30', resumoAtivo: !!u.resumoAtivo, avisos: avisosLiberados(u) }; }
 function equipePublica() { return db.usuarios.map(u => ({ id: u.id, nome: u.nome, admin: !!u.admin })); }
 function validarNome(n) { n = String(n || '').trim(); if (n.length < 1 || n.length > 40) throw new Erro('O nome precisa ter entre 1 e 40 letras.'); return n; }
 function validarSenha(s) { s = String(s || ''); if (s.length < 4 || s.length > 100) throw new Erro('A senha precisa ter pelo menos 4 caracteres.'); return s; }
+/* Avisos no aparelho: nesta fase, só o dono (primeiro administrador). Para liberar à equipe inteira, troque por `return true;`. */
+function avisosLiberados(u) { const dono = db.usuarios.find(x => x.admin); return !!dono && dono.id === u.id; }
 class Erro extends Error { constructor(m, status) { super(m); this.status = status || 400; } }
 
 function abrirSessao(req, res, u) {
@@ -103,6 +105,16 @@ function usuarioDe(req) {
   if (Date.now() - s.criada > DIAS_SESSAO * 864e5) { delete db.sessoes[t]; gravar(); return null; }
   return db.usuarios.find(u => u.id === s.uid) || null;
 }
+
+/* ---------- Avisos no aparelho (avisos.js) ----------
+ * ORA_TESTE_AVISOS só vale fora do Railway: aceita um serviço de push falso em 127.0.0.1 e um relógio de mentira. */
+const TESTE_AVISOS = !NO_RAILWAY && process.env.ORA_TESTE_AVISOS === '1';
+const avisos = require('./avisos')({
+  pasta: DADOS, persistente: dadosPersistentes, db: () => db, liberado: avisosLiberados, teste: TESTE_AVISOS,
+  assunto: process.env.VAPID_ASSUNTO || (/^https:/.test(APP_URL) ? APP_URL : 'mailto:avisos@example.com'),
+  relogio: () => { if (TESTE_AVISOS && process.env.ORA_TESTE_RELOGIO) { try { return JSON.parse(fs.readFileSync(process.env.ORA_TESTE_RELOGIO, 'utf8')); } catch (e) {} } return agoraNoFuso(); }
+});
+function sessaoHash(req) { const t = cookies(req).ora_sessao; return t ? crypto.createHash('sha256').update(t).digest('hex') : ''; }
 
 /* ---------- Aplicação ---------- */
 const app = express();
@@ -141,6 +153,8 @@ app.get(['/apple.css', '/ora-apple.css'], (req, res) => { res.set('Cache-Control
 /* Kit de movimento (22/12/2026): movimento.css e movimento.js do sistema Apple, ao lado da página */
 app.get('/movimento.css', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('css').sendFile(path.join(__dirname, 'publico', req.path.slice(1))); });
 app.get('/movimento.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('js').sendFile(path.join(__dirname, 'publico', req.path.slice(1))); });
+/* Service worker: só para os avisos (não guarda página nenhuma). Sem cache, para trocar de versão na hora */
+app.get('/sw.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('js').sendFile(path.join(__dirname, 'publico', 'sw.js')); });
 app.get('/saude', (req, res) => res.type('text').send('ok'));
 /* ---------- Páginas públicas exigidas pelo Google (tela de consentimento) ---------- */
 function paginaSimples(titulo, corpo) {
@@ -304,7 +318,7 @@ app.post('/api/entrar', rota((req, res) => {
   abrirSessao(req, res, u); res.json({ eu: perfil(u) });
 }));
 app.post('/api/sair', (req, res) => {
-  const t = cookies(req).ora_sessao; if (t && db.sessoes[t]) { delete db.sessoes[t]; gravar(); }
+  const t = cookies(req).ora_sessao; if (t && db.sessoes[t]) { delete db.sessoes[t]; gravar(); avisos.sairDaSessao(sessaoHash(req)); }
   res.set('Set-Cookie', 'ora_sessao=; HttpOnly; Path=/; Max-Age=0; SameSite=Lax'); res.json({ ok: true });
 });
 
@@ -341,6 +355,7 @@ app.post('/api/itens', exigir, rota((req, res) => {
       if ('dono' in dados || op.col === 'missoes') dados.dono = u.id;
     }
     db.itens[k] = { col: op.col, id: op.id, dono: privado ? u.id : (atual && atual.dono) || u.id, privado, apagado: false, dados, seq: ++db.seq };
+    avisos.mudou(atual, db.itens[k], u);
     aceitos++;
   }
   if (aceitos) gravar();
@@ -358,7 +373,7 @@ app.post('/api/equipe', exigir, exigirAdmin, rota((req, res) => {
 app.patch('/api/equipe/:id', exigir, exigirAdmin, rota((req, res) => {
   const u = db.usuarios.find(x => x.id === req.params.id); if (!u) throw new Erro('Pessoa não encontrada.', 404);
   if (req.body.nome !== undefined) u.nome = validarNome(req.body.nome);
-  if (req.body.senha) { u.senha = hashSenha(validarSenha(req.body.senha)); for (const t in db.sessoes) if (db.sessoes[t].uid === u.id) delete db.sessoes[t]; }
+  if (req.body.senha) { u.senha = hashSenha(validarSenha(req.body.senha)); for (const t in db.sessoes) if (db.sessoes[t].uid === u.id) delete db.sessoes[t]; avisos.removerPessoa(u.id); }
   if (req.body.admin !== undefined && u.id !== req.u.id) u.admin = !!req.body.admin;
   gravar(); res.json({ equipe: equipePublica() });
 }));
@@ -367,6 +382,7 @@ app.delete('/api/equipe/:id', exigir, exigirAdmin, rota((req, res) => {
   const u = db.usuarios.find(x => x.id === req.params.id); if (!u) throw new Erro('Pessoa não encontrada.', 404);
   db.usuarios = db.usuarios.filter(x => x.id !== u.id);
   for (const t in db.sessoes) if (db.sessoes[t].uid === u.id) delete db.sessoes[t];
+  avisos.removerPessoa(u.id);
   for (const k in db.itens) { const i = db.itens[k]; if (i.privado && i.dono === u.id && !i.apagado) db.itens[k] = Object.assign({}, i, { apagado: true, dados: null, seq: ++db.seq }); }
   gravar(); res.json({ equipe: equipePublica() });
 }));
@@ -378,6 +394,20 @@ app.patch('/api/eu', exigir, rota((req, res) => {
   if (b.resumoHora !== undefined && /^\d{2}:\d{2}$/.test(b.resumoHora)) u.resumoHora = b.resumoHora;
   if (b.resumoAtivo !== undefined) u.resumoAtivo = !!b.resumoAtivo;
   gravar(); res.json({ eu: perfil(u) });
+}));
+
+/* Avisos no aparelho: cada pessoa liga, escolhe os tipos, testa e desliga no próprio aparelho.
+   O endereço do aparelho só vem no corpo do pedido, nunca na URL. */
+function exigirAvisos(req, res, next) { if (!avisosLiberados(req.u)) return res.status(403).json({ erro: 'Os avisos ainda não estão liberados para a sua conta.' }); next(); }
+app.post('/api/avisos/estado', exigir, exigirAvisos, rota((req, res) => res.json(avisos.estado(req.u, req.body.endereco))));
+app.post('/api/avisos/ligar', exigir, exigirAvisos, rota((req, res) => {
+  const erro = avisos.ligar(req.u, req.body, sessaoHash(req)); if (erro) throw new Erro(erro);
+  res.json(avisos.estado(req.u, req.body.inscricao.endpoint));
+}));
+app.post('/api/avisos/desligar', exigir, rota((req, res) => { avisos.desligar(req.u, String(req.body.endereco || '')); res.json({ ok: true }); }));
+app.post('/api/avisos/teste', exigir, exigirAvisos, rota(async (req, res) => {
+  const erro = await avisos.testar(req.u, String(req.body.endereco || '')); if (erro) throw new Erro(erro);
+  res.json({ ok: true });
 }));
 
 /* ---------- Resumo diário no WhatsApp ---------- */
@@ -622,7 +652,7 @@ function missaoItem(mid, u) {
   return i;
 }
 function registrarHist(m, u, t) { m.historico = m.historico || []; m.historico.push({ em: new Date().toISOString(), por: u.id, t: t + ' (pelo JARVIS)' }); if (m.historico.length > 60) m.historico = m.historico.slice(-60); }
-function gravarMissao(m, i, u) { db.itens['missoes|' + m.id] = { col: 'missoes', id: m.id, dono: m.privada ? (m.dono || (i ? i.dono : u.id)) : i ? i.dono : u.id, privado: !!m.privada, apagado: false, dados: m, seq: ++db.seq }; gravar(); }
+function gravarMissao(m, i, u) { const antes = db.itens['missoes|' + m.id]; db.itens['missoes|' + m.id] = { col: 'missoes', id: m.id, dono: m.privada ? (m.dono || (i ? i.dono : u.id)) : i ? i.dono : u.id, privado: !!m.privada, apagado: false, dados: m, seq: ++db.seq }; gravar(); avisos.mudou(antes, db.itens['missoes|' + m.id], u); }
 function resumoMissao(m, cli, hoje, completa) {
   const r = { id: m.id, titulo: m.titulo, resp: nomePessoa(m.resp), data: m.data || null, feita: !!m.feita, atrasada: !m.feita && !!m.data && m.data < hoje,
     peso: m.peso || 'media', tipo: m.tipo || null, clientes: (m.tags || []).map(t => cli[t]).filter(Boolean), privada: !!m.privada,
@@ -1668,6 +1698,7 @@ app.post('/api/drive/ligar-varias', exigir, exigirAdmin, rota(async (req, res) =
 app.use((req, res) => res.status(404).type('text').send('Página não encontrada.'));
 app.listen(PORTA, () => {
   backupDiario();
+  avisos.iniciar().catch(e => console.error('[avisos] desligados: ' + e.message));
   if (!dadosPersistentes()) console.warn('[dados] ATENÇÃO: os dados estão em ' + DADOS + ', fora de um volume. Eles serão apagados na próxima atualização. Crie um Volume no Railway com Mount path /data.');
   console.log('Ora et Labora rodando na porta ' + PORTA + ' · dados em ' + DADOS + ' · WhatsApp: ' + (provedor() || 'não configurado') + ' · transcrição: ' + (process.env.GROQ_API_KEY ? 'Groq' : 'desligada') + ' · demandas: ' + (process.env.ANTHROPIC_API_KEY ? 'Claude' : 'desligado'));
 });

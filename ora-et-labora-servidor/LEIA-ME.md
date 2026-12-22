@@ -144,6 +144,16 @@ Para ligar:
 
 O acesso fica guardado no volume, criptografado com o `GOOGLE_CLIENT_SECRET`. Para desfazer, use **Desconectar** na aba Drive.
 
+## Avisos no aparelho (Web Push)
+
+Dois avisos: uma entrega esperando a sua aprovação e ajustes pedidos numa missão sua. Vêm desligados: cada pessoa liga no próprio aparelho, em **Ajustes › Avisos**. No iPhone, só com o app na tela de início (iOS 16.4 ou mais novo).
+
+- Por enquanto só o dono (primeiro administrador) vê a seção. Para liberar à equipe, troque a condição de `avisosLiberados`, no `servidor.js`.
+- Das 21h às 5h e no domingo inteiro (fuso da variável `FUSO`) nada toca; o que chegar nesse tempo sai num aviso só, com o que ainda estiver pendente.
+- As chaves de envio são criadas sozinhas na primeira vez, em `avisos-chaves.json`, na pasta dos dados; os aparelhos e a fila do silêncio ficam em `avisos.json`. Não apague o arquivo das chaves: cada pessoa teria de ligar de novo. Sem volume, os avisos ficam desligados.
+- Opcional: `VAPID_PUBLICA` e `VAPID_PRIVADA` (mandam sobre o arquivo) e `VAPID_ASSUNTO` (`mailto:` ou endereço https; o padrão é o endereço do app).
+- O `sw.js` só mostra o aviso e o número no ícone. Ele não guarda páginas: a atualização do app chega como antes.
+
 ## Porta do JARVIS (assistente do Mac)
 
 O JARVIS lê e cuida das missões direto pelo servidor, sem abrir a tela, nas rotas `/api/jarvis/...`.

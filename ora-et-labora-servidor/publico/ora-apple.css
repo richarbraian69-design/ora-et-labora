@@ -577,3 +577,19 @@ html body .colar-ler input{flex:none;width:20px;height:20px;margin:0}
 @media (prefers-color-scheme:dark){
   html body .qd-card,html body .qd-card:hover,html body .qd-card.prioridade,html body .qd-card.mv-ctx-alvo,html body .ata-it{background:var(--folha-campo)!important}
 }
+
+/* ---------- 14. Avisos neste aparelho (Ajustes) ---------- */
+html body .av-tipos{display:grid}
+html body .av-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:10px 0}
+html body .av-linha:first-child{padding-top:0}
+html body .av-linha + .av-linha{border-top:.5px solid var(--separador)}
+html body .av-linha b{display:block;font-size:var(--fs-base);font-weight:400;color:var(--tx)}
+html body .av-linha small{display:block;margin-top:2px;font-size:var(--fs-sm);line-height:1.35;color:var(--tx2)}
+html body .av-linha .chave{border:0;padding:0;background:var(--trilho)}
+html body .av-linha .chave.on{background:var(--verde)}
+html body .av-linha .chave::before{content:"";position:absolute;inset:-7px}
+html body .av-linha .chave:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+html body #aj-avisos .nota{font-size:var(--fs-md);line-height:1.45}
+html body #aj-avisos .av-tipos + .nota{font-size:var(--fs-sm)}
+html body #aj-avisos .av-erro{color:var(--alerta)}
+@media (max-width:860px){html body #aj-avisos .btn{min-height:44px}}
