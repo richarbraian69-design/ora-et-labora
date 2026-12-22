@@ -1,0 +1,307 @@
+/* =====================================================================
+   Ora et Labora · visual Apple (dez/2026)
+   Vem DEPOIS do CSS do app e só muda a aparência: nenhuma classe, id ou
+   comportamento novo. Base: apple.css (tokens e componentes, carregado numa
+   camada baixa) e ~/Projetos/sistema-apple/LEIA-ME.md.
+   Cor de destaque do Ora: índigo. Claro e escuro seguem o sistema.
+   ===================================================================== */
+
+/* ---------- 0. Nomes do apple.css que o app também usa (.nav, .linha, .grupo, .campo, .alerta, .seta):
+   o que o apple.css põe e o app não pede volta ao normal (seletor sem peso) ---------- */
+:where(.nav){position:static;z-index:auto;height:auto;padding:0;justify-content:normal}
+:where(.grupo){background:none;border-radius:0;overflow:visible;margin:0}
+:where(.linha){min-height:0;gap:normal}
+:where(.linha+.linha):before{content:none}
+:where(.alerta){width:auto;border-radius:0;text-align:inherit;overflow:visible}
+:where(.campo){display:block;height:auto;gap:normal}
+:where(.seta):after{content:none}
+:where(.lateral){width:auto;margin:0;border-radius:0}
+
+/* ---------- 1. Tokens: os nomes do app apontam para as cores do sistema ---------- */
+:root:root:root:root{
+  color-scheme:light dark;
+  --destaque:#6155F5; --indigo:#6155F5;
+  --vermelho:#FF383C; --laranja:#FF8D28; --amarelo:#FFCC00; --verde:#34C759; --azul:#0088FF;
+  --fundo:#F2F2F7; --bg:#F2F2F7; --ilha:#F2F2F7; --preto:#FFFFFF;
+  --fundo-agrupado:#F2F2F7; --fundo-agrupado-2:#FFFFFF; --fundo-agrupado-3:#F2F2F7;
+  --painel:#FFFFFF; --painel-2:#FFFFFF; --painel-3:#F2F2F7;
+  --sup:rgba(118,118,128,.12); --sup-2:rgba(120,120,128,.18);
+  --linha:rgba(60,60,67,.18); --borda:rgba(60,60,67,.14); --borda-red:rgba(60,60,67,.18); --borda-forte:rgba(60,60,67,.2);
+  --separador:rgba(60,60,67,.29); --trilho:rgba(120,120,128,.2);
+  --texto:#000; --tx:#000; --tx2:#6C6C70; --tx3:#7C7C80; --texto-2:#6C6C70;
+  --btn:#6155F5; --btn-tx:#FFFFFF;
+  --bloco:rgba(118,118,128,.12); --bloco-h:rgba(118,118,128,.2); --bloco-tx:#000;
+  --ac:#6155F5; --ac-tx:#4F44E0; --ac-suave:rgba(97,85,245,.12); --ac-sobre:#FFFFFF;
+  --laranja-tx:#C55A00; --laranja-suave:rgba(255,141,40,.16);
+  --alerta:#E0262A; --ok:#248A3D; --ouro:#6155F5;
+  --espera-bg:rgba(255,141,40,.16); --espera-tx:#A14A00; --ajuste-bg:rgba(255,56,60,.12); --ajuste-tx:#C4161B; --priv-bg:rgba(97,85,245,.08);
+  --p1:#E9E6FF; --p2:#DDEBFF; --p3:#DDF5E3; --p4:#FFE4E4;
+  --sombra:none; --sombra-menu:0 10px 34px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08); --sombra-janela:0 24px 70px rgba(0,0,0,.22);
+  --anel:0 0 0 2px var(--fundo),0 0 0 4px #6155F5; --anel-ilha:0 0 0 2px var(--fundo),0 0 0 4px #6155F5;
+  --vidro:rgba(255,255,255,.66); --vidro-borda:rgba(255,255,255,.7);
+  --vidro-brilho:inset 0 1px 0 rgba(255,255,255,.8),inset 0 -1px 0 rgba(0,0,0,.04);
+  --vidro-sombra:0 8px 30px rgba(0,0,0,.12),0 1px 3px rgba(0,0,0,.08);
+  --desfoque:blur(24px) saturate(180%);
+  --material:rgba(242,242,247,.8);
+  --seg-sel:#FFFFFF;
+  /* letras: fonte do sistema; Dynamic Type */
+  --f-ui:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-disp:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --f-serif:ui-serif,"New York","Iowan Old Style",Georgia,serif;
+  --fs-xs:11px; --fs-sm:13px; --fs-md:15px; --fs-base:17px; --fs-lg:20px; --fs-xl:28px; --fs-2xl:34px;
+  /* cantos concêntricos */
+  --r-sm:8px; --r-md:12px; --r-lg:20px; --r-pill:999px; --r-cartao:22px; --r-tela:28px;
+  /* movimento com mola (apple.css) */
+  --mola:cubic-bezier(.2,.9,.25,1.12); --suave:cubic-bezier(.2,.8,.2,1);
+}
+@supports (transition-timing-function:linear(0,1)){
+  :root:root:root:root{--mola:linear(0,.006,.025 2.8%,.101 6.1%,.539 18.9%,.721 25.3%,.849 31.5%,.937 38.1%,.968 41.8%,.991 45.7%,1.006 50.1%,1.015 55%,1.017 63.9%,1.001 85.9%,1)}
+}
+@media (prefers-color-scheme:dark){
+  :root:root:root:root{
+    --destaque:#6D7CFF; --indigo:#6D7CFF;
+    --vermelho:#FF4245; --laranja:#FF9230; --amarelo:#FFD600; --verde:#30D158; --azul:#0091FF;
+    --fundo:#000; --bg:#000; --ilha:#000; --preto:#1C1C1E;
+    --fundo-agrupado:#000; --fundo-agrupado-2:#1C1C1E; --fundo-agrupado-3:#2C2C2E;
+    --painel:#1C1C1E; --painel-2:#1C1C1E; --painel-3:#2C2C2E;
+    --sup:rgba(118,118,128,.24); --sup-2:rgba(120,120,128,.32);
+    --linha:rgba(84,84,88,.5); --borda:rgba(84,84,88,.4); --borda-red:rgba(84,84,88,.5); --borda-forte:rgba(84,84,88,.6);
+    --separador:rgba(84,84,88,.6); --trilho:rgba(120,120,128,.36);
+    --texto:#fff; --tx:#fff; --tx2:#AEAEB2; --tx3:#98989D; --texto-2:#AEAEB2;
+    --btn:#6D7CFF; --btn-tx:#FFFFFF;
+    --bloco:rgba(118,118,128,.24); --bloco-h:rgba(118,118,128,.34); --bloco-tx:#fff;
+    --ac:#6D7CFF; --ac-tx:#9AA5FF; --ac-suave:rgba(109,124,255,.2); --ac-sobre:#FFFFFF;
+    --laranja-tx:#FFB25E; --laranja-suave:rgba(255,146,48,.2);
+    --alerta:#FF5A5D; --ok:#30D158; --ouro:#6D7CFF;
+    --espera-bg:rgba(255,146,48,.18); --espera-tx:#FFB25E; --ajuste-bg:rgba(255,66,69,.18); --ajuste-tx:#FF8A8C; --priv-bg:rgba(109,124,255,.14);
+    --p1:#2E2A5C; --p2:#1D3350; --p3:#1E3A27; --p4:#4A2224;
+    --sombra:none; --sombra-menu:0 10px 34px rgba(0,0,0,.55); --sombra-janela:0 24px 70px rgba(0,0,0,.7);
+    --anel:0 0 0 2px var(--fundo),0 0 0 4px #6D7CFF; --anel-ilha:0 0 0 2px var(--fundo),0 0 0 4px #6D7CFF;
+    --vidro:rgba(40,40,44,.6); --vidro-borda:rgba(255,255,255,.14);
+    --vidro-brilho:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.3);
+    --vidro-sombra:0 8px 30px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
+    --material:rgba(0,0,0,.75);
+    --seg-sel:#636366;
+  }
+}
+@media (prefers-contrast:more),(prefers-reduced-transparency:reduce){
+  :root:root:root:root{--vidro:var(--fundo-agrupado-2);--desfoque:none;--tx2:var(--tx);--tx3:var(--tx)}
+}
+/* no Mac (tela larga) o corpo do texto é um degrau menor, como nos apps do Mac */
+@media (min-width:861px){
+  :root:root:root:root{--fs-sm:12px; --fs-md:13px; --fs-base:15px; --fs-lg:17px}
+}
+
+/* ---------- 2. Base ---------- */
+html body{background:var(--fundo);color:var(--tx);font-family:var(--f-ui);letter-spacing:-.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body .app{background:var(--fundo)}
+html :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+#app :focus-visible,[role=dialog] :focus-visible{outline:2px solid var(--ac)!important}
+::selection{background:var(--ac-suave)}
+
+/* ---------- 3. Barra lateral (Mac/iPad): vidro flutuando, no máximo 2 níveis ---------- */
+@media (min-width:861px){
+  html body .app{grid-template-columns:276px minmax(0,1fr)}
+  html body .lateral{position:sticky;top:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);margin:8px 0 8px 8px;padding:14px 10px 12px;gap:10px;
+    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);
+    box-shadow:var(--vidro-brilho),var(--vidro-sombra);border-radius:var(--r-cartao)}
+  html body .app.recolhido{grid-template-columns:72px minmax(0,1fr)}
+  html body .app.recolhido .lateral{width:auto;padding:12px 8px;align-items:center;margin:8px 0 8px 8px;height:auto;align-self:start}
+}
+.marca-nome{font-size:20px;font-weight:700!important;letter-spacing:-.02em}
+html body .menu-recolher{width:32px;height:32px;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--ac)!important}
+html body .menu-recolher:hover{background:var(--sup)!important}
+html body .nav{gap:2px}
+html body .nav button{min-height:34px;padding:4px 10px!important;gap:10px;border-radius:var(--r-sm)!important;font-size:var(--fs-md);font-weight:400!important;color:var(--tx)!important;background:transparent}
+html body .nav button:hover{background:var(--sup)!important}
+html body .nav button[aria-current="true"]{background:var(--sup-2)!important;font-weight:600!important}
+html body .nav button > svg:first-child,html body .lateral-pe button > svg:first-child{width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ac)!important;stroke-width:1.7}
+html body .nav button:hover > svg:first-child{transform:none}
+html body .nav .av{width:24px;height:24px;border-radius:50%!important;font-size:11px;box-shadow:none!important}
+html body .nav button[data-filtro="todos"] > .av{background:var(--sup)!important}
+html body .nav .qtd,html body .nav button[aria-current="true"] .qtd{color:var(--tx2)!important;font-weight:400!important;font-size:var(--fs-md)!important}
+html body .nav .qtd.alerta,html body .nav button[aria-current="true"] .qtd.alerta{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill)!important;background:var(--vermelho)!important;color:#fff!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;animation:none!important}
+html body .nav-rotulo,html body .nav .nav-rot-tg{font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important}
+.nav-sep{background:var(--separador)!important;height:.5px!important}
+html body .sync{color:var(--tx2)}
+
+/* ---------- 4. Área principal: fundo agrupado, sem "ilha" ---------- */
+html body .principal{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:28px clamp(16px,3vw,40px) 96px!important;animation:none!important}
+html body .conteudo{max-width:980px;gap:18px}
+
+/* título grande (34) e a linha do dia em cinza */
+html body .rotulo-vista{font-size:var(--fs-2xl)!important;line-height:1.2;font-weight:700!important;letter-spacing:.01em!important;color:var(--tx)!important;text-transform:none!important}
+html body .topo-txt .lit{font-size:15px;color:var(--tx2)}
+html body .lit b{color:var(--tx);font-weight:600}
+html body #lit-hoje[role=button]{text-decoration:none}
+html body #lit-hoje[role=button]:hover{color:var(--ac)}
+html body .saudacao{font-size:var(--fs-xl)!important;font-weight:700!important}
+
+/* ---------- 5. Botões: pílulas; uma só ação cheia em índigo ---------- */
+html body .btn{border-radius:var(--r-pill)!important;font-weight:600;font-size:var(--fs-md);min-height:34px;padding:6px 16px;border:0!important;box-shadow:none;transition:transform var(--t-rapido,.2s) var(--mola),filter .2s,background .2s}
+html body .btn:active{transform:scale(.96);filter:brightness(.92)}
+html body .btn-grande{min-height:50px;padding:0 24px;font-size:17px}
+html body .btn-p{min-height:30px;padding:4px 14px;font-size:var(--fs-sm)}
+html body .btn-escuro,html body #abrir-novo{background:var(--ac)!important;color:#fff!important}
+html body .btn-escuro:hover,html body #abrir-novo:hover{background:var(--ac)!important;filter:brightness(1.08)}
+html body .btn-claro,html body .topo-acoes .btn-claro{background:var(--sup)!important;color:var(--ac)!important;border:0!important}
+html body .btn-claro:hover,html body .topo-acoes .btn-claro:hover{background:var(--sup-2)!important}
+html body .topo-acoes .btn-claro[aria-pressed="true"]{background:var(--ac-suave)!important;box-shadow:none!important}
+html body .barra-dir .btn-claro{background:transparent!important;color:var(--ac)!important}
+html body .link{color:var(--ac)!important;text-decoration:none}
+html body .link:hover{text-decoration:underline}
+html body .icone-btn{border-radius:var(--r-pill)!important;color:var(--tx2)}
+html body .icone-btn:hover{background:var(--sup)!important;color:var(--ac)}
+html body .ver-feitas{border:0!important;border-radius:var(--r-pill)!important;background:var(--sup)!important;color:var(--ac)!important}
+
+/* controle segmentado */
+html body .seg{background:var(--sup)!important;border:0!important;border-radius:var(--r-pill)!important;padding:2px;min-height:32px}
+html body .seg button{border-radius:var(--r-pill)!important;color:var(--tx)!important;font-size:13px!important;font-weight:500!important;min-height:28px;padding:3px 14px}
+html body .seg button[aria-pressed="true"]{background:var(--seg-sel)!important;font-weight:600!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04)!important}
+
+/* ---------- 6. Listas agrupadas ---------- */
+html body .painel,html body .lado,html body .forma,html body .rotina-agora,html body .m-painel{background:var(--painel)!important;border:0!important;border-radius:var(--r-lg)!important;box-shadow:none!important}
+html body .painel > .linha + .linha::before{content:"";position:absolute;top:0;right:0;left:56px;height:.5px;background:var(--separador)!important;opacity:1}
+html body .linha{border-top:0!important;min-height:44px}
+html body .linha:hover{background:var(--sup)!important}
+html body .grupo-rot{font-size:var(--fs-lg)!important;font-weight:600!important;color:var(--tx)!important;letter-spacing:-.01em!important}
+html body .grupo-rot .n{background:var(--sup-2)!important;color:var(--tx2)!important;border-radius:var(--r-pill)!important;font-weight:600}
+html body .grupo-rot.alerta .n{background:var(--vermelho)!important;color:#fff!important}
+html body .r-titulo{font-size:var(--fs-base);font-weight:400}
+html body .r-prazo{color:var(--tx2)}
+html body .r-prazo.atrasada,html body .atrasada{color:var(--alerta)}
+/* cumprir: círculo, como nos Lembretes */
+html body .circ{width:22px;height:22px;border-radius:50%!important;border:1.5px solid var(--tx3)!important;background:transparent}
+html body .circ:hover{border-color:var(--ac)!important;color:var(--ac)}
+html body .circ.feita,html body .sel-box.on{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
+html body .sel-box{border-radius:50%!important}
+/* etiqueta de cliente: pílula clara com o pontinho da cor */
+html body .tag,html body .tag.cinza,html body .linha .tag,html body .qd-card .tag{border-radius:var(--r-pill)!important;background:var(--sup)!important;color:var(--tx2)!important;font-weight:500!important}
+html body .tag::before{border-radius:50%!important}
+/* prioridade: bandeira laranja (como nos Lembretes) */
+html body .linha.prioridade,html body .grupo[data-grupo-sec="prioridades"] .linha{background:transparent!important;box-shadow:inset 3px 0 0 var(--laranja)}
+html body .grupo[data-grupo-sec="prioridades"] > .painel{border:0!important}
+html body .prio-btn.on{color:var(--laranja)}
+html body .nota-rev,html body .nota-coment,html body .nota-chegou,html body .nota-ajustes,html body .dia-liberado,html body .nota-limpa{background:var(--painel)!important;border:0!important;border-radius:var(--r-lg)!important}
+html body .alegria-barra{background:var(--trilho)}
+html body .alegria-barra i{background:var(--ac)}
+html body .ritual progress{accent-color:var(--ac)}
+
+/* quadro */
+html body .qd-card{background:var(--painel)!important;border:0!important;border-radius:var(--r-md)!important;box-shadow:0 1px 2px rgba(0,0,0,.06)!important}
+html body .qd-card:hover{background:var(--painel)!important;transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,0,0,.1)!important}
+
+/* ---------- 7. Campos ---------- */
+html body .campo{background:var(--sup)!important;border:0!important;border-radius:var(--r-md)!important;color:var(--tx);min-height:40px;padding:9px 12px;box-shadow:none!important}
+html body textarea.campo{min-height:80px}
+html body .campo:focus{outline:2px solid var(--ac)!important;outline-offset:0;background:var(--painel)!important}
+html body .campo::placeholder{color:var(--tx3)}
+html body .tag-picker,html body .drive-painel,html body .sub-editor,html body .r-mover{background:var(--sup)!important;border:0!important;border-radius:var(--r-md)!important}
+html body .tp-nova input,html body .sub-nova input{border:0!important;background:var(--painel)!important;border-radius:var(--r-sm)!important}
+html body label,html body .rotulo{color:var(--tx2)}
+html body input[type=checkbox],html body input[type=radio]{accent-color:var(--ac)}
+
+/* rótulos pequenos: sem caixa alta, cinza */
+html body .rot,html body .cartao .rot,html body .ritual .rot,html body .angelus .rot,html body .graca .rot,html body .det-tit,html body .tp-tit,html body .cal-sem,html body .ra-rot{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important;font-weight:500!important}
+
+/* ---------- 8. Menus e janelas ---------- */
+html body .menu-lista,html body .config-pop,html body .card-menu,html body .massa-pop,html body .filtro-pop,html body .desc-flut{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--sombra-menu)!important}
+html body .menu-lista button:hover,html body .card-menu button:hover,html body .config-pop > button:hover{background:var(--sup)!important}
+html body .menu-lista button svg{background:transparent!important;color:var(--ac)!important;padding:0!important}
+html body .veu{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+html body .cartao,html body .graca{background:var(--fundo-agrupado)!important;border:0!important;border-radius:var(--r-tela)!important;box-shadow:var(--sombra-janela)!important}
+html body .cartao h2,html body .forma h3,html body .chegada h2,html body .graca h2{font-size:22px!important;font-weight:700!important}
+html body .cartao .campo{background:var(--painel)!important}
+html body .ofe-chip,html body .area-chip,html body .chip-p,html body .os-it{border:0!important;border-radius:var(--r-pill)!important;background:var(--sup)!important;color:var(--tx)!important}
+html body .ofe-chip[aria-pressed="true"],html body .ofe-chip.on,html body .area-chip[aria-pressed="true"],html body .chip-p[aria-pressed="true"]{background:var(--ac)!important;color:#fff!important}
+html body .os-it.ok .ck{background:var(--ac);border-color:var(--ac);color:#fff}
+html body .toast{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);color:var(--tx)!important;border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-pill)!important;box-shadow:var(--vidro-sombra)}
+html body .toast button{background:var(--ac)!important;color:#fff!important;border-radius:var(--r-pill)!important}
+html body .massa{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--vidro-sombra)}
+
+/* avisos que flutuam (hábitos, revisão, Liturgia das Horas, Ângelus): cartão sólido com sombra */
+html body .angelus{background:var(--painel)!important;border:0!important;border-radius:var(--r-cartao)!important;box-shadow:var(--sombra-menu)!important}
+html body .angelus p{font-family:var(--f-ui)}
+html body .hab-card .hab-pe{border-top:.5px solid var(--separador)}
+html body .foco-pill{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-pill)!important;box-shadow:var(--vidro-sombra)}
+html body .foco-pill:not([data-estado="pausa"])::before{background:conic-gradient(from var(--giro),transparent 0 52%,var(--ac) 80%,transparent 100%)}
+
+/* orações em serifa do sistema (New York), como num livro */
+html body .oracao,html body .rit-oracao,html body #ang-texto,html body #od-oracao{font-family:var(--f-serif)}
+
+/* ---------- 9. Agenda ---------- */
+html body .cal{background:var(--painel)!important;border:0!important;border-radius:var(--r-lg)!important}
+html body .cal-dia.hoje .cal-num{background:var(--vermelho)!important;color:#fff!important;border-radius:50%!important}
+html body .cal-dia.sel{box-shadow:inset 0 0 0 2px var(--ac)!important}
+html body .ev{border-radius:6px!important}
+html body .ev.reu{background:var(--ac-suave)!important;color:var(--tx)!important;box-shadow:inset 3px 0 0 var(--ac)!important}
+html body .agenda-mes h4{font-size:var(--fs-xl)!important;font-weight:700!important}
+
+/* hábitos */
+html body .hb-dias i.c{background:var(--ac)}
+html body .hb-semana button{border:0!important;background:var(--sup)!important;color:var(--tx2)!important;border-radius:var(--r-pill)!important}
+html body .hb-semana button[aria-pressed="true"]{background:var(--ac)!important;color:#fff!important}
+html body .anel-dia .trilho{stroke:var(--trilho)}
+html body .anel-dia .feito{stroke:var(--ac)}
+
+/* ---------- 10. Celular: barra de abas flutuante em vidro e o "+" à parte ---------- */
+@media (max-width:860px){
+  html body .principal{padding:16px 16px calc(110px + env(safe-area-inset-bottom,0px))!important}
+  html body .rotulo-vista,html body .agenda-mes h4{font-size:var(--fs-2xl)!important}
+  html body .barra-inf{left:12px!important;right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;
+    display:flex!important;align-items:center;gap:10px;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  html body .barra-inf::before{content:"";position:absolute;left:0;top:0;bottom:0;right:66px;border-radius:var(--r-pill);
+    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);box-shadow:var(--vidro-brilho),var(--vidro-sombra);z-index:0}
+  html body .barra-inf button{position:relative;z-index:1;flex:1;min-height:56px!important;margin:4px 0;padding:6px 2px 5px;gap:2px;border-radius:var(--r-pill);color:var(--tx)!important;font-size:10px!important;line-height:12px;font-weight:600!important;background:transparent}
+  html body .barra-inf button:first-child{margin-left:4px}
+  html body .barra-inf button svg{width:26px!important;height:26px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
+  html body .barra-inf button[aria-current="true"]{color:var(--ac)!important;background:var(--sup)!important}
+  html body .barra-inf button[aria-current="true"] svg{background:transparent!important;box-shadow:none!important}
+  html body .barra-inf .inf-novo{flex:none;width:56px;height:56px;min-height:56px!important;margin:0;border-radius:50%;background:var(--ac)!important;color:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  html body .barra-inf .inf-novo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  html body .barra-inf .inf-novo svg{width:26px!important;height:26px!important;background:transparent!important;color:#fff!important}
+  html body .inf-pop:not([hidden]){background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--sombra-menu)!important}
+  html body .lateral{background:transparent;padding:10px 16px 0}
+  /* janelas viram folha que sobe de baixo */
+  html body .veu{place-items:end center!important;padding:40px 0 0!important}
+  html body .veu > .cartao,html body .veu > form.cartao,html body .veu > div.cartao{max-width:none;border-radius:var(--r-tela) var(--r-tela) 0 0!important;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))!important;max-height:92vh;overflow:auto}
+  html body .angelus,html body .pilha-oracao{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  html body .pilha-oracao .angelus{bottom:auto}
+}
+
+/* ---------- 11. Acertos por tela ---------- */
+/* Hoje: resumo do dia e avisos como cartões brancos; missão que acabou de chegar com a faixa índigo */
+html body #ux-today:not([hidden]){background:var(--painel)!important;border-radius:var(--r-lg)!important;font-size:15px}
+html body .linha.nova-chegada{box-shadow:inset 3px 0 0 var(--ac)!important;background:var(--priv-bg)!important}
+html body .linha.nova-chegada.prioridade{box-shadow:inset 3px 0 0 var(--laranja)!important}
+html body .nota-chegou{color:var(--tx)!important}
+/* telas com várias seções (Minha área, Reuniões): só o primeiro título é grande */
+html body #vista-pessoal .rotulo-vista,html body #vista-reunioes .rotulo-vista,html body #rh-notas .rotulo-vista{font-size:22px!important;line-height:28px}
+html body #vista-reunioes #rh-notas .rotulo-vista:first-of-type{font-size:var(--fs-2xl)!important}
+html body .det-sec > summary{font-size:var(--fs-base)!important;font-weight:600!important}
+/* Agenda: linhas finas, dias de fora mais apagados */
+html body .cal{border-color:var(--separador)!important;border-top-width:.5px!important;border-left-width:.5px!important}
+html body .cal-sem{background:var(--painel)!important;border-color:var(--separador)!important;font-size:12px!important;color:var(--tx2)!important}
+html body .cal-dia{border-color:var(--separador)!important;background:var(--painel)!important}
+html body .cal-dia:hover{background:var(--fundo-agrupado-3)!important}
+html body .cal-dia.fora{background:var(--fundo-agrupado-3)!important;color:var(--tx3)}
+html body .cal-num{font-size:15px!important;font-weight:400!important}
+/* hábitos: os sete dias como pontos legíveis */
+html body .hb-dias i{border-radius:50%!important;background:var(--sup)}
+/* menu do celular: sólido, ícones em índigo, acima da barra */
+@media (max-width:860px){
+  html body .inf-pop:not([hidden]){background:var(--painel)!important;background-image:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important}
+  html body .inf-pop svg{color:var(--ac)}
+  html body .agenda-mes h4{font-size:var(--fs-xl)!important}
+  html body .forma{border-radius:var(--r-lg)!important}
+}
+html body .inf-pop{background-image:none!important}
+
+/* folhas e janelas: fundo agrupado no claro, cinza-escuro no escuro; campos por cima em branco / cinza */
+:root:root:root:root{--folha:#F2F2F7;--folha-campo:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:root:root:root{--folha:#1C1C1E;--folha-campo:#2C2C2E}}
+html body .cartao,html body .graca{background:var(--folha)!important}
+html body .cartao .campo,html body .m-painel .campo,html body .graca .campo{background:var(--folha-campo)!important}
+html body .cartao .campo:focus{background:var(--folha-campo)!important}
+/* comentário de entrega: citação neutra, com a faixa em índigo */
+html body .coment-entrega{background:var(--fundo-agrupado-3)!important;border-left-color:var(--ac)!important;border-radius:0 var(--r-sm) var(--r-sm) 0!important}

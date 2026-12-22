@@ -1,7 +1,7 @@
 <title>Ora et Labora</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<style>@import url("apple.css") layer(apple);</style>
 <style>
 /* Layout: abertura com a cidade isométrica se montando; depois, o aplicativo em três zonas — menu à esquerda (vistas, equipe, clientes), conteúdo central (saudação, banner escuro com citações que se alternam, lista de missões ou agenda) e cartão à direita com os números do dia e a cidade viva. Quase monocromático; cor viva só em tags de cliente, moradores, santos e atraso. Claro e escuro. */
 :root{
@@ -2197,6 +2197,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
 #app #ux-today span{font-size:14px}
 #od-pular{white-space:normal}
 </style>
+<link rel="stylesheet" href="ora-apple.css">
 
 <section class="abertura" id="abertura" aria-label="Abertura">
   <label class="ab-idioma" data-sem-tr><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2.2 3 4.5 3 7s-1 4.8-3 7c-2-2.2-3-4.5-3-7s1-4.8 3-7z"/></svg><select id="ab-idioma" aria-label="Idioma / Language"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="la">Latina</option></select></label>

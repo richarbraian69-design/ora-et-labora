@@ -136,6 +136,8 @@ app.get(['/favicon.ico', '/apple-touch-icon.png', '/apple-touch-icon-precomposed
 });
 const PAGINA = pagina();
 app.get('/', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(PAGINA); });
+/* Visual Apple (dez/2026): o sistema de design e a camada do Ora, ao lado da página */
+app.get(['/apple.css', '/ora-apple.css'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('css').sendFile(path.join(__dirname, 'publico', req.path.slice(1))); });
 app.get('/saude', (req, res) => res.type('text').send('ok'));
 /* ---------- Páginas públicas exigidas pelo Google (tela de consentimento) ---------- */
 function paginaSimples(titulo, corpo) {
