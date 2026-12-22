@@ -2351,31 +2351,43 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         </section>
 
         <section id="vista-pessoal" style="display:grid;gap:14px" hidden>
-          <div class="priv-topo">
-            <p class="priv-aviso" id="priv-aviso"></p>
-            <button class="btn btn-escuro btn-p" type="button" data-novo-pessoal>Nova missão pessoal</button>
-          </div>
-          <div class="ora-status" id="pes-status" data-sem-tr></div>
-          <details class="painel det-sec" id="pes-horas-det" data-lembrar><summary><span class="det-sec-tit">Liturgia das Horas</span><span class="nota">Laudes, Tércia, Sexta, Noa, Vésperas e Completas</span></summary><div id="pes-horas"></div></details>
-          <div class="barra-lista"><h3 class="rotulo-vista">Missões pessoais</h3><div class="area-chips" id="pes-areas"></div></div>
-          <div class="lista" id="lista-pessoal"></div>
-          <div class="barra-lista"><h3 class="rotulo-vista">Hábitos</h3><span class="nota">Fazer o mínimo também conta.</span></div>
-          <div class="painel"><div class="habitos" id="pes-habitos"></div>
-            <form class="form-linha hb-form" id="hb-form" autocomplete="off">
-              <input class="campo" id="hb-nome" maxlength="60" placeholder="Novo hábito (ex.: Ler)" aria-label="Novo hábito" required>
-              <input class="campo" id="hb-min" maxlength="80" placeholder="Versão mínima (ex.: 1 página)" aria-label="Versão mínima">
-              <select class="campo" id="hb-area" aria-label="Área da vida"></select>
-              <button class="btn btn-claro btn-p" type="submit">Criar hábito</button>
-            </form>
-          </div>
-          <details class="painel det-sec" id="pes-rotina-det" data-lembrar><summary><span class="det-sec-tit">Rotina da semana</span></summary>
-            <div class="rot-ed">
-              <p class="nota">Escreva o nome do dia (ou dias, como “Terça a sexta”) e, embaixo, um horário por linha. Na tela Hoje aparece o que fazer agora e o que vem depois. Uma linha “Encerrar expediente” abre o aviso de parar naquele horário.</p>
-              <textarea class="campo" id="rot-txt" rows="14" spellcheck="false" placeholder="Segunda&#10;04:30 Trinca da manhã&#10;08:00 Trabalho&#10;12:00 Almoço e oração&#10;17:30 Encerrar expediente&#10;&#10;Terça a sexta&#10;08:00 Trabalho&#10;16:30 Encerrar expediente&#10;16:30 Estudo"></textarea>
-              <div class="rot-pe"><small id="rot-resumo" class="nota"></small><button class="btn btn-escuro btn-p" type="button" id="rot-salvar">Salvar rotina</button></div>
+          <div class="barra-lista"><h3 class="rotulo-vista" id="pes-tit">Minha área</h3></div>
+          <p class="priv-aviso" id="priv-aviso"></p>
+          <div class="seg pes-seg" id="pes-seg" role="tablist" data-sem-tr><button type="button" role="tab" data-pes="hoje" aria-controls="pes-hoje"></button><button type="button" role="tab" data-pes="missoes" aria-controls="pes-missoes"></button><button type="button" role="tab" data-pes="semana" aria-controls="pes-semana"></button></div>
+
+          <div class="pes-parte" id="pes-hoje" role="tabpanel">
+            <div id="pes-agora" data-sem-tr></div>
+            <div class="ora-status" id="pes-status" data-sem-tr></div>
+            <details class="painel det-sec" id="pes-horas-det" data-lembrar><summary><span class="det-sec-tit">Liturgia das Horas</span><span class="nota">Laudes, Tércia, Sexta, Noa, Vésperas e Completas</span></summary><div id="pes-horas"></div></details>
+            <div class="barra-lista"><h3 class="rotulo-vista">Hábitos</h3><span class="nota">Fazer o mínimo também conta.</span></div>
+            <div class="painel"><div class="habitos" id="pes-habitos"></div>
+              <form class="form-linha hb-form" id="hb-form" autocomplete="off">
+                <input class="campo" id="hb-nome" maxlength="60" placeholder="Novo hábito (ex.: Ler)" aria-label="Novo hábito" required>
+                <input class="campo" id="hb-min" maxlength="80" placeholder="Versão mínima (ex.: 1 página)" aria-label="Versão mínima">
+                <select class="campo" id="hb-area" aria-label="Área da vida"></select>
+                <button class="btn btn-claro btn-p" type="submit">Criar hábito</button>
+              </form>
             </div>
-          </details>
-          <details class="painel det-sec" id="pes-rev-det" data-lembrar><summary><span class="det-sec-tit">Revisão semanal</span></summary><div class="det-sec-acoes"><button class="btn btn-claro btn-p" type="button" data-abrir-revisao id="rev-btn"></button></div><div class="rev-hist" id="pes-revisoes"></div></details>
+          </div>
+
+          <div class="pes-parte" id="pes-missoes" role="tabpanel" hidden>
+            <div class="pes-missoes-topo"><div class="area-chips" id="pes-areas"></div><button class="btn btn-escuro btn-p" type="button" data-novo-pessoal>Nova missão pessoal</button></div>
+            <div class="lista" id="lista-pessoal"></div>
+          </div>
+
+          <div class="pes-parte" id="pes-semana" role="tabpanel" hidden>
+            <div class="barra-lista"><h3 class="rotulo-vista">Rotina da semana</h3><button class="link" type="button" id="rot-modo" data-sem-tr></button></div>
+            <div id="rot-lista" data-sem-tr></div>
+            <div class="painel" id="rot-texto" hidden>
+              <div class="rot-ed">
+                <p class="nota">Escreva o nome do dia (ou dias, como “Terça a sexta”) e, embaixo, um horário por linha. Na tela Hoje aparece o que fazer agora e o que vem depois. Uma linha “Encerrar expediente” abre o aviso de parar naquele horário.</p>
+                <textarea class="campo" id="rot-txt" rows="14" spellcheck="false" placeholder="Segunda&#10;04:30 Trinca da manhã&#10;08:00 Trabalho&#10;12:00 Almoço e oração&#10;17:30 Encerrar expediente&#10;&#10;Terça a sexta&#10;08:00 Trabalho&#10;16:30 Encerrar expediente&#10;16:30 Estudo"></textarea>
+                <div class="rot-pe"><small id="rot-resumo" class="nota"></small><button class="btn btn-escuro btn-p" type="button" id="rot-salvar">Salvar rotina</button></div>
+              </div>
+            </div>
+            <div class="barra-lista"><h3 class="rotulo-vista">Revisão semanal</h3><button class="btn btn-claro btn-p" type="button" data-abrir-revisao id="rev-btn"></button></div>
+            <div class="painel rev-hist" id="pes-revisoes"></div>
+          </div>
           <details class="painel det-sec" id="pes-vt-det" data-lembrar hidden><summary><span class="det-sec-tit">Suas virtudes</span><span class="nota" id="vt-total"></span></summary><ul class="virtudes" id="pes-virtudes"></ul></details>
           <div id="zap-bloco" hidden>
           <div class="barra-lista"><h3 class="rotulo-vista">Resumo diário no WhatsApp</h3></div>
@@ -7450,7 +7462,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if (m.resp===eu) marcarVistas(eu, [m.id]);
     state.missoes.push(m); ultimaNova = m.id; salvar();
     var arqs = fAnexos.files.length ? Array.prototype.slice.call(fAnexos.files) : null;
-    if (pes) vista = 'pessoal'; else if (['cumpridas','cidade','ajustes','agenda','criativos','pessoal'].indexOf(vista)>=0) vista = 'todas';   /* mostra a missão que nasceu */
+    if (pes){ vista = 'pessoal'; pesParte = 'missoes'; } else if (['cumpridas','cidade','ajustes','agenda','criativos','pessoal'].indexOf(vista)>=0) vista = 'todas';   /* mostra a missão que nasceu */
     folhaFechar(); render();
     if (arqs){ abertas[m.id] = true; anexar(arqs, 'm:'+m.id); }
     avisar(pes ? 'Missão pessoal criada. Só você vê.' : m.resp===eu ? 'Missão lançada.' : 'Missão lançada para '+pessoa(m.resp).nome+'. Ela aparece como nova quando entrar.');
@@ -8399,21 +8411,25 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   /* ---------- Rotina da semana: o que fazer agora, encerramento do expediente ---------- */
   var DIAS3 = ['dom','seg','ter','qua','qui','sex','sab'], rotinaVerDia = false, rotChave = null, encAdiado = 0;
   function semAcento(x){ return String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''); }
+  /* "Terça a sexta" -> [2,3,4,5]; null se a linha não começa por um dia */
+  function rotinaDias(l){
+    var ws = semAcento(l).match(/[a-z]+/g) || []; if (!ws.length || DIAS3.indexOf(ws[0].slice(0,3))<0) return null;
+    var sel = [], ult = -1, faixa = false;
+    ws.forEach(function(w){
+      if (w==='a' || w==='ate'){ faixa = true; return; }
+      var i = w.length>=3 ? DIAS3.indexOf(w.slice(0,3)) : -1; if (i<0) return;
+      if (faixa && ult>=0){ for (var k=(ult+1)%7; k!==i; k=(k+1)%7) sel.push(k); }
+      sel.push(i); ult = i; faixa = false;
+    });
+    return sel.filter(function(x, j){ return sel.indexOf(x)===j; });
+  }
   function rotinaParse(txt){
     var dias = [[],[],[],[],[],[],[]], atuais = null;
     String(txt||'').split(/\r?\n/).forEach(function(lin){
       var l = lin.trim(); if (!l) return;
       var m = l.match(/^(\d{1,2})(?:[:h]\s?(\d{2})|h)?\s*[-–·]?\s*(.+)$/i);
       if (m && +m[1]<24){ if (atuais){ var min = (+m[1])*60 + (+(m[2]||0)); atuais.forEach(function(d){ dias[d].push({min:min, t:m[3].trim()}); }); } return; }
-      var ws = semAcento(l).match(/[a-z]+/g) || []; if (!ws.length || DIAS3.indexOf(ws[0].slice(0,3))<0) return;
-      var sel = [], ult = -1, faixa = false;
-      ws.forEach(function(w){
-        if (w==='a' || w==='ate'){ faixa = true; return; }
-        var i = w.length>=3 ? DIAS3.indexOf(w.slice(0,3)) : -1; if (i<0) return;
-        if (faixa && ult>=0){ for (var k=(ult+1)%7; k!==i; k=(k+1)%7) sel.push(k); }
-        sel.push(i); ult = i; faixa = false;
-      });
-      atuais = sel.filter(function(x, j){ return sel.indexOf(x)===j; });
+      var ds = rotinaDias(l); if (ds) atuais = ds;
     });
     dias.forEach(function(d){ d.forEach(function(b, j){ b.o = j; }); d.sort(function(a,b){ return a.min-b.min || a.o-b.o; }); });
     return dias;
@@ -8427,13 +8443,14 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     bl.forEach(function(b){ if (b.min<=n) cur = b; else if (!prox) prox = b; });
     return {bl:bl, cur:cur, prox:prox};
   }
+  function pintarRotinaAgora(){ [].forEach.call(document.querySelectorAll('.rotina-agora'), function(el){ el.outerHTML = htmlRotinaAgora(); }); }   /* o bloco de agora aparece em Hoje e na Minha área */
   function htmlRotinaAgora(){
     var r = rotinaAgora(); if (!r.bl.length) return '';
     var acao = '';
     if (r.cur && /pend[eê]ncia/i.test(r.cur.t)) acao = '<button class="btn btn-claro btn-p" type="button" data-vista-ir="atrasadas">'+L('Ver atrasadas','See overdue','Ver atrasadas','Videre')+'</button>';
     else if (r.cur && /revis|organiza/i.test(r.cur.t) && usaRevisao() && revisaoPendente()) acao = '<button class="btn btn-claro btn-p" type="button" data-abrir-revisao>'+L('Fazer a revisão','Do the review','Hacer la revisión','Recognoscere')+'</button>';
     var lista = rotinaVerDia ? '<ol class="ra-dia">'+r.bl.map(function(b){ return '<li class="'+(b===r.cur ? 'atual' : (r.cur && b.min<r.cur.min) || (r.cur && b.min===r.cur.min && b!==r.cur) ? 'passou' : '')+'"><time>'+hmMin(b.min)+'</time><span>'+esc(b.t)+'</span></li>'; }).join('')+'</ol>' : '';
-    return '<div class="rotina-agora" id="rotina-agora" data-sem-tr>'+
+    return '<div class="rotina-agora" data-sem-tr>'+
       '<div class="ra-linha">'+
         (r.cur ? '<div class="ra-ag"><span class="ra-rot">'+L('Agora','Now','Ahora','Nunc')+'</span><b>'+esc(r.cur.t)+'</b></div>' : '<div class="ra-ag"><span class="ra-rot">'+L('Agora','Now','Ahora','Nunc')+'</span><b>'+L('Livre','Free','Libre','Vacat')+'</b></div>')+
         (r.prox ? '<div class="ra-prox"><span class="ra-rot">'+L('Depois','Next','Después','Deinde')+'</span><span><time>'+hmMin(r.prox.min)+'</time> '+esc(r.prox.t)+'</span></div>' : '')+
@@ -8441,7 +8458,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       '</div>'+lista+'</div>';
   }
   document.addEventListener('click', function(e){
-    if (e.target.closest('[data-rotina-dia]')){ rotinaVerDia = !rotinaVerDia; var el = document.getElementById('rotina-agora'); if (el) el.outerHTML = htmlRotinaAgora(); return; }
+    if (e.target.closest('[data-rotina-dia]')){ rotinaVerDia = !rotinaVerDia; pintarRotinaAgora(); return; }
     var f = e.target.closest('[data-fim]'); if (!f) return;
     var k = f.getAttribute('data-fim');
     if (k==='mais'){ encAdiado = Date.now() + 15*60000; encPintar(); return; }
@@ -8474,14 +8491,119 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if (!eu || !logado) return;
     var r = rotinaAgora(), k = r.cur ? hoje+'|'+r.cur.min+'|'+r.cur.t : hoje+'|-';
     if (rotChave!==null && k!==rotChave && r.cur && !app.hidden) avisar(L('Agora: ','Now: ','Ahora: ','Nunc: ')+r.cur.t);
-    if (k!==rotChave){ rotChave = k; var el = document.getElementById('rotina-agora'); if (el) el.outerHTML = htmlRotinaAgora(); }
+    if (k!==rotChave){ rotChave = k; pintarRotinaAgora(); }
     encPintar();
   }
   setInterval(rotinaTick, 20000);
-  function rotinaEditorPintar(){
-    var ta = document.getElementById('rot-txt'); if (!ta || document.activeElement===ta) return;
-    ta.value = prefsEu().rotina || ''; rotinaResumo();
+  /* ---------- Rotina em lista ----------
+     O que se guarda continua sendo o MESMO texto (o JARVIS lê e escreve esse texto). A lista só mostra cada linha com o seu
+     controle: mexer num bloco troca só aquela linha, e a linha que ela não entende fica como está. */
+  var rotModoTexto = false, rotL = [], rotBase = null, rotPintado = null, rotId = 0;
+  var RE_ROT = /^(\s*)(\d{1,2}(?:[:h]\s?\d{2}|h)?)(\s*[-–·]?\s*)(.+?)(\s*)$/i;
+  function rotinaLinhas(txt){
+    var temDia = false;
+    return String(txt||'').split('\n').map(function(raw){
+      var l = raw.trim(), o = {id:++rotId, raw:raw, t:'nada'}, m = l && raw.match(RE_ROT), h = m && m[2].match(/^(\d{1,2})(?:[:h]\s?(\d{2}))?/i);
+      if (!l) o.t = 'vazia';
+      else if (h && +h[1]<24){ if (temDia && +(h[2]||0)<60){ o.t = 'bloco'; o.min = +h[1]*60 + +(h[2]||0); o.nome = m[4]; } }
+      else if (rotinaDias(l)){ o.t = 'dia'; o.nome = l; temDia = true; }
+      return o;
+    });
   }
+  function rotinaTexto(){ return rotL.filter(function(o){ return !o.novo; }).map(function(o){ return o.raw; }).join('\n'); }
+  function rotinaMuda(o, hm, nome){   /* troca só a hora e o nome dentro da linha; o resto dela não muda */
+    var m = o.raw.match(RE_ROT);
+    o.raw = m ? m[1]+(hm===hmMin(o.min) ? m[2] : hm)+m[3]+nome+m[5] : hm+' '+nome;
+    o.min = +hm.slice(0,2)*60 + +hm.slice(3); o.nome = nome;
+  }
+  function rotinaLugar(o){   /* se a hora saiu da ordem, a linha anda dentro do próprio dia */
+    var i = rotL.indexOf(o), a = i, b = i; while (a>0 && rotL[a-1].t!=='dia') a--; while (b<rotL.length-1 && rotL[b+1].t!=='dia') b++;
+    var bl = rotL.slice(a, b+1).filter(function(x){ return x.t==='bloco' && x!==o; });
+    var antes = bl.filter(function(x){ return rotL.indexOf(x)<i; }).slice(-1)[0], depois = bl.filter(function(x){ return rotL.indexOf(x)>i; })[0];
+    if ((!antes || antes.min<=o.min) && (!depois || o.min<=depois.min)) return false;
+    rotL.splice(i,1); var ult = bl.filter(function(x){ return x.min<=o.min; }).slice(-1)[0], prim = bl.filter(function(x){ return x.min>o.min; })[0];
+    rotL.splice(ult ? rotL.indexOf(ult)+1 : rotL.indexOf(prim), 0, o); return true;
+  }
+  function rotinaGravar(antes, aviso){
+    if ((prefsEu().rotina||'')!==rotBase){   /* mudou por fora (outro aparelho ou o JARVIS) enquanto se editava: vale o que está guardado */
+      rotPintado = null; rotinaEditorPintar(true); avisar(L('A rotina mudou em outro lugar. Confira e edite de novo.','Your routine changed somewhere else. Check it and edit again.','La rutina cambió en otro lugar. Revísala y edita de nuevo.','Ordo alibi mutatus est. Inspice.')); return false;
+    }
+    var t = rotinaTexto(); if (t===rotBase) return true;
+    prefsEu().rotina = rotBase = rotPintado = t; salvar(); rotChave = null; rotinaTick();
+    if (aviso) avisar(aviso, null, function(){ prefsEu().rotina = antes; salvar(); rotChave = null; rotinaTick(); rotPintado = null; rotinaEditorPintar(true); });
+    return true;
+  }
+  function rotinaDesenhar(){
+    var el = document.getElementById('rot-lista'), dw = paraData(hoje).getDay(), h = '', aberta = false;
+    var fecha = function(){ if (aberta){ h += '<button class="rot-mais" type="button" data-rot-mais>'+svgIcone('<path d="M10 5v10M5 10h10"/>',1.8)+L('Incluir bloco','Add block','Añadir bloque','Addere')+'</button></div></section>'; aberta = false; } };
+    var nada = function(o){ return '<p class="rot-nada" data-l="'+o.id+'"><span>'+esc(o.raw.trim())+'</span><small>'+L('Fica guardada, mas não vale como horário.','Kept, but not used as a time.','Se guarda, pero no cuenta como horario.','Servatur, sed hora non est.')+'</small></p>'; };
+    rotL.forEach(function(o){
+      if (o.t==='dia'){ fecha(); aberta = true; var ds = rotinaDias(o.nome);
+        h += '<section class="rot-sec" data-dia="'+o.id+'"><h4>'+esc(o.nome)+(ds.indexOf(dw)>=0 ? ' <small>'+L('hoje','today','hoy','hodie')+'</small>' : '')+'<button class="link" type="button" data-rot-dia-x="'+o.id+'">'+L('Tirar','Remove','Quitar','Removere')+'<span class="so-leitor"> '+esc(o.nome)+'</span></button></h4><div class="painel">'; }
+      else if (o.t==='bloco') h += '<div class="rot-bloco'+(ehEncerrar(o.nome)?' fim':'')+'" data-l="'+o.id+'"><input type="time" value="'+hmMin(o.min)+'" aria-label="'+L('Hora','Time','Hora','Hora')+'"><textarea class="campo" rows="1" maxlength="300" aria-label="'+L('O que fazer','What to do','Qué hacer','Quid agendum')+'" placeholder="'+L('O que fazer','What to do','Qué hacer','Quid agendum')+'">'+esc(o.nome)+'</textarea><button class="icone-btn" type="button" data-rot-x="'+o.id+'" aria-label="'+esc(L('Tirar','Remove','Quitar','Removere')+' '+hmMin(o.min)+' '+o.nome)+'">'+svgIcone('<circle cx="10" cy="10" r="7"/><path d="M7 10h6"/>',1.6)+'</button></div>';
+      else if (o.t==='nada') h += nada(o);
+    });
+    fecha();
+    var DN = [L('Domingo','Domingo','Domingo','Domingo'),'Segunda','Terça','Quarta','Quinta','Sexta','Sábado'], fmtD = function(i){ var s = fmt(mais(domingoDe(paraData(hoje)), i), {weekday:'long'}); return s.charAt(0).toUpperCase()+s.slice(1); };
+    var op = [1,2,3,4,5,6,0].map(function(i){ return '<option value="'+DN[i]+'">'+esc(fmtD(i))+'</option>'; }).join('')+'<option value="Segunda a sexta">'+L('Segunda a sexta','Monday to Friday','Lunes a viernes','A feria secunda ad sextam')+'</option><option value="Terça a sexta">'+L('Terça a sexta','Tuesday to Friday','Martes a viernes','A feria tertia ad sextam')+'</option>';
+    var vazio = !rotL.some(function(o){ return o.t==='dia'; });
+    h += (vazio ? '<div class="painel"><p class="vazio">'+L('A sua semana ainda está em branco. Comece por um dia.','Your week is still blank. Start with a day.','Tu semana está en blanco. Empieza por un día.','Hebdomas vacua est. A die incipe.')+'</p></div>' : '')+
+      '<label class="rot-dia-mais"><select class="campo" id="rot-dia-sel" aria-label="'+L('Incluir dia','Add day','Añadir día','Diem addere')+'"><option value="">'+L('Incluir dia…','Add day…','Añadir día…','Diem addere…')+'</option>'+op+'</select></label>'+
+      (vazio ? '' : '<p class="nota">'+L('Toque na hora ou no nome para mudar. Um bloco “Encerrar expediente” abre o aviso de parar naquela hora.','Tap the time or the name to change it. A block called “Encerrar expediente” opens the stop reminder at that time.','Toca la hora o el nombre para cambiarlos. Un bloque “Encerrar expediente” abre el aviso de parar a esa hora.','Horam aut nomen tange ut mutes.')+'</p>');
+    var a = document.activeElement, r = a && el.contains(a) && a.closest('[data-l]'), foco = r && [r.getAttribute('data-l'), a.tagName];
+    el.innerHTML = h; crescerTodas(el);
+    if (foco){ var n = el.querySelector('[data-l="'+foco[0]+'"] '+foco[1].toLowerCase()); if (n) n.focus({preventScroll:true}); }
+  }
+  function rotinaEditorPintar(forcar){
+    var ta = document.getElementById('rot-txt'), el = document.getElementById('rot-lista'); if (!ta) return;
+    document.getElementById('rot-modo').textContent = rotModoTexto ? L('Editar em lista','Edit as a list','Editar en lista','Ut index') : L('Editar como texto','Edit as text','Editar como texto','Ut textus');
+    document.getElementById('rot-texto').hidden = !rotModoTexto; el.hidden = rotModoTexto;
+    var t = prefsEu().rotina || '';
+    if (document.activeElement!==ta){ ta.value = t; rotinaResumo(); }
+    if (forcar!==true && (el.contains(document.activeElement) || rotPintado===t+'|'+LANG)) return;
+    rotL = rotinaLinhas(t); rotBase = t; rotinaDesenhar(); rotPintado = t+'|'+LANG;
+  }
+  (function(){
+    var el = document.getElementById('rot-lista'), achaL = function(id){ return rotL.filter(function(o){ return o.id===+id; })[0]; };
+    /* sair da linha guarda o que mudou nela */
+    el.addEventListener('focusout', function(e){
+      var r = e.target.closest('.rot-bloco'); if (!r || r.contains(e.relatedTarget)) return;
+      var o = achaL(r.getAttribute('data-l')); if (!o) return;
+      var ih = r.querySelector('input'), it = r.querySelector('textarea'), hm = /^\d\d:\d\d/.test(ih.value) ? ih.value.slice(0,5) : hmMin(o.min), nome = it.value.replace(/\s+/g,' ').trim();
+      if (!nome){ if (o.novo){ rotL.splice(rotL.indexOf(o),1); r.remove(); } else it.value = o.nome; return; }
+      if (!o.novo && hm===hmMin(o.min) && nome===o.nome.replace(/\s+/g,' ').trim()){ ih.value = hm; return; }
+      var antes = rotBase; rotinaMuda(o, hm, nome); o.novo = false; var andou = rotinaLugar(o);
+      if (!rotinaGravar(antes)) return;
+      /* mexe só nesta linha: redesenhar tudo perderia o toque que tirou o foco dela */
+      ih.value = hm; it.value = nome; r.classList.toggle('fim', ehEncerrar(nome)); r.querySelector('[data-rot-x]').setAttribute('aria-label', L('Tirar','Remove','Quitar','Removere')+' '+hm+' '+nome);
+      if (andou){ var i = rotL.indexOf(o)+1; while (i<rotL.length && rotL[i].t==='vazia') i++; var pr = i<rotL.length && rotL[i].t!=='dia' && el.querySelector('[data-l="'+rotL[i].id+'"]'); r.parentNode.insertBefore(r, pr || r.parentNode.querySelector('.rot-mais')); }
+    });
+    el.addEventListener('keydown', function(e){ if (e.key==='Enter' && e.target.closest('.rot-bloco')){ e.preventDefault(); e.target.blur(); } });
+    el.addEventListener('click', function(e){
+      var x = e.target.closest('[data-rot-x]'), m = e.target.closest('[data-rot-mais]'), d = e.target.closest('[data-rot-dia-x]'), antes = rotBase, o;
+      if (x){ o = achaL(x.getAttribute('data-rot-x')); if (!o) return; rotL.splice(rotL.indexOf(o),1); if (!o.novo) rotinaGravar(antes, L('Bloco tirado: ','Block removed: ','Bloque quitado: ','Remotum: ')+hmMin(o.min)+' '+o.nome+'.'); rotinaDesenhar(); return; }
+      if (d){
+        o = achaL(d.getAttribute('data-rot-dia-x')); if (!o) return; var i = rotL.indexOf(o), f = i+1; while (f<rotL.length && rotL[f].t!=='dia') f++;
+        rotL.splice(i, f-i); rotinaGravar(antes, L('Dia tirado da rotina: ','Day removed from the routine: ','Día quitado de la rutina: ','Dies remotus: ')+o.nome+'.'); rotinaDesenhar(); return;
+      }
+      if (m){
+        var dia0 = achaL(m.closest('[data-dia]').getAttribute('data-dia')), a = rotL.indexOf(dia0), b = a; while (b<rotL.length-1 && rotL[b+1].t!=='dia') b++;
+        while (b>a && rotL[b].t==='vazia') b--;
+        var ult = rotL.slice(a, b+1).filter(function(l){ return l.t==='bloco'; }).slice(-1)[0];
+        o = {id:++rotId, raw:'', t:'bloco', novo:true, nome:'', min:ult ? Math.min(23*60+30, ult.min+60) : 8*60}; rotL.splice(b+1, 0, o); rotinaDesenhar();
+        var n = el.querySelector('[data-l="'+o.id+'"] textarea'); if (n){ n.focus(); n.closest('.rot-bloco').scrollIntoView({block:'nearest'}); }
+      }
+    });
+    el.addEventListener('change', function(e){
+      if (e.target.id!=='rot-dia-sel' || !e.target.value) return;
+      var antes = rotBase, nome = e.target.value; e.target.blur();
+      if (rotL.length===1 && rotL[0].t==='vazia') rotL = [];
+      if (rotL.length && rotL[rotL.length-1].t!=='vazia') rotL.push({id:++rotId, raw:'', t:'vazia'});
+      var o = {id:++rotId, raw:nome, t:'dia', nome:nome}; rotL.push(o); if (!rotinaGravar(antes)) return; rotinaDesenhar();
+      var bt = el.querySelector('[data-dia="'+o.id+'"] [data-rot-mais]'); if (bt) bt.click();
+    });
+    document.getElementById('rot-modo').addEventListener('click', function(){ rotModoTexto = !rotModoTexto; rotPintado = null; rotinaEditorPintar(true); if (rotModoTexto) crescer(document.getElementById('rot-txt')); });
+  })();
   function rotinaResumo(){
     var el = document.getElementById('rot-resumo'), ta = document.getElementById('rot-txt'); if (!el || !ta) return;
     var d = rotinaParse(ta.value), nomes = ['dom','seg','ter','qua','qui','sex','sáb'];
@@ -8500,11 +8622,12 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
 
   }
   (function(){
-    var ta = document.getElementById('rot-txt'), bt = document.getElementById('rot-salvar'), det = document.getElementById('pes-rotina-det'); if (!ta) return;
+    var ta = document.getElementById('rot-txt'), bt = document.getElementById('rot-salvar'); if (!ta) return;
     ta.addEventListener('input', rotinaResumo);
-    det.addEventListener('toggle', rotinaEditorPintar);
     bt.addEventListener('click', function(){
-      prefsEu().rotina = ta.value.trim(); salvar(); rotChave = null; render();
+      var era = prefsEu().rotina || '';   /* sem mudança, o texto guardado fica idêntico, até nos espaços e nas quebras de linha */
+      if (ta.value!==era.replace(/\r\n?/g,'\n')) prefsEu().rotina = ta.value.trim();
+      salvar(); rotChave = null; rotPintado = null; render();
       var h = rotinaHoje().length; avisar(L('Rotina salva.','Routine saved.','Rutina guardada.','Servatum.')+(h ? ' '+L('Hoje: ','Today: ','Hoy: ','Hodie: ')+plural(h,'horário','horários')+'.' : ''));
     });
   })();
@@ -8524,9 +8647,16 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
 
   /* ---------- Minha área ---------- */
+  var pesParte = 'hoje';
   function renderPessoal(){
     guardarRascunho();
-    document.getElementById('priv-aviso').innerHTML = I_CADEADO+'<span>Só você vê o que está nesta área. Ninguém da equipe tem acesso.</span>';
+    [].forEach.call(document.querySelectorAll('#pes-seg [data-pes]'), function(b){
+      var k = b.getAttribute('data-pes'), on = k===pesParte;
+      b.textContent = k==='hoje' ? L('Hoje','Today','Hoy','Hodie') : k==='missoes' ? L('Missões','Missions','Misiones','Missiones') : L('Semana','Week','Semana','Hebdomas');
+      b.setAttribute('aria-selected', String(on)); b.setAttribute('aria-pressed', String(on)); b.tabIndex = on ? 0 : -1; document.getElementById('pes-'+k).hidden = !on;
+    });
+    document.getElementById('pes-agora').innerHTML = htmlRotinaAgora();
+    document.getElementById('priv-aviso').innerHTML = I_CADEADO+'<span>'+L('Só você vê esta área.','Only you can see this area.','Solo tú ves esta área.','Haec area tibi soli patet.')+'</span>';
     var od = ofertaDoDia(), af = angelusFeitos(), ex = exameDeHoje(), hf = horasFeitas().filter(function(k){ return k.indexOf('conjugal')!==0; }).length;
     /* as orações do dia numa linha só; cada item abre a sua oração */
     var ck = function(ok){ return '<span class="ck">'+(ok ? CHECK : '')+'</span>'; };
@@ -8593,6 +8723,12 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     document.getElementById('zap-nota').textContent = SERVIDOR ? 'A mensagem chega no seu WhatsApp, só para você, todos os dias no horário escolhido.' : 'O envio pelo WhatsApp funciona quando o Ora et Labora estiver no servidor da agência. Aqui você já deixa configurado.';
     var ai = document.getElementById('areas-in'); if (document.activeElement!==ai) ai.value = areas.join(', ');
   }
+  function irParte(k){ if (pesParte===k) return; pesParte = k; renderPessoal(); rotinaEditorPintar(); setTimeout(crescerTodas, 0); }
+  document.getElementById('pes-seg').addEventListener('click', function(e){ var b = e.target.closest('[data-pes]'); if (b) irParte(b.getAttribute('data-pes')); });
+  document.getElementById('pes-seg').addEventListener('keydown', function(e){
+    var ks = ['hoje','missoes','semana'], i = ks.indexOf(pesParte), n = e.key==='ArrowRight' ? i+1 : e.key==='ArrowLeft' ? i-1 : -9; if (n===-9) return;
+    e.preventDefault(); irParte(ks[(n+3)%3]); this.querySelector('[aria-selected="true"]').focus();
+  });
   var vPessoal = document.getElementById('vista-pessoal');
   vPessoal.addEventListener('click', function(e){
     var t = e.target, el;
@@ -9079,7 +9215,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     el.innerHTML = h; el.hidden = !h;
   }
   document.getElementById('contador').addEventListener('click', function(e){
-    if (e.target.closest('[data-cont-oracao]')){ var o = proximaOracao(); if (o && o.hora) mostrarHora(o.hora, false); else { vista = 'pessoal'; render(); } }
+    if (e.target.closest('[data-cont-oracao]')){ var o = proximaOracao(); if (o && o.hora) mostrarHora(o.hora, false); else { vista = 'pessoal'; pesParte = 'hoje'; render(); } }
     if (e.target.closest('[data-cont-reuniao]')){ vista = 'agenda'; render(); }
   });
   setInterval(renderContador, 30000);
@@ -9567,7 +9703,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     window.oraIrParaMissao = irParaMissao;   /* tocar num aviso usa o mesmo caminho da busca */
     function irParaMissao(id, noTopo){
         var m = achar(id); if (!m) return;
-        vista = m.privada ? 'pessoal' : m.feita ? 'cumpridas' : 'todas'; filtro = 'todos'; filtroTag = null;
+        vista = m.privada ? 'pessoal' : m.feita ? 'cumpridas' : 'todas'; filtro = 'todos'; filtroTag = null; if (m.privada) pesParte = 'missoes';
         busca = ''; var bi = document.getElementById('busca'); if (bi) bi.value = '';
         editandoMissao = m.id; rascunho = null; menuM = null; cartaoPend = { id: m.id, rect: null };
         render();

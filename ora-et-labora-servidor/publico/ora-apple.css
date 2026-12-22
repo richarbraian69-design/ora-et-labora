@@ -729,3 +729,47 @@ html body .folha .det-extra .campo{background:var(--sup)!important}
 /* abertura: depois da primeira entrada do dia, só o desenho, enquanto os dados chegam */
 .abertura.direta :is(.ab-marca,.ab-info,.ab-acoes,.ab-idioma){visibility:hidden}
 .abertura.direta .ab-arte{animation:aparecer .4s ease .5s both}
+
+/* Minha área: título e três partes */
+html body #vista-pessoal #pes-tit{font-size:var(--fs-2xl)!important;line-height:1.2}
+html body #vista-pessoal{gap:14px!important}
+html body #vista-pessoal .priv-aviso{margin-top:-10px}
+.pes-seg{justify-self:start}
+.pes-parte{display:grid;gap:14px}
+.pes-parte[hidden]{display:none}
+.pes-missoes-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
+.pes-parte .barra-lista:not(:first-child){margin-top:14px}
+#pes-agora:empty{display:none}
+.so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* rotina em lista: um cartão por dia (ou dias), hora e nome editáveis ao tocar */
+#rot-lista:not([hidden]){display:grid;gap:18px}
+.rot-sec{display:grid;gap:6px}
+.rot-sec h4{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;line-height:22px;font-weight:600}
+.rot-sec h4 small{padding:1px 8px;border-radius:var(--r-pill);background:var(--ac-suave);color:var(--ac-tx);font-size:12px;font-weight:600}
+.rot-sec h4 .link{margin-left:auto;min-height:32px;font-size:var(--fs-sm);font-weight:400}
+.rot-bloco{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:start;min-height:44px;padding-left:8px}
+.rot-bloco + .rot-bloco::before,.rot-bloco + .rot-mais::before,.rot-nada::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--separador)}
+.rot-bloco input[type=time]{box-sizing:border-box;width:auto;min-width:76px;height:44px;padding:0 8px;border:0;border-radius:var(--r-md);background:transparent;color:var(--ac-tx);font:inherit;font-size:var(--fs-base);font-weight:600;font-variant-numeric:tabular-nums;appearance:none;-webkit-appearance:none}
+.rot-bloco input::-webkit-calendar-picker-indicator{display:none}
+html body .rot-bloco textarea.campo{min-height:44px;height:44px;padding:11px 8px;background:transparent!important;font-size:var(--fs-base);line-height:22px;resize:none;overflow:hidden}
+html body .rot-bloco textarea.campo:focus,.rot-bloco input:focus{background:var(--sup)!important}
+.rot-bloco.fim textarea{color:var(--laranja-tx)}
+.rot-bloco .icone-btn{width:44px;height:44px;color:var(--tx3)}
+.rot-bloco .icone-btn:hover{color:var(--alerta)}
+.rot-mais{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ac-tx);font:inherit;font-size:var(--fs-base);cursor:pointer;text-align:left}
+.rot-mais svg{width:18px;height:18px}
+.rot-nada{position:relative;display:grid;margin:0;padding:9px 16px;color:var(--tx2);font-size:var(--fs-md)}
+.rot-nada small{color:var(--tx2);font-size:var(--fs-sm)}
+#rot-lista > .rot-nada{border-radius:var(--r-lg);background:var(--painel)}
+#rot-lista > .rot-nada::before{display:none}
+html body .rot-dia-mais .campo{width:auto;min-height:44px;color:var(--ac-tx);font-weight:600}
+#rot-lista .nota{margin:0}
+.rot-ed{padding-top:16px}
+#pes-revisoes{overflow:hidden}
+@media (max-width:860px){
+  .pes-seg{justify-self:stretch;display:flex}
+  html body .pes-seg button{flex:1;min-height:40px;font-size:15px!important}
+  html body .pes-seg{min-height:44px}
+  html body .pes-missoes-topo .btn,html body .pes-parte .barra-lista .btn,html body .pes-parte .barra-lista .link{min-height:44px}
+  .rot-sec h4 .link{min-height:44px}
+}
