@@ -192,6 +192,16 @@ button.mv-cit{display:inline-flex;align-items:center;justify-content:center;min-
 .mv-ctx [role=menuitem].perigo{color:var(--vermelho)}
 .mv-ctx [role=menuitem]:disabled{opacity:.4}
 .mv-ctx-alvo{background-color:var(--preench-3)}
+
+/* 24 · menu lateral que espia (só no computador, com mouse). O app dá a largura do menu e a coluna que fica reservada */
+.mv-borda{display:none}
+@keyframes mv-espia{from{transform:translateX(-16px);opacity:0}}
+@media (min-width:861px) and (hover:hover){.mv-borda:not([hidden]){display:block;position:fixed;inset:0 auto 0 0;width:10px;z-index:var(--mv-espia-z,60)}}
+.app[hidden] ~ .mv-borda{display:none!important}
+@media (min-width:861px){
+  html body .app.mv-espia .lateral{position:fixed;top:0;bottom:0;left:0;height:auto;align-self:stretch;margin:8px;background:color-mix(in srgb,var(--fundo-agrupado-2) 90%,transparent);z-index:calc(var(--mv-espia-z,60) + 1);animation:mv-espia .25s var(--mola) both}
+}
+@media (prefers-reduced-motion:reduce){html body .app.mv-espia .lateral{animation:none}}
 @media (pointer:coarse){.mv-segura{-webkit-touch-callout:none}.mv-segura :not(input,textarea){-webkit-user-select:none;user-select:none}}
 
 /* ---------- reduzir movimento: nada anima, tudo só aparece ---------- */

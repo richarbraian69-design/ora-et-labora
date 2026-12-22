@@ -107,6 +107,11 @@ html :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
     box-shadow:var(--vidro-brilho),var(--vidro-sombra);border-radius:var(--r-cartao)}
   html body .app.recolhido{grid-template-columns:72px minmax(0,1fr)}
   html body .app.recolhido .lateral{width:auto;padding:12px 8px;align-items:center;margin:8px 0 8px 8px;height:auto;align-self:start}
+  /* espiando: o menu abre por cima e a coluna reservada não muda (as folhas ficam acima) */
+  html body{--mv-espia-z:19}
+  html body .app.mv-espia{grid-template-columns:72px minmax(0,1fr)}
+  html body .app.mv-espia .lateral{width:268px}
+  html body .app.mv-espia > .principal{grid-column:2}
 }
 .marca-nome{font-size:20px;font-weight:700!important;letter-spacing:-.02em}
 html body .menu-recolher{width:32px;height:32px;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--ac)!important}
