@@ -100,33 +100,44 @@ html :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 ::selection{background:var(--ac-suave)}
 
 /* ---------- 3. Barra lateral (Mac/iPad): vidro flutuando, no máximo 2 níveis ---------- */
+/* igual à do JARVIS (22/12): encosta no topo, no pé e na esquerda, separada por um fio; recolhida, some inteira e
+   volta pelo botão ou passando o mouse na borda. O kit deixa 8 px de folga ao espiar; aqui ela é zerada. */
+:root:root:root:root{--lat-fundo:#FBFBFD}
+@media (prefers-color-scheme:dark){:root:root:root:root{--lat-fundo:#161618}}
 @media (min-width:861px){
-  html body .app{grid-template-columns:276px minmax(0,1fr)}
-  html body .lateral{position:sticky;top:8px;height:calc(100vh - 16px);height:calc(100dvh - 16px);margin:8px 0 8px 8px;padding:14px 10px 12px;gap:10px;
-    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);
-    box-shadow:var(--vidro-brilho),var(--vidro-sombra);border-radius:var(--r-cartao)}
-  html body .app.recolhido{grid-template-columns:72px minmax(0,1fr)}
-  html body .app.recolhido .lateral{width:auto;padding:12px 8px;align-items:center;margin:8px 0 8px 8px;height:auto;align-self:start}
-  /* espiando: o menu abre por cima e a coluna reservada não muda (as folhas ficam acima) */
-  html body{--mv-espia-z:19}
-  html body .app.mv-espia{grid-template-columns:72px minmax(0,1fr)}
-  html body .app.mv-espia .lateral{width:268px}
-  html body .app.mv-espia > .principal{grid-column:2}
+  html body .app{grid-template-columns:287px minmax(0,1fr)}
+  html body .principal{grid-column:2;grid-row:1}
+  html body .lateral{grid-column:1;grid-row:1;box-sizing:border-box;position:sticky;top:0;width:auto;height:100vh;height:100dvh;margin:0;padding:12px 8px 0;gap:8px;
+    background:var(--lat-fundo);border:0;border-right:.5px solid var(--separador);box-shadow:none;border-radius:0}
+  html body .marca-linha{padding:0 2px 0 8px}
+  html body .lateral .marca{padding:0;gap:8px}
+  html body .lateral-pe{position:sticky;bottom:0;margin:auto -8px 0;padding:7px 8px;background:var(--lat-fundo);border-top:.5px solid var(--separador)}
+  html body .app.recolhido,html body .app.mv-espia{grid-template-columns:0 minmax(0,1fr)}
+  html body .app.recolhido .lateral{width:0;height:0;min-height:0;padding:0;border:0;overflow:visible;visibility:hidden;background:none}
+  html body .app.recolhido .menu-recolher{visibility:visible;position:fixed;left:10px;top:9px;z-index:17;width:34px;height:34px}
+  html body .app.recolhido #menu-recolher svg{transform:none}
+  html body .app.recolhido .principal,html body .app.mv-espia .principal{padding-left:max(56px,clamp(16px,3vw,40px))!important}
+  html body .app.recolhido .principal{grid-column:2}
+  /* espiando: abre por cima e a coluna reservada não muda (as folhas ficam acima) */
+  html body{--mv-espia-z:16}
+  html body .app.mv-espia .lateral{width:287px;height:auto;margin:0;padding:12px 8px 0;background:var(--lat-fundo);border:0;border-right:.5px solid var(--separador);border-radius:0;box-shadow:8px 0 32px rgba(0,0,0,.18)}
 }
+@media (min-width:861px) and (max-width:1080px){html body .app{grid-template-columns:252px minmax(0,1fr)}html body .app.mv-espia .lateral{width:252px}}
+@media (min-width:861px) and (prefers-color-scheme:dark){html body .app.mv-espia .lateral{box-shadow:8px 0 32px rgba(0,0,0,.5)}}
 .marca-nome{font-size:20px;font-weight:700!important;letter-spacing:-.02em}
 html body .menu-recolher{width:32px;height:32px;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--ac)!important}
 html body .menu-recolher:hover{background:var(--sup)!important}
 html body .nav{gap:2px}
-html body .nav button{min-height:34px;padding:4px 10px!important;gap:10px;border-radius:var(--r-sm)!important;font-size:var(--fs-md);font-weight:400!important;color:var(--tx)!important;background:transparent}
+html body .nav button,html body .lateral-pe > button{height:32px;min-height:0;padding:0 10px!important;gap:10px;border-radius:var(--r-sm)!important;font-size:15px;font-weight:400!important;color:var(--tx)!important;background:transparent}
 html body .nav button:hover{background:var(--sup)!important}
 html body .nav button[aria-current="true"]{background:var(--sup-2)!important;font-weight:600!important}
 html body .nav button > svg:first-child,html body .lateral-pe button > svg:first-child{width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ac)!important;stroke-width:1.7}
 html body .nav button:hover > svg:first-child{transform:none}
 html body .nav .av{width:24px;height:24px;border-radius:50%!important;font-size:11px;box-shadow:none!important}
 html body .nav button[data-filtro="todos"] > .av{background:var(--sup)!important}
-html body .nav .qtd,html body .nav button[aria-current="true"] .qtd{color:var(--tx2)!important;font-weight:400!important;font-size:var(--fs-md)!important}
+html body .nav .qtd,html body .nav button[aria-current="true"] .qtd{color:var(--tx2)!important;font-weight:400!important;font-size:13px!important}
 html body .nav .qtd.alerta,html body .nav button[aria-current="true"] .qtd.alerta{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill)!important;background:var(--vermelho)!important;color:#fff!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;animation:none!important}
-html body .nav-rotulo,html body .nav .nav-rot-tg{font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important}
+html body .nav-rotulo,html body .nav .nav-rot-tg{height:auto;padding:6px 0 4px!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important}
 .nav-sep{background:var(--separador)!important;height:.5px!important}
 html body .sync{color:var(--tx2)}
 
