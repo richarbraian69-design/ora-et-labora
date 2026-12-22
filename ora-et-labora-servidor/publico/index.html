@@ -9617,10 +9617,10 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     /* onde o aviso fica: embaixo; por baixo do que abrir; no alto quando nasceu dentro de uma folha ou quando cobriria o campo em uso */
     window.oraAvisosLugar = function(){
       var p = document.querySelector('.mv-avisos'); if (!p) return;
-      var dentro = noAr.some(function(a){ return a.janela; }), campo = filaCampo(), r = campo && campo.getBoundingClientRect(), topo = celular() ? 128 : 84;
+      var dentro = noAr.some(function(a){ return a.janela; }), coberta = filaCoberta(), campo = !coberta && filaCampo(), r = campo && campo.getBoundingClientRect(), topo = celular() ? 128 : 84;
       p.classList.toggle('na-folha', dentro);
       p.classList.toggle('no-alto', !dentro && !!r && (r.top>topo || r.bottom<topo-60));
-      var parado = !dentro && filaCoberta();
+      var parado = !dentro && coberta;
       noAr.forEach(function(a){
         if (parado && a.timer){ clearTimeout(a.timer); a.timer = 0; a.resta = Math.max(1500, a.resta-(Date.now()-a.t0)); }
         else if (!parado && !a.timer) contarAviso(a);

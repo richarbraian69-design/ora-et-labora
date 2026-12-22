@@ -120,10 +120,10 @@ html :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
   html body .app.recolhido .principal{grid-column:2}
   /* espiando: abre por cima e a coluna reservada não muda (as folhas ficam acima) */
   html body{--mv-espia-z:16}
-  html body .app.mv-espia .lateral{width:287px;height:auto;margin:0;padding:12px 8px 0;background:var(--lat-fundo);border:0;border-right:.5px solid var(--separador);border-radius:0;box-shadow:8px 0 32px rgba(0,0,0,.18)}
+  html body #app.mv-espia .lateral{width:287px;height:auto;margin:0;padding:12px 8px 0;background:var(--lat-fundo);border:0;border-right:.5px solid var(--separador);border-radius:0;box-shadow:8px 0 32px rgba(0,0,0,.18)}
 }
-@media (min-width:861px) and (max-width:1080px){html body .app{grid-template-columns:252px minmax(0,1fr)}html body .app.mv-espia .lateral{width:252px}}
-@media (min-width:861px) and (prefers-color-scheme:dark){html body .app.mv-espia .lateral{box-shadow:8px 0 32px rgba(0,0,0,.5)}}
+@media (min-width:861px) and (max-width:1080px){html body .app{grid-template-columns:252px minmax(0,1fr)}html body #app.mv-espia .lateral{width:252px}}
+@media (min-width:861px) and (prefers-color-scheme:dark){html body #app.mv-espia .lateral{box-shadow:8px 0 32px rgba(0,0,0,.5)}}
 .marca-nome{font-size:20px;font-weight:700!important;letter-spacing:-.02em}
 html body .menu-recolher{width:32px;height:32px;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--ac-tx)!important}
 html body .menu-recolher:hover{background:var(--sup)!important}
@@ -674,7 +674,7 @@ html body .foco-btn.ligado{gap:6px;font-variant-numeric:tabular-nums}
 .foco-btn[data-estado="pausa"] .fr-anel .p{stroke:var(--tx3)}
 html body .foco-btn[data-estado="passou"]{color:var(--laranja-tx)!important}
 html body .foco-btn[data-estado="pausa"]{color:var(--tx2)!important}
-html body .foco-pill{left:12px;right:auto;bottom:auto;z-index:27;border-radius:var(--r-cartao)!important;padding:10px 10px 10px 14px;animation:pop .2s var(--mola);transform-origin:top right}
+html body .foco-pill{background:var(--painel)!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:var(--sombra-menu);left:12px;right:auto;bottom:auto;z-index:27;border-radius:var(--r-cartao)!important;padding:10px 10px 10px 14px;animation:pop .2s var(--mola);transform-origin:top right}
 html body .foco-pill::before{display:none!important}
 html body .foco-pill .icone-btn{width:44px;height:44px}
 @media (max-width:860px){
@@ -695,7 +695,7 @@ html body .ficha-topo h3 em{font:inherit}
 .ficha-b.forte{justify-self:end;min-height:36px;margin:4px 0;padding:0 18px;background:var(--btn);color:#fff;font-size:15px;font-weight:600;position:relative}
 .ficha-b.forte::before{content:"";position:absolute;inset:-4px 0}
 .ficha-b.forte:hover{background:var(--btn);filter:brightness(1.08)}
-.ficha-corpo{flex:1 1 auto;min-height:0;display:grid;align-content:start;gap:16px;padding:6px 16px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.ficha-corpo{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;align-content:start;gap:16px;padding:6px 16px calc(20px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 html body .ficha .campo{background:var(--folha-campo)!important;font-size:17px;min-height:44px}
 html body .ficha .ficha-tit{min-height:52px;padding:0 16px;border-radius:var(--r-lg)!important;font-weight:500}
 .ficha-grupo{border-radius:var(--r-lg);background:var(--folha-campo);overflow:hidden}
@@ -709,12 +709,12 @@ html body .ficha-grupo select.campo{appearance:none;-webkit-appearance:none;padd
 html body .ficha-grupo > .ux-scope{flex-wrap:nowrap;margin:0;padding:0 16px;background:transparent;border-radius:0;gap:10px;min-height:44px}
 .ficha-grupo .ux-scope small{margin-left:auto;font-size:13px;color:var(--tx2)}
 .ficha .f-mais{background:transparent}
-.ficha .f-mais[open]{display:grid;gap:16px}
+.ficha .f-mais[open]{display:block}
 .ficha .f-mais > summary{display:flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;color:var(--ac-tx);font-size:17px;cursor:pointer;list-style:none}
 .ficha .f-mais > summary::-webkit-details-marker{display:none}
 .ficha .f-mais > summary::after{content:"";width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
 .ficha .f-mais[open] > summary::after{margin-top:4px;transform:rotate(225deg)}
-.ficha .f-mais > :not(summary){margin-top:0}
+.ficha .f-mais > :not(summary) + :not(summary){margin-top:16px}
 .ficha .ficha-texto{display:grid;gap:6px;color:var(--tx2);font-size:13px}
 .ficha .ficha-texto > span{padding-left:16px}
 .ficha label.ficha-texto{padding-left:0;text-indent:16px}
@@ -796,8 +796,11 @@ html body #app .linha.leve .prazo-btn{min-height:24px;min-width:0;margin:0;paddi
 html body #app .linha.leve .prazo-chip{padding:0 9px;border-radius:var(--r-pill)}
 html body .linha.leve .prazo-btn .r-prazo{font-size:inherit}
 html body .linha.leve .r-resp{font-size:var(--fs-sm)}
-html body .linha.leve .r-nome{display:inline}
+html body #app .linha.leve .r-nome{display:inline}
 @media (min-width:861px){html body .card-menu{width:292px}html body .card-menu .cm-op button{padding:4px 8px}}
 
 /* a página traz data-theme="dark" fixo, mas quem manda no claro e escuro aqui é o sistema: a janela do kit segue o mesmo */
 @media (prefers-color-scheme:light){html:root[data-theme="dark"] body dialog.mv-janela{--mv-jan:#FFFFFF;box-shadow:0 24px 70px rgba(0,0,0,.28)}}
+html body .rotina-agora .ra-ag b{color:var(--laranja-tx)}
+html body .notas-tit .n{color:var(--laranja-tx)}
+html body .ev.prevista{opacity:1;border-color:var(--traco)}
