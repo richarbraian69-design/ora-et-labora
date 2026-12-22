@@ -138,6 +138,9 @@ const PAGINA = pagina();
 app.get('/', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('html').send(PAGINA); });
 /* Visual Apple (dez/2026): o sistema de design e a camada do Ora, ao lado da página */
 app.get(['/apple.css', '/ora-apple.css'], (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('css').sendFile(path.join(__dirname, 'publico', req.path.slice(1))); });
+/* Kit de movimento (22/12/2026): movimento.css e movimento.js do sistema Apple, ao lado da página */
+app.get('/movimento.css', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('css').sendFile(path.join(__dirname, 'publico', req.path.slice(1))); });
+app.get('/movimento.js', (req, res) => { res.set('Cache-Control', 'no-cache'); res.type('js').sendFile(path.join(__dirname, 'publico', req.path.slice(1))); });
 app.get('/saude', (req, res) => res.type('text').send('ok'));
 /* ---------- Páginas públicas exigidas pelo Google (tela de consentimento) ---------- */
 function paginaSimples(titulo, corpo) {

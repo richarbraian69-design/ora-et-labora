@@ -2198,6 +2198,8 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
 #od-pular{white-space:normal}
 </style>
 <link rel="stylesheet" href="ora-apple.css">
+<link rel="stylesheet" href="movimento.css">
+<script src="movimento.js"></script>
 
 <section class="abertura" id="abertura" aria-label="Abertura">
   <label class="ab-idioma" data-sem-tr><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M3 10h14M10 3c2 2.2 3 4.5 3 7s-1 4.8-3 7c-2-2.2-3-4.5-3-7s1-4.8 3-7z"/></svg><select id="ab-idioma" aria-label="Idioma / Language"><option value="pt">Português</option><option value="en">English</option><option value="es">Español</option><option value="la">Latina</option></select></label>
@@ -5086,11 +5088,13 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       (m.privada ? '' : '<button class="alca" type="button" draggable="true" data-alca="'+m.id+'" aria-label="Arrastar para outra missão" title="Arraste e solte sobre outra missão para torná-la sub-missão">'+ALCA+'</button>')+
       circ+
       (selecionando ? '<button class="sel-box'+(selecao[m.id]?' on':'')+'" type="button" data-sel="'+m.id+'" aria-pressed="'+!!selecao[m.id]+'" aria-label="'+L('Selecionar','Select','Seleccionar','Eligere')+': '+esc(m.titulo)+'">'+CHECK+'</button>' : '')+
-      '<div class="r-info">'+(atrasadaM ? '' : prazoM)+'<span class="r-resp">'+(m.privada ? (ehPrioridade(m) ? '<span class="st priv" title="'+L('Missão pessoal (só você vê)','Personal mission (only you see)','Misión personal','Missio privata')+'">'+I_CADEADO+'</span>' : '') : av(m.resp)+'<span class="r-nome">'+esc(String(p.nome||'').split(' ')[0])+'</span>')+'</span></div>'+
-      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo" data-ver-m="'+m.id+'" role="button" tabindex="0" aria-expanded="'+!!(descAbertas[m.id] && !ed)+'" title="'+L('Ver a missão','View the mission','Ver la misión','Missionem videre')+'">'+esc(m.titulo)+'</h4>'+(atrasadaM ? prazoM : '')+pilulas(m.tags)+ind+'</div>'+
+      '<div class="r-info">'+(atrasadaM ? '' : prazoM)+(m.privada ? '<span class="r-resp">'+(ehPrioridade(m) ? '<span class="st priv" title="'+L('Missão pessoal (só você vê)','Personal mission (only you see)','Misión personal','Missio privata')+'">'+I_CADEADO+'</span>' : '')+'</span>' : '<span class="r-resp" data-rapido="resp:'+m.id+'" role="button" tabindex="-1" title="'+esc(L('Trocar o responsável','Change owner','Cambiar responsable','Curatorem mutare'))+'">'+av(m.resp)+'<span class="r-nome">'+esc(String(p.nome||'').split(' ')[0])+'</span></span>')+
+        '</div>'+
+      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo" data-ver-m="'+m.id+'" role="button" tabindex="0" aria-expanded="'+!!(descAbertas[m.id] && !ed)+'" title="'+L('Ver a missão','View the mission','Ver la misión','Missionem videre')+'">'+esc(m.titulo)+'</h4>'+(atrasadaM ? prazoM : '')+pilulas(m.tags)+(m.feita ? '' : '<button class="r-peso" type="button" tabindex="-1" data-rapido="peso:'+m.id+'" title="'+esc(L('Trocar o peso','Change weight','Cambiar peso','Pondus mutare'))+'">'+esc(nomePeso(m.peso||'media'))+'</button>')+ind+'</div>'+
       status+'</div>'+
       '<div class="r-acoes'+(menuM===m.id?' aberto':'')+'">'+
         (usaTipos() && !m.feita ? '<button class="icone-btn prio-btn'+(ehPrioridade(m)?' on':'')+'" type="button" data-prioridade="'+m.id+'" aria-pressed="'+ehPrioridade(m)+'" aria-label="'+L('Prioridade','Priority','Prioridad','Praecipua')+': '+esc(m.titulo)+'" title="'+(ehPrioridade(m) ? L('Tirar das prioridades','Remove from priorities','Quitar de las prioridades','Removere') : L('Marcar como prioridade de hoje','Mark as today’s priority','Marcar como prioridad de hoy','Praecipuam facere'))+'">'+I_ESTRELA+'</button>' : '')+
+        '<button class="icone-btn" type="button" data-rapido="status:'+m.id+'" aria-label="'+L('Status','Status','Estado','Status')+': '+esc(m.titulo)+'" title="'+L('Status (S)','Status (S)','Estado (S)','Status (S)')+'">'+svgIcone('<circle cx="10" cy="10" r="6.5" stroke-dasharray="3 2.2"/><path d="M7.5 10.2l1.8 1.8 3.4-3.6"/>',1.6)+'</button>'+
         '<button class="icone-btn" type="button" data-editar-m="'+m.id+'" aria-label="Editar missão: '+esc(m.titulo)+'" title="'+L('Abrir e editar','Open and edit','Abrir y editar','Aperire et emendare')+'">'+I_EDITAR+'</button>'+
         '<button class="icone-btn" type="button" data-menu-m="'+m.id+'" aria-haspopup="menu" aria-expanded="'+(menuM===m.id)+'" aria-label="'+L('Mais ações','More actions','Más acciones','Plura')+': '+esc(m.titulo)+'" title="'+L('Mais ações','More actions','Más acciones','Plura')+'">'+I_MAIS+'</button>'+
         (menuM===m.id ? htmlMenuM(m) : '')+'</div>'+
@@ -9117,6 +9121,303 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   }
   ['idioma','ab-idioma','aj-idioma'].forEach(function(id){ var el = document.getElementById(id); if (el) el.addEventListener('change', function(){ mudarIdioma(el.value); }); });
   aplicarIdioma();
+  /* ---------- Kit de movimento (22/12/2026): movimento.js do sistema Apple, ligado às telas do Ora ----------
+     Só visual e interação: cada peça chama as mesmas funções que os botões de sempre já chamam. */
+  if (window.Mov) (function(){
+    var M = window.Mov, calmo = M.calmo;
+    var naoMac = function(){ return !(window.matchMedia && matchMedia('(min-width:861px) and (hover:hover) and (pointer:fine)').matches); };
+    var celular = function(){ return !!(window.matchMedia && matchMedia('(max-width:860px)').matches); };
+    var VISTAS_LISTA = ['hoje','todas','atrasadas','proximas','cumpridas','aprovar'];
+    var temVeu = function(){ return !!document.querySelector('.veu:not([hidden]), .qd-veu, .mv-busca:not([hidden])'); };
+    var digitando = function(t){ return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable]')); };
+
+    /* 12 · avisos empilhados: o avisar() de sempre, cada aviso com o seu Desfazer */
+    var ultimo = null;
+    avisar = function(txt, antes, fn){
+      var r = { antes: antes || null, fn: fn || null, tipo: 'm' }; ultimo = r;
+      toastAntes = r.antes; toastFn = r.fn; toastTipo = 'm'; toast.hidden = true;
+      M.aviso(txt, { duracao: (antes || fn) ? 8000 : 3500, acao: (antes || fn) ? { rotulo: L('Desfazer','Undo','Deshacer','Revocare'), fazer: function(){
+        if (r.fn){ var f = r.fn; r.fn = null; f(); return; }
+        if (r.antes){ if (r.tipo==='r') state.reunioes = JSON.parse(r.antes); else state.missoes = JSON.parse(r.antes); r.antes = null; salvar(); render(); }
+      } } : null });
+    };
+    avisarR = function(txt, antes){ avisar(txt, antes); if (ultimo) ultimo.tipo = 'r'; toastTipo = 'r'; };
+
+    /* 21 · número que troca: contadores da barra lateral e dos grupos */
+    var numAntes = {};
+    function trocarNumeros(sel, chave){
+      [].forEach.call(document.querySelectorAll(sel), function(el){
+        var k = chave(el), v = el.textContent.trim(); if (!k || !/^\d+$/.test(v)) return;
+        if (k in numAntes && numAntes[k]!==v){ el.dataset.mvNum = numAntes[k]; M.numero(el, v, { formato: String }); }
+        numAntes[k] = v;
+      });
+    }
+    var rNav = renderNav;
+    renderNav = function(){
+      rNav.apply(this, arguments);
+      trocarNumeros('#nav-vistas .qtd, #nav-tags .qtd', function(el){ var b = el.closest('button'); return b && ('n:'+(b.getAttribute('data-vista')||b.getAttribute('data-tagf')||'')); });
+    };
+
+    /* 6 · bolha da barra de abas (celular): a mesma bolha anda de uma aba para a outra */
+    var barraInf = document.getElementById('barra-inf'), bolha = null, bolhaAntes = null;
+    function porBolha(){
+      if (!bolha) return;
+      var at = barraInf.querySelector('[data-inf][aria-current="true"]');
+      if (bolha.parentNode!==barraInf) barraInf.prepend(bolha);
+      barraInf.classList.add('mv-com-bolha');
+      if (!at || !at.offsetWidth){ bolha.style.opacity = '0'; return; }
+      bolha.style.opacity = '';
+      var novo = { l: at.offsetLeft, w: at.offsetWidth };
+      if (bolhaAntes && (bolhaAntes.l!==novo.l || bolhaAntes.w!==novo.w) && !calmo()){
+        bolha.style.transition = 'none'; bolha.style.left = bolhaAntes.l+'px'; bolha.style.width = bolhaAntes.w+'px'; void bolha.offsetWidth; bolha.style.transition = '';
+        bolha.classList.add('anda'); setTimeout(function(){ bolha.classList.remove('anda'); }, 280);
+      }
+      bolha.style.left = novo.l+'px'; bolha.style.width = novo.w+'px'; bolhaAntes = novo;
+    }
+    var rBarra = renderBarraInf;
+    renderBarraInf = function(){ rBarra.apply(this, arguments); porBolha(); };
+    if (barraInf){
+      M.abas(barraInf, { ativa: '[aria-current="true"]' });
+      bolha = barraInf.querySelector('.mv-bolha');
+      /* "Menu" e "Novo" abrem janelas, não trocam de tela: a bolha fica onde estava */
+      barraInf.addEventListener('click', function(e){ if (e.target.closest('[data-inf="novo"], [data-inf="missoes"]')) setTimeout(function(){ renderBarraInf(); }, 0); });
+      window.addEventListener('resize', function(){ bolhaAntes = null; porBolha(); });
+    }
+
+    /* 7 · abas com fundo que segue o mouse (Mac): Hoje, Agenda e Aprovações */
+    var abasMac = document.createElement('nav');
+    abasMac.className = 'mv-abas-ora'; abasMac.setAttribute('aria-label', L('Telas principais','Main screens','Pantallas principales','Paginae'));
+    abasMac.setAttribute('data-sem-tr', '');
+    abasMac.innerHTML = [['hoje', L('Hoje','Today','Hoy','Hodie')], ['agenda', L('Agenda','Calendar','Agenda','Fasti')], ['aprovar', L('Aprovações','Approvals','Aprobaciones','Probationes')]]
+      .map(function(x){ return '<button type="button" data-mv-aba="'+x[0]+'">'+esc(x[1])+'</button>'; }).join('');
+    abasMac.style.display = 'none';
+    var vistaEl = document.querySelector('.vista'); vistaEl.insertBefore(abasMac, vistaEl.firstChild);
+    M.abasMouse(abasMac, { aoTrocar: function(b){ var v = b.getAttribute('data-mv-aba'); if (v===vista) return; vista = v; render(); window.scrollTo(0,0); } });
+    function pintarAbasMac(){
+      var mostra = !naoMac() && ['hoje','agenda','aprovar'].indexOf(vista)>=0;
+      abasMac.style.display = mostra ? '' : 'none'; if (!mostra) return;
+      var on = null;
+      [].forEach.call(abasMac.querySelectorAll('[data-mv-aba]'), function(b){ var a = b.getAttribute('data-mv-aba')===vista; b.classList.toggle('on', a); if (a){ on = b; b.setAttribute('aria-current','page'); } else b.removeAttribute('aria-current'); });
+      var q = qtdNav.aprovar, ba = abasMac.querySelector('[data-mv-aba="aprovar"]');
+      ba.setAttribute('data-n', q ? String(q) : '');
+      var fio = abasMac.querySelector('.mv-fio'); if (fio && on){ fio.style.left = on.offsetLeft+'px'; fio.style.width = on.offsetWidth+'px'; }
+    }
+
+    /* 5 · título grande que encolhe (celular): some no topo e volta pequeno na barra de vidro */
+    var titulos = [];
+    function tituloQueEncolhe(sel, vistas){
+      var t = document.querySelector(sel); if (!t) return;
+      var mini = document.createElement('div'); mini.className = 'mv-mini'; mini.setAttribute('aria-hidden','true'); mini.innerHTML = '<span></span>';
+      document.body.appendChild(mini);
+      var ativo = function(){ return celular() && vistas.indexOf(vista)>=0 && !t.closest('[hidden]') && !document.documentElement.classList.contains('mv-tela-aberta'); };
+      var rol = {
+        addEventListener: function(ev, f, o){ window.addEventListener(ev, f, o); },
+        get scrollTop(){
+          if (!ativo()) return 0;
+          var r = t.getBoundingClientRect(), y = parseFloat(t.style.transform && t.style.transform.split('translateY(')[1]) || 0;
+          mini.firstChild.textContent = (t.querySelector('span') || t).textContent;
+          return Math.max(0, 92 - (r.bottom - y));
+        }
+      };
+      titulos.push(M.tituloGrande({ titulo: t, nav: mini, rolagem: rol, distancia: 40 }));
+    }
+    tituloQueEncolhe('#rotulo-vista', VISTAS_LISTA);
+    tituloQueEncolhe('#ag-mes', ['agenda']);
+    window.addEventListener('resize', function(){ titulos.forEach(function(x){ x.atualiza(); }); });
+
+    /* 8 · busca estilo Spotlight (⌘K): missões, reuniões e clientes que a tela já tem */
+    var pesca = M.busca({ atalho: null, max: 10, dica: L('Buscar missões, reuniões e clientes','Search missions, meetings and clients','Buscar misiones, reuniones y clientes','Quaerere'),
+      buscar: function(q){
+        var n = norm(q); if (!n) return [];
+        var tem = function(t){ return norm(t).indexOf(n)>=0; }, res = [];
+        state.missoes.filter(function(m){ return (!m.privada || m.dono===eu) && !ehNota(m) && (tem(m.titulo) || tem((m.tags||[]).map(function(id){ var x = tagPorId(id); return x ? x.nome : ''; }).join(' '))); })
+          .sort(function(a,b){ return (a.feita?1:0)-(b.feita?1:0) || String(a.data||'9').localeCompare(String(b.data||'9')); })
+          .forEach(function(m){ res.push({ tipo:'m', id:m.id, titulo:m.titulo, detalhe:L('Missão','Mission','Misión','Missio')+' · '+(m.privada ? L('pessoal','personal','personal','privata') : String(pessoa(m.resp).nome||'').split(' ')[0])+' · '+(m.feita ? L('cumprida','done','cumplida','perfecta') : (m.data ? dataCurta(m.data) : L('sem data','no date','sin fecha','sine die'))) }); });
+        state.reunioes.filter(function(r){ return tem(r.titulo) || tem(r.descricao||''); }).sort(function(a,b){ return (a.data<hoje?1:0)-(b.data<hoje?1:0) || String(a.data).localeCompare(String(b.data)); })
+          .forEach(function(r){ res.push({ tipo:'r', id:r.id, titulo:r.titulo, detalhe:L('Reunião','Meeting','Reunión','Conventus')+' · '+dataCurta(r.data)+' · '+(r.inicio||'') }); });
+        state.tags.filter(function(t){ return tem(t.nome); }).forEach(function(t){
+          var nm = state.missoes.filter(function(m){ return !m.privada && !m.feita && temTag(m, t.id); }).length;
+          res.push({ tipo:'c', id:t.id, titulo:nomeCli(t.nome), detalhe:L('Cliente','Client','Cliente','Cliens')+' · '+plural(nm, 'missão', 'missões') });
+        });
+        var peso = function(x){ return norm(x.titulo).indexOf(n)===0 ? 0 : 1; };
+        return res.sort(function(a,b){ return peso(a)-peso(b); });
+      },
+      abrir: function(it){
+        if (it.tipo==='c'){ filtroTag = it.id; filtro = 'todos'; vista = 'todas'; render(); window.scrollTo(0,0); return; }
+        if (it.tipo==='r'){ vista = 'agenda'; render(); abrirReuniao(it.id); return; }
+        var m = achar(it.id); if (!m) return;
+        vista = m.privada ? 'pessoal' : m.feita ? 'cumpridas' : 'todas'; filtro = 'todos'; filtroTag = null;
+        busca = ''; var bi = document.getElementById('busca'); if (bi) bi.value = '';
+        editandoMissao = m.id; rascunho = null; menuM = null; cartaoPend = { id: m.id, rect: null };
+        render();
+        var row = document.querySelector('#app section:not([hidden]) .linha[data-id="'+m.id+'"]');
+        if (row && !celular()) row.scrollIntoView({ block: 'center', behavior: calmo() ? 'auto' : 'smooth' });
+      }
+    });
+    var caixaBusca = document.querySelector('.mv-busca');
+    function alternarBusca(){ if (app.hidden) return; if (caixaBusca && !caixaBusca.hidden) pesca.fechar(); else pesca.abrir(); }
+    document.addEventListener('keydown', function(e){ if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && String(e.key).toLowerCase()==='k'){ e.preventDefault(); alternarBusca(); } });
+    var btBusca = document.createElement('button');
+    btBusca.type = 'button'; btBusca.className = 'btn btn-claro mv-buscar'; btBusca.id = 'mv-buscar';
+    btBusca.title = L('Buscar (⌘K)','Search (⌘K)','Buscar (⌘K)','Quaerere (⌘K)'); btBusca.setAttribute('aria-label', L('Buscar missões, reuniões e clientes','Search','Buscar','Quaerere'));
+    btBusca.innerHTML = svgIcone('<circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/>', 1.8)+'<kbd>⌘K</kbd>';
+    btBusca.addEventListener('click', alternarBusca);
+    var topoAcoes = document.querySelector('.topo-acoes'); if (topoAcoes) topoAcoes.insertBefore(btBusca, topoAcoes.firstChild);
+
+    /* 13 · menu suspenso rápido: status, responsável e peso, com clique ou número */
+    var rapidos = [], focoDepois = null;
+    function itemMenu(v, txt, atual){ return '<button type="button" data-v="'+esc(v)+'"'+(atual?' class="atual" aria-current="true"':'')+'><span class="mv-r-ck" aria-hidden="true">'+(atual?'✓':'')+'</span><span>'+esc(txt)+'</span></button>'; }
+    function opcoesRapido(tipo, m){
+      if (tipo==='resp') return state.equipe.filter(function(p){ return p.nome; }).map(function(p){ return itemMenu(p.id, p.nome+(p.id===eu ? ' ('+L('você','you','tú','tu')+')' : ''), p.id===m.resp); }).join('');
+      if (tipo==='peso') return ['minima','leve','media','ardua','heroica'].map(function(k){ return itemMenu(k, nomePeso(k)+' · '+PESOS[k].xp+' XP', (m.peso||'media')===k); }).join('');
+      var h = '', est = precisaAprovacao(m) && m.aprov ? m.aprov.estado : '';
+      if (m.feita){ if (podeReabrir(m)) h += itemMenu('reabrir', L('Voltar a fazer','Mark as not done','Volver a hacer','Iterum facere')); }
+      else if (est==='aguardando'){ if (m.aprovador===eu) h += itemMenu('cumprir', L('Aprovar','Approve','Aprobar','Probare')); }
+      else h += itemMenu('cumprir', precisaAprovacao(m) && m.aprovador!==eu ? L('Concluir e enviar para aprovação','Finish and send for approval','Concluir y enviar a aprobación','Perficere et mittere') : L('Cumprir','Complete','Cumplir','Perficere'));
+      if (!m.feita && usaTipos()) h += itemMenu('prio', ehPrioridade(m) ? L('Tirar das prioridades','Remove from priorities','Quitar de las prioridades','Removere') : L('Prioridade de hoje','Today’s priority','Prioridad de hoy','Praecipua hodie'), ehPrioridade(m));
+      if (!m.feita) h += itemMenu('data', L('Mudar a data…','Change the date…','Cambiar la fecha…','Diem mutare…'));
+      return h;
+    }
+    function escolherRapido(tipo, id, v){
+      var m = achar(id); if (!m) return;
+      var antes = JSON.stringify(state.missoes), row = document.querySelector('.linha[data-id="'+id+'"]');
+      focoDepois = row && row.classList.contains('mv-ativo') ? id : null;
+      if (tipo==='resp'){
+        if (m.privada || m.resp===v) return;
+        registrar(m, 'passou de '+pessoa(m.resp).nome+' para '+pessoa(v).nome); m.resp = v; if (m.aprovador===v) m.aprovador = null;
+        salvar(); render(); avisar(L('Responsável de “'+m.titulo+'”: ','Owner of “'+m.titulo+'”: ','Responsable de “'+m.titulo+'”: ','Curator: ')+pessoa(v).nome+'.', antes); return;
+      }
+      if (tipo==='peso'){
+        if ((m.peso||'media')===v) return;
+        registrar(m, 'mudou o peso para '+nomePeso(v)); m.peso = v;
+        salvar(); render(); avisar(L('Peso de “'+m.titulo+'”: ','Weight of “'+m.titulo+'”: ','Peso de “'+m.titulo+'”: ','Pondus: ')+nomePeso(v)+'.', antes); return;
+      }
+      if (v==='cumprir') cumprir(id);
+      else if (v==='reabrir') reabrir(id);
+      else if (v==='prio') alternarPrioridade([id]);
+      else if (v==='data'){ var bd = row && row.querySelector('[data-mudar-data]'); if (bd) bd.click(); }
+    }
+    function abrirRapido(bt){
+      var p = bt.getAttribute('data-rapido'), i = p.indexOf(':'), tipo = p.slice(0, i), id = p.slice(i+1), m = achar(id); if (!m) return;
+      rapidos = rapidos.filter(function(c){ if (c.bt.isConnected) return true; c.cx.remove(); return false; });
+      if (rapidos.some(function(c){ return c.bt===bt; })) return; /* já ligado: o próprio kit abre e fecha */
+      var cx = document.createElement('div'); cx.className = 'mv-menu-ora'; cx.setAttribute('data-sem-tr','');
+      cx.setAttribute('aria-label', tipo==='resp' ? L('Responsável','Owner','Responsable','Curator') : tipo==='peso' ? L('Peso','Weight','Peso','Pondus') : L('Status','Status','Estado','Status'));
+      cx.innerHTML = opcoesRapido(tipo, m); if (!cx.innerHTML) return;
+      document.body.appendChild(cx);
+      var h = M.menu(bt, cx, { aoEscolher: function(it){ escolherRapido(tipo, id, it.getAttribute('data-v')); } });
+      rapidos.push({ bt: bt, cx: cx }); h.abrir();
+    }
+    document.addEventListener('click', function(e){
+      var bt = e.target.closest && e.target.closest('[data-rapido]'); if (!bt || selecionando) return;
+      e.preventDefault(); abrirRapido(bt);
+    });
+
+    /* 3 · lista densa com teclado (Mac): J/K e setas andam, Enter abre, X cumpre, S/R/P menus rápidos */
+    var listaTec = null, ativoId = null;
+    function linhas(){ return [].slice.call(listaEl.querySelectorAll('.linha[data-id]')); }
+    function abrirLinha(row){
+      var a = document.activeElement;
+      if (a && a!==row && row.contains(a)){ a.click(); return; }
+      var b = row.querySelector('[data-editar-m]:not([data-foco])'); if (b) b.click();
+    }
+    if (!naoMac()){
+      listaEl.classList.add('mv-densa');
+      listaTec = M.lista(listaEl, { seletor: '.linha[data-id]', aoAbrir: function(row){ if (row) abrirLinha(row); } });
+      listaEl.addEventListener('focusin', function(e){ var r = e.target.closest('.linha[data-id]'); if (r && e.target===r) ativoId = r.getAttribute('data-id'); });
+      listaEl.addEventListener('keydown', function(e){
+        if (digitando(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
+        var row = e.target.closest('.linha[data-id]'); if (!row) return;
+        var k = String(e.key).toLowerCase(), alvo = null;
+        if (k==='x') alvo = row.querySelector('[data-cumprir], [data-reabrir], [data-aprovar]');
+        else if (k==='s') alvo = row.querySelector('[data-rapido^="status:"]');
+        else if (k==='r') alvo = row.querySelector('[data-rapido^="resp:"]');
+        else if (k==='p') alvo = row.querySelector('[data-rapido^="peso:"]');
+        else return;
+        e.preventDefault(); ativoId = row.getAttribute('data-id'); focoDepois = ativoId;
+        if (alvo) alvo.click();
+      });
+      /* com nada em foco, J ou K entram na lista */
+      document.addEventListener('keydown', function(e){
+        if (VISTAS_LISTA.indexOf(vista)<0 || app.hidden || temVeu() || e.metaKey || e.ctrlKey || e.altKey) return;
+        var a = document.activeElement; if (a && a!==document.body && a!==document.documentElement) return;
+        if (e.key!=='j' && e.key!=='k' && e.key!=='J' && e.key!=='K') return;
+        var l = linhas(); if (!l.length) return;
+        e.preventDefault(); var i = Math.max(0, l.map(function(r){ return r.getAttribute('data-id'); }).indexOf(ativoId)); listaTec.ir(i, true);
+      });
+    }
+
+    /* 14 · cartão que vira tela: a missão cresce do lugar da linha até ocupar a tela (celular) ou abre no lugar (Mac) */
+    var cartaoPend = null;
+    document.addEventListener('click', function(e){
+      var b = e.target.closest && e.target.closest('[data-editar-m]'); if (!b || selecionando) return;
+      var id = b.getAttribute('data-editar-m'); if (editandoMissao===id) return;
+      var row = b.closest('.linha[data-id]') || document.querySelector('#app section:not([hidden]) .linha[data-id="'+id+'"]');
+      cartaoPend = { id: id, rect: row ? row.getBoundingClientRect() : null, h: row ? row.offsetHeight : 0 };
+    }, true);
+    function animarCartao(){
+      var pend = cartaoPend; cartaoPend = null;
+      var abertos = document.querySelectorAll('#app .linha.editando');
+      document.documentElement.classList.toggle('mv-tela-aberta', celular() && abertos.length>0);
+      [].forEach.call(abertos, function(row){
+        if (!row.querySelector('.mv-voltar')){
+          var v = document.createElement('button'); v.type = 'button'; v.className = 'mv-voltar'; v.setAttribute('data-m-cancelar','');
+          v.innerHTML = svgIcone('<path d="M12.5 4.5L7 10l5.5 5.5"/>', 2)+'<span>'+L('Voltar','Back','Volver','Redire')+'</span>';
+          row.insertBefore(v, row.firstChild);
+        }
+      });
+      if (!pend || editandoMissao!==pend.id || calmo()) return;
+      var row = document.querySelector('#app section:not([hidden]) .linha.editando[data-id="'+pend.id+'"]'); if (!row || !row.animate) return;
+      var painel = row.querySelector('.m-painel'), mola = 'cubic-bezier(.2,.9,.25,1.04)';
+      if (celular()){
+        var r = pend.rect || { top: innerHeight*.3, left: 16, right: innerWidth-16, bottom: innerHeight*.3+64 };
+        row.animate([{ clipPath: 'inset('+Math.max(0,r.top)+'px '+Math.max(0,innerWidth-r.right)+'px '+Math.max(0,innerHeight-r.bottom)+'px '+Math.max(0,r.left)+'px round 20px)' }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 480, easing: mola });
+        if (painel) painel.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 320, delay: 160, easing: 'ease-out', fill: 'backwards' });
+      } else {
+        var cresce = Math.max(0, row.offsetHeight - (pend.h || 0));
+        if (cresce) row.animate([{ clipPath: 'inset(0px 0px '+cresce+'px 0px round 12px)' }, { clipPath: 'inset(0px 0px 0px 0px round 12px)' }], { duration: 420, easing: mola });
+        if (painel) painel.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.985)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
+      }
+    }
+
+    /* depois de cada desenho da lista: teclado, números dos grupos e o cartão */
+    var rLista = renderLista;
+    renderLista = function(){
+      var a = document.activeElement, tinhaFoco = !!(a && listaEl.contains(a) && a.classList.contains('linha'));
+      rLista.apply(this, arguments);
+      trocarNumeros('#lista .grupo-rot .n', function(el){ var g = el.closest('.grupo'); return g && ('g:'+vista+':'+g.getAttribute('data-grupo-sec')); });
+      if (listaTec){
+        var l = linhas(), ids = l.map(function(r){ return r.getAttribute('data-id'); }), i = ids.indexOf(focoDepois || ativoId);
+        if (l.length){
+          var foca = (tinhaFoco || focoDepois) && !temVeu() && !editandoMissao && i>=0 && (!document.activeElement || document.activeElement===document.body);
+          listaTec.ir(i>=0 ? i : 0, !!foca);
+          if (i<0) l[0].classList.remove('mv-ativo');
+        }
+        focoDepois = null;
+      }
+      animarCartao();
+    };
+    var rPessoal = renderPessoal;
+    renderPessoal = function(){ rPessoal.apply(this, arguments); animarCartao(); };
+
+    /* 20 · cartão que inclina: só no santo do dia */
+    var rSanto = abrirSantoDia;
+    abrirSantoDia = function(){
+      rSanto.apply(this, arguments);
+      var c = document.querySelector('#veu-santo:not([hidden]) .sd-cartao');
+      if (c && !c.classList.contains('mv-inclina')) M.inclinar(c, { graus: 5 });
+    };
+
+    var rRender = render;
+    render = function(){
+      rRender.apply(this, arguments);
+      [].forEach.call(document.querySelectorAll('.nav .qtd.mv-num.mudou'), function(el){ el.classList.remove('mudou'); });
+      pintarAbasMac();
+      if (vista!=='pessoal' && VISTAS_LISTA.indexOf(vista)<0) animarCartao();
+      titulos.forEach(function(x){ x.atualiza(); });
+    };
+  })();
+
   function iniciarApp(){
     var lt = liturgia(hoje);
     if (lt.fes && lt.fes.autor){ for (var i=0;i<CIT_TRABALHO.length;i++) if (CIT_TRABALHO[i][1].indexOf(lt.fes.autor)>=0){ idxCit = i; break; } }

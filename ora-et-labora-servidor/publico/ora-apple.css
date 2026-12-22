@@ -305,3 +305,80 @@ html body .cartao .campo,html body .m-painel .campo,html body .graca .campo{back
 html body .cartao .campo:focus{background:var(--folha-campo)!important}
 /* comentário de entrega: citação neutra, com a faixa em índigo */
 html body .coment-entrega{background:var(--fundo-agrupado-3)!important;border-left-color:var(--ac)!important;border-radius:0 var(--r-sm) var(--r-sm) 0!important}
+
+/* ---------- 12. Kit de movimento (22/12/2026): movimento.css + movimento.js do sistema Apple ----------
+   A ligação está no fim do script do index.html ("Kit de movimento"). Aqui só o encaixe no Ora. */
+:root{--mv-avisos-baixo:calc(20px + env(safe-area-inset-bottom,0px))}
+@media (max-width:860px){:root{--mv-avisos-baixo:calc(96px + env(safe-area-inset-bottom,0px))}}
+html body .toast{display:none!important}
+
+/* 13 · menu rápido: responsável e peso na própria linha, status nas ações */
+html body .r-resp[data-rapido]{cursor:pointer;border-radius:var(--r-pill);padding:2px 6px 2px 2px;margin-left:-2px;transition:background .15s}
+html body .r-resp[data-rapido]:hover{background:var(--sup)}
+html body .r-peso{border:0;background:transparent;color:var(--tx3);font:inherit;font-size:12px;padding:2px 8px;border-radius:var(--r-pill);cursor:pointer;min-height:24px;transition:background .15s,color .15s}
+html body .r-peso:hover{background:var(--sup);color:var(--tx2)}
+.mv-menu-ora{min-width:230px}
+.mv-menu-ora [role=menuitem]{background:transparent;border:0;font:inherit;font-size:var(--fs-base);cursor:pointer;color:var(--tx)}
+.mv-menu-ora .mv-r-ck{flex:none;width:16px;color:var(--ac);font-weight:700;text-align:center}
+.mv-menu-ora .atual{font-weight:600}
+.mv-menu-ora .mv-kbd{margin-left:auto}
+@media (max-width:860px){.mv-menu-ora .mv-kbd{display:none}}
+
+/* 3 · lista densa no Mac (o celular continua com as linhas grandes) */
+@media (min-width:861px){
+  html body #lista.mv-densa .linha{min-height:36px;padding-top:5px;padding-bottom:5px}
+  html body #lista.mv-densa .linha.mv-ativo{background:var(--ac-suave)!important}
+  html body #lista.mv-densa .linha.mv-ativo:focus-visible{outline:0!important;box-shadow:inset 3px 0 0 var(--ac)!important}
+}
+
+/* 7 · abas de texto com fundo que segue o mouse (só no Mac) */
+.mv-abas-ora{gap:2px;margin:-6px 0 -4px;align-self:start;justify-self:start}
+.mv-abas-ora > button{border:0;background:transparent;font:inherit;font-size:var(--fs-md);font-weight:500;cursor:pointer;min-height:36px!important;padding:0 12px!important;color:var(--tx2)!important}
+.mv-abas-ora > button.on{color:var(--tx)!important;font-weight:600}
+.mv-abas-ora > button[data-n]:not([data-n=""])::after{content:attr(data-n);display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:var(--r-pill);background:var(--vermelho);color:#fff;font-size:11px;font-weight:600}
+.mv-abas-ora .mv-hv{top:4px;bottom:4px;background:var(--sup)}
+.mv-abas-ora .mv-fio{background:var(--ac)}
+@media (max-width:860px){.mv-abas-ora{display:none!important}}
+
+/* 6 · bolha da barra de abas do celular: a pílula anda em vez de pular */
+@media (max-width:860px){
+  html body .barra-inf .mv-bolha{background:var(--sup-2);top:4px;bottom:4px}
+  html body .barra-inf.mv-com-bolha button[aria-current="true"]{background:transparent!important}
+}
+@media (min-width:861px){html body .barra-inf .mv-bolha{display:none}}
+
+/* 5 · título grande que encolhe: a barrinha de vidro com o título pequeno (só no celular) */
+.mv-mini{position:fixed;left:0;right:0;top:0;z-index:24;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);display:flex;align-items:center;justify-content:center;
+  background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border-bottom:.5px solid var(--separador);opacity:0;pointer-events:none;transition:opacity .2s ease}
+.mv-mini span{font-size:17px;font-weight:600;color:var(--tx);max-width:70vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transform:translateY(4px);transition:transform .3s var(--mola)}
+.mv-mini.encolhida{opacity:1}
+.mv-mini.encolhida span{transform:none}
+@media (min-width:861px){.mv-mini{display:none}}
+html.mv-tela-aberta .mv-mini{display:none}
+
+/* 8 · busca (⌘K) */
+html body .mv-buscar{gap:8px}
+html body .mv-buscar svg{width:18px;height:18px}
+html body .mv-buscar kbd{font:inherit;font-size:12px;color:var(--tx2);background:var(--painel);border-radius:6px;padding:1px 6px}
+@media (max-width:860px){html body .mv-buscar{min-width:44px;min-height:44px;padding:0!important;justify-content:center}html body .mv-buscar kbd{display:none}}
+.mv-busca-item span{color:var(--tx)}
+
+/* 14 · cartão que vira tela: no celular a missão aberta ocupa a tela, com Voltar no topo */
+.mv-voltar{display:none}
+@media (max-width:860px){
+  html.mv-tela-aberta{overflow:hidden}
+  html.mv-tela-aberta .barra-inf,html.mv-tela-aberta .inf-pop{display:none!important}
+  html body #app .linha.editando{position:fixed!important;inset:0;z-index:19;margin:0!important;border-radius:0!important;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    background:var(--fundo)!important;box-shadow:none!important;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))!important;align-content:start}
+  html body #app .linha.editando::before{display:none!important}
+  html body #app .linha.editando > .mv-voltar{display:flex;align-items:center;gap:2px;position:fixed;top:0;left:0;right:0;z-index:2;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0 6px;border:0;border-bottom:.5px solid var(--separador);border-radius:0;
+    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);color:var(--ac);font:inherit;font-size:17px;cursor:pointer;justify-content:flex-start}
+  html body #app .linha.editando{scroll-padding-top:72px}
+  html body #app .linha.editando > .r-extra{grid-column:1/-1}
+  html body #app .linha.editando > .mv-voltar svg{width:22px;height:22px}
+}
+html body .mv-busca [role=dialog] .mv-busca-campo input:focus,html body .mv-busca [role=dialog] .mv-busca-campo input:focus-visible{outline:none!important;box-shadow:none!important}
+html body .r-linha-tit .r-peso{background:var(--sup);color:var(--tx2)}
+html body .r-linha-tit .r-peso:hover{background:var(--sup-2);color:var(--tx)}
+html body button.mv-aviso-acao{border:0;cursor:pointer}
+html.mv-tela-aberta{--mv-avisos-baixo:calc(20px + env(safe-area-inset-bottom,0px))}

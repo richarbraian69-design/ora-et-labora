@@ -1,0 +1,189 @@
+/* movimento.css · kit de movimento dos apps do Richar (JARVIS, Celeiro, Ora, Scriptorium).
+   Linkar DEPOIS do apple.css (usa as cores, fontes e a --mola dele). Cada peça é chamada pelo
+   movimento.js; nada aqui anima sozinho sem a classe que o JS põe. Ver LEIA-ME.md. */
+
+/* ---------- 19 · mola padrão ---------- */
+:root{--mola-dur:.5s;--mola-dur-curta:.3s;--mv-rapido:.12s;--mv-veu:rgba(0,0,0,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]){--mv-veu:rgba(0,0,0,.4)}}
+:root[data-tema="escuro"]{--mv-veu:rgba(0,0,0,.4)}
+@property --mv-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes mv-fade{from{opacity:0}}
+
+/* ---------- 1 · entrada em cascata ---------- */
+@keyframes mv-surge{from{opacity:0;transform:translateY(12px) scale(.92)}}
+.mv-surge{animation:mv-surge var(--mola-dur) var(--mola) both;animation-delay:calc(min(var(--mv-i,0),12) * var(--mv-passo,50ms))}
+
+/* ---------- 21 · número que troca de dígito ---------- */
+.mv-num{position:relative;display:inline-flex;font-variant-numeric:tabular-nums;white-space:pre}
+.mv-dig{position:relative;display:inline-block}
+.mv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.mv-dig>span{display:inline-block}
+.mv-dig>.mv-entra{animation:mv-dig-entra var(--mola-dur) var(--mola) both}
+.mv-dig>.mv-sai{position:absolute;left:0;top:0;animation:mv-dig-sai .4s var(--saida) both}
+@keyframes mv-dig-entra{from{transform:translateY(60%);opacity:0;filter:blur(6px)}}
+@keyframes mv-dig-sai{to{transform:translateY(-60%);opacity:0;filter:blur(6px)}}
+
+/* ---------- 12 · avisos empilhados ---------- */
+.mv-avisos{position:fixed;left:50%;bottom:var(--mv-avisos-baixo,calc(16px + env(safe-area-inset-bottom)));width:min(360px,calc(100vw - 32px));height:0;transform:translateX(-50%);z-index:95;transition:height var(--t-medio) var(--saida)}
+.mv-aviso{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 16px;border-radius:18px;background:var(--fundo-agrupado-2);border:.5px solid var(--separador);box-shadow:var(--vidro-sombra);transform-origin:50% 100%;transition:transform .4s cubic-bezier(.21,1.02,.73,1),opacity .4s}
+.mv-aviso-txt{flex:1;min-width:0}
+.mv-aviso b{display:block;font-size:15px;line-height:20px;font-weight:600}
+.mv-aviso-txt span{display:block;font-size:13px;line-height:18px;color:var(--texto-2)}
+button.mv-aviso-acao{flex:none;height:44px;padding:0 16px;border-radius:var(--r-pilula);background:var(--preench-3);color:var(--destaque);font-size:15px;font-weight:600}
+
+/* ---------- 13 · menu suspenso rápido ---------- */
+.mv-menu{position:fixed;z-index:80;min-width:220px;padding:6px;border-radius:16px;background:var(--material);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);box-shadow:var(--vidro-sombra);transform:scale(.96);opacity:0;transition:transform var(--mv-rapido) ease-out,opacity var(--mv-rapido) ease-out}
+.mv-menu.on{transform:none;opacity:1}
+.mv-menu [role=menuitem]{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:10px;font-size:17px;text-align:left;color:var(--texto)}
+.mv-menu [role=menuitem]:hover,.mv-menu [role=menuitem]:focus{background:var(--preench-3);outline:none}
+.mv-kbd{margin-left:auto;font:13px var(--fonte-mono);color:var(--texto-2)}
+
+/* ---------- 14 · cartão que vira tela ---------- */
+.mv-cartao{cursor:pointer}
+.mv-cartao.mv-anda{transition:left var(--mola-dur) var(--mola-firme),top var(--mola-dur) var(--mola-firme),width var(--mola-dur) var(--mola-firme),height var(--mola-dur) var(--mola-firme),border-radius var(--mola-dur) var(--mola-firme)}
+.mv-cartao.aberto{cursor:default;overflow:auto;overscroll-behavior:contain}
+.mv-cartao .mv-detalhe{display:none}
+.mv-cartao.aberto .mv-detalhe{display:block;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s var(--saida)}
+.mv-cartao.aberto .mv-detalhe.mostra{opacity:1;transform:none}
+
+/* ---------- 8 · busca estilo Spotlight ---------- */
+.mv-busca{position:fixed;inset:0;z-index:96;display:flex;justify-content:center;align-items:flex-start;padding:max(12px,14vh) 16px 16px;background:var(--mv-veu);opacity:0;transition:opacity .2s}
+.mv-busca.on{opacity:1}
+.mv-busca-caixa{width:min(640px,100%);transform:scale(.97);transition:transform .35s var(--mola)}
+.mv-busca.on .mv-busca-caixa{transform:none}
+.mv-busca-campo{display:flex;align-items:center;gap:10px;height:56px;padding:0 16px;border-radius:18px}
+.mv-busca-campo svg{width:20px;height:20px;flex:none;fill:none;stroke:var(--texto-2);stroke-width:2;stroke-linecap:round}
+.mv-busca-campo input{flex:1;min-width:0;height:100%;border:0;background:none;outline:none;font-size:22px;letter-spacing:-.02em}
+.mv-busca-campo input::-webkit-search-cancel-button{display:none}
+.mv-busca-res{margin-top:8px;padding:6px;border-radius:18px;opacity:0;transform:translateY(-8px);pointer-events:none;transition:opacity .25s,transform var(--mola-dur) var(--mola)}
+.mv-busca-res.on{opacity:1;transform:none;pointer-events:auto}
+.mv-busca-item{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:12px;font-size:15px;cursor:pointer}
+.mv-busca-item small{flex:none;font-size:13px;color:var(--texto-2)}
+.mv-busca-item.sel{background:var(--destaque);color:#fff}
+.mv-busca-item.sel small{color:rgba(255,255,255,.8)}
+.mv-busca-vazio{padding:12px;font-size:15px;color:var(--texto-2)}
+
+/* ---------- 10 · copiar que vira check ---------- */
+.mv-copiar{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px}
+.mv-ico{display:inline-grid}
+.mv-ico svg{grid-area:1/1;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s var(--mola),opacity .2s}
+.mv-ico .mv-ico-b{stroke:var(--verde);stroke-width:2;transform:scale(0);opacity:0}
+.mv-copiar.ok .mv-ico-a{transform:scale(.3);opacity:0}
+.mv-copiar.ok .mv-ico-b{transform:scale(1);opacity:1}
+
+/* ---------- 6 · bolha da barra de abas que estica ---------- */
+.mv-bolha{position:absolute;top:4px;bottom:4px;left:0;border-radius:var(--r-pilula);background:var(--preench-3);transition:left .6s var(--mola),width .6s var(--mola),transform .28s var(--saida)}
+.mv-bolha.anda{transform:scale(1.15,1.08)}
+.mv-bolha~*{position:relative;z-index:1}
+
+/* ---------- 7 · fundo que segue o mouse nas abas ---------- */
+.mv-abas-mouse{position:relative;display:flex}
+.mv-abas-mouse>button,.mv-abas-mouse>a{position:relative;z-index:1;min-height:44px;padding:0 12px;color:var(--texto-2);text-decoration:none;transition:color .15s}
+.mv-abas-mouse>.on{color:var(--texto)}
+.mv-hv{position:absolute;top:6px;bottom:6px;left:0;border-radius:8px;background:var(--preench-4);opacity:0;transition:left .15s ease,width .15s ease,opacity .15s}
+.mv-hv.on{opacity:1}
+.mv-fio{position:absolute;bottom:0;left:0;height:2px;border-radius:2px;background:var(--texto);transition:left .2s ease,width .2s ease}
+
+/* ---------- 9 · slider elástico ---------- */
+.mv-slider{position:relative;height:44px;border-radius:var(--r-pilula);background:var(--preench-3);overflow:hidden;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.mv-slider:focus-visible{outline:2px solid var(--destaque);outline-offset:3px}
+.mv-slider-cheio{position:absolute;top:0;bottom:0;left:0;background:var(--mv-slider-cor,var(--destaque))}
+
+/* ---------- 11 · Construindo... pronto ---------- */
+.mv-build{border:.5px solid var(--separador);border-radius:var(--r-cartao);background:var(--fundo-agrupado-2);overflow:hidden}
+.mv-build-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:.5px solid var(--separador)}
+.mv-build-topo b{font-size:15px;font-weight:600}
+.mv-estado{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--texto-2)}
+.mv-estado i{width:8px;height:8px;border-radius:50%;background:var(--laranja)}
+.mv-estado.trabalhando i{animation:mv-pulsa 1s ease-in-out infinite}
+.mv-estado.pronto{color:var(--texto)}
+.mv-estado.pronto i{background:var(--verde)}
+.mv-estado.falha i{background:var(--vermelho)}
+@keyframes mv-pulsa{50%{transform:scale(.55);opacity:.6}}
+.mv-log{max-height:180px;overflow:auto;padding:10px 16px;font:12px/1.7 var(--fonte-mono);color:var(--texto-2)}
+.mv-log:empty{display:none}
+.mv-log-linha{animation:mv-fade .3s both}
+.mv-log-linha.forte{color:var(--texto)}
+.mv-log-linha a{color:var(--link)}
+
+/* ---------- 15 · Pensando com brilho ---------- */
+.mv-pensando{display:inline-block;font-size:15px;font-weight:600;background:linear-gradient(90deg,var(--texto-2) 0 40%,var(--texto) 50%,var(--texto-2) 60% 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:mv-pens 2s linear infinite}
+.mv-pensando.fim{animation:none;background:none;color:var(--texto-2)}
+@keyframes mv-pens{from{background-position:100% 0}to{background-position:-50% 0}}
+.mv-passos{margin-top:8px;padding-left:12px;border-left:2px solid var(--separador);font-size:13px;line-height:24px;color:var(--texto-2)}
+.mv-passos:empty{display:none}
+.mv-passo{animation:mv-fade .4s both}
+
+/* ---------- 16 · brilho de borda da IA ---------- */
+.mv-arco,.mv-arco>span,.mv-arco i{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.mv-arco{inset:-3px;z-index:2;opacity:0;transition:opacity .4s}
+.mv-arco.on{opacity:1}
+.mv-arco i{display:block;padding:3px;background:conic-gradient(from var(--mv-ang),#BC82F3,#F5B9EA,#8D9FFF,#FF6778,#FFBA71,#C686FF,#BC82F3);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:mv-gira 4s linear infinite}
+.mv-arco>span{filter:blur(10px)}
+.mv-arco>span i{padding:9px}
+.mv-arco.tela{position:fixed;inset:0;z-index:97;border-radius:var(--mv-raio-tela,0)}
+.mv-arco.tela>span{filter:blur(16px)}
+.mv-arco.tela>span i{padding:14px}
+@keyframes mv-gira{to{--mv-ang:360deg}}
+
+/* ---------- 17 · fontes da resposta ---------- */
+.mv-fontes{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.mv-fontes::-webkit-scrollbar{display:none}
+.mv-fontes .mv-fonte{flex:1 0 132px;max-width:220px;display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:12px;background:var(--preench-3);color:var(--texto);text-decoration:none;text-align:left;font-size:13px;animation:mv-da-esq .45s var(--mola) both;animation-delay:calc(var(--mv-i,0)*80ms);transition:box-shadow .2s}
+.mv-fonte b{font-size:13px;line-height:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv-fonte span{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--texto-2)}
+.mv-fonte i{width:10px;height:10px;border-radius:50%;flex:none}
+.mv-fontes .mv-fonte.pisca{box-shadow:0 0 0 2px var(--destaque)}
+@keyframes mv-da-esq{from{opacity:0;transform:translateX(-14px)}}
+.mv-resposta{animation:mv-fade .45s both;animation-delay:var(--mv-atraso,.3s)}
+button.mv-cit{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin:0 2px;padding:0 5px;border-radius:5px;background:var(--preench-3);color:var(--texto-2);font-size:11px;font-weight:600;line-height:1;vertical-align:2px}
+
+/* ---------- 18 · texto que acende ao rolar ---------- */
+.mv-palavra{color:var(--texto-3);transition:color .15s}
+.mv-palavra.on{color:var(--texto)}
+
+/* ---------- 20 · cartão que inclina ---------- */
+.mv-inclina{transition:transform var(--mola-dur) var(--mola)}
+.mv-inclina.mexendo{transition:transform .1s linear}
+.mv-luz{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mv-gx,50%) var(--mv-gy,50%),rgba(255,255,255,.35),transparent 55%);opacity:0;transition:opacity .3s}
+.mv-inclina.mexendo .mv-luz{opacity:1}
+
+/* ---------- 2 · barras do app Saúde ---------- */
+.mv-saude-rot{font-size:12px;line-height:16px;font-weight:600;color:var(--texto-2);text-transform:uppercase;letter-spacing:.02em}
+.mv-saude-val{display:flex;align-items:baseline;gap:4px}
+.mv-saude-num{font-size:28px;line-height:34px;font-weight:700}
+.mv-saude-un{font-size:15px;font-weight:600;color:var(--texto-2)}
+.mv-saude-det{min-height:18px;font-size:13px;line-height:18px;color:var(--texto-2)}
+.mv-saude-barras{display:flex;align-items:flex-end;gap:6px;height:140px;margin-top:12px;border-bottom:.5px solid var(--separador)}
+.mv-saude-barras button{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;padding:0}
+.mv-saude-barras i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--mv-barra-cor,var(--rosa));transform-origin:50% 100%;animation:mv-cresce .6s var(--mola) both;animation-delay:calc(var(--mv-i,0)*30ms);transition:opacity .25s}
+.mv-saude-barras .apagada i{opacity:.3}
+.mv-saude-barras button:focus-visible{outline:2px solid var(--destaque);outline-offset:2px;border-radius:4px}
+@keyframes mv-cresce{from{transform:scaleY(0)}}
+.mv-saude-eixo{display:flex;gap:6px;margin-top:4px;font-size:11px;color:var(--texto-2)}
+.mv-saude-eixo span{flex:1;text-align:center}
+
+/* ---------- 3 · lista com teclado ---------- */
+.mv-item{transition:background .1s}
+.mv-item.mv-ativo{background:var(--preench-4)}
+.mv-item:focus{outline:none}
+.mv-item:focus-visible{box-shadow:inset 3px 0 0 var(--destaque)}
+
+/* ---------- 4 · etiquetas de status ---------- */
+.mv-etq{--mv-c:var(--cinza);display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border-radius:6px;font-size:12px;font-weight:600;line-height:1;white-space:nowrap;background:color-mix(in srgb,var(--mv-c) 16%,transparent);color:color-mix(in srgb,var(--mv-c) 55%,var(--texto))}
+.mv-etq::before{content:"";flex:none;width:12px;height:12px;background:currentColor;-webkit-mask:var(--mv-ico) center/contain no-repeat;mask:var(--mv-ico) center/contain no-repeat}
+.mv-etq{--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='2.4'/%3E%3C/svg%3E")}
+.mv-etq.ok{--mv-c:var(--verde);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.5l2.3 2.3L9.5 3.5'/%3E%3C/svg%3E")}
+.mv-etq.pendente{--mv-c:var(--cinza);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.6'/%3E%3Cpath d='M6 3.6V6l1.6 1.2'/%3E%3C/svg%3E")}
+.mv-etq.falha{--mv-c:var(--rosa);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.6'/%3E%3Cpath d='M4.4 4.4l3.2 3.2M7.6 4.4L4.4 7.6'/%3E%3C/svg%3E")}
+.mv-etq.aviso{--mv-c:var(--laranja);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 1.8L10.8 10H1.2z'/%3E%3Cpath d='M6 5v2M6 8.4v.1'/%3E%3C/svg%3E")}
+.mv-etq.info{--mv-c:var(--azul);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.6'/%3E%3Cpath d='M6 5.4v3M6 3.6v.1'/%3E%3C/svg%3E")}
+
+/* ---------- reduzir movimento: nada anima, tudo só aparece ---------- */
+@media (prefers-reduced-motion:reduce){
+  .mv-surge,.mv-dig>span,.mv-fonte,.mv-resposta,.mv-log-linha,.mv-passo,.mv-saude-barras i,.mv-arco i,.mv-pensando,.mv-estado i{animation:none!important}
+  .mv-dig>.mv-sai{display:none}
+  .mv-avisos,.mv-aviso,.mv-menu,.mv-cartao,.mv-cartao .mv-detalhe,.mv-busca,.mv-busca-caixa,.mv-busca-res,.mv-ico svg,.mv-bolha,.mv-hv,.mv-fio,.mv-slider,.mv-inclina,.mv-luz,.mv-palavra,.mv-arco{transition:none!important}
+  .mv-busca-caixa,.mv-busca-res,.mv-cartao.aberto .mv-detalhe,.mv-menu{transform:none!important}
+  .mv-pensando{background:none;color:var(--texto-2)}
+}
