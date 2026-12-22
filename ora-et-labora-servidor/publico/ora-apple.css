@@ -598,3 +598,48 @@ html body #aj-avisos .nota{font-size:var(--fs-md);line-height:1.45}
 html body #aj-avisos .av-tipos + .nota{font-size:var(--fs-sm)}
 html body #aj-avisos .av-erro{color:var(--alerta)}
 @media (max-width:860px){html body #aj-avisos .btn{min-height:44px}}
+
+/* ---------- 15. Terceira rodada (22/12/2026) ---------- */
+/* linha leve: título, cliente e atraso; círculo pequeno com 44 px de toque */
+html body .linha.leve{grid-template-columns:22px minmax(0,1fr) auto;grid-template-areas:"chk cnt act" ". sub sub";gap:0 14px;padding:10px 12px 10px 22px}
+html body .linha.leve > .r-ver{grid-column:2/-1;grid-row:2}
+html body .linha.leve > .r-ver ~ .r-extra{grid-row:3}
+html body .linha.leve > .circ{position:relative}
+html body .linha.leve .r-linha-tit{gap:2px 8px}
+html body .linha.leve .r-info{display:flex;align-items:center;gap:8px;margin:0 0 0 auto}
+html body .linha.leve .r-acoes{position:relative;align-self:center;align-items:center;margin:0 -4px 0 0;opacity:1}
+html body .linha.leve .r-acoes .icone-btn{width:32px;height:32px}
+html body .linha.leve:has(.r-cnt > :nth-child(2)) :is(.r-acoes,.circ){align-self:start}
+.r-teclas{position:absolute;right:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+html body .st.priv svg{width:12px;height:12px}
+.r-ver-det{margin:0;font-size:var(--fs-sm);line-height:1.45;color:var(--tx2)}
+.r-ver-det::first-letter{text-transform:none}
+/* menu "…": o que saiu da linha vem primeiro; peso e responsável já com as opções */
+html body .card-menu{max-height:calc(100dvh - 16px);max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain}
+html body .card-menu button svg{color:var(--ac)}
+html body .card-menu .perigo svg{color:inherit}
+.cm-op{display:grid;gap:4px;padding:6px 10px 8px}
+.cm-op > span{font-size:var(--fs-sm);color:var(--tx2)}
+.cm-op > div{display:flex;flex-wrap:wrap;gap:4px}
+html body .card-menu .cm-op button{width:auto;min-height:28px;padding:4px 10px;gap:6px;border-radius:var(--r-pill);background:var(--sup);font-size:var(--fs-sm)}
+html body .card-menu .cm-op.pessoas button{padding:3px 10px 3px 3px}
+html body .card-menu .cm-op .av{width:22px;height:22px;font-size:10px;border-radius:50%}
+html body .card-menu .cm-op button[aria-checked="true"]{background:var(--ac)!important;color:#fff}
+@media (max-width:860px){
+  html body .linha.leve{gap:0 13px;padding:10px 2px 10px 14px}
+  html body .linha.leve > .circ{align-self:start;margin-top:1px}
+  html body .linha.leve > .circ::before{content:"";position:absolute;inset:-11.5px}
+  html body .linha.leve .r-titulo{flex:1 0 100%;line-height:24px}
+  html body .linha.leve .r-info{margin-left:0}
+  /* as etiquetas que abrem algo: 44 de altura no toque, sem sair da própria linha */
+  html body .linha.leve :is(.r-peso,.prazo-btn,.r-resp,.indic){position:relative}
+  html body .linha.leve :is(.r-peso,.prazo-btn,.r-resp,.indic)::before{content:"";position:absolute;inset:-10px -4px}
+  html body .linha.leve .r-acoes{align-self:start;margin:-10px 0 -10px}
+  html body .linha.leve .r-acoes .icone-btn{width:44px;height:44px}
+  html body .linha.leve .r-acoes .prio-btn{margin-right:-8px}
+  .r-teclas{display:none}
+  html body .card-menu button{min-height:44px;font-size:var(--fs-md)}
+  html body .card-menu .cm-op button{min-height:44px;padding:4px 12px}
+  html body .card-menu .cm-op.pessoas button{padding:4px 12px 4px 4px}
+  html body .card-menu .cm-op .av{width:32px;height:32px;font-size:13px}
+}
