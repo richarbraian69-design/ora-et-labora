@@ -202,7 +202,7 @@ html body label,html body .rotulo{color:var(--tx2)}
 html body input[type=checkbox],html body input[type=radio]{accent-color:var(--ac)}
 
 /* rótulos pequenos: sem caixa alta, cinza */
-html body .rot,html body .cartao .rot,html body .ritual .rot,html body .angelus .rot,html body .graca .rot,html body .det-tit,html body .tp-tit,html body .cal-sem,html body .ra-rot{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important;font-weight:500!important}
+html body .rot,html body .cartao .rot,html body .ritual .rot,html body .angelus .rot,html body .graca .rot,html body .det-tit,html body .tp-tit,html body .cal-sem,html body .ra-rot,html body .notas-tit,html body .g-semana,html body .filtro-pop p,html body .rev-area b,html body .dia-oracao h5{font-size:13px!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important;font-weight:500!important}
 
 /* ---------- 8. Menus e janelas ---------- */
 html body .menu-lista,html body .config-pop,html body .card-menu,html body .massa-pop,html body .filtro-pop,html body .desc-flut{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--sombra-menu)!important}
@@ -331,15 +331,6 @@ html body .r-peso:hover{background:var(--sup);color:var(--tx2)}
   html body #lista.mv-densa .linha.mv-ativo:focus-visible{outline:0!important;box-shadow:inset 3px 0 0 var(--ac)!important}
 }
 
-/* 7 · abas de texto com fundo que segue o mouse (só no Mac) */
-.mv-abas-ora{gap:2px;margin:-6px 0 -4px;align-self:start;justify-self:start}
-.mv-abas-ora > button{border:0;background:transparent;font:inherit;font-size:var(--fs-md);font-weight:500;cursor:pointer;min-height:36px!important;padding:0 12px!important;color:var(--tx2)!important}
-.mv-abas-ora > button.on{color:var(--tx)!important;font-weight:600}
-.mv-abas-ora > button[data-n]:not([data-n=""])::after{content:attr(data-n);display:inline-grid;place-items:center;min-width:18px;height:18px;margin-left:6px;padding:0 5px;border-radius:var(--r-pill);background:var(--vermelho);color:#fff;font-size:11px;font-weight:600}
-.mv-abas-ora .mv-hv{top:4px;bottom:4px;background:var(--sup)}
-.mv-abas-ora .mv-fio{background:var(--ac)}
-@media (max-width:860px){.mv-abas-ora{display:none!important}}
-
 /* 6 · bolha da barra de abas do celular: a pílula anda em vez de pular */
 @media (max-width:860px){
   html body .barra-inf .mv-bolha{background:var(--sup-2);top:4px;bottom:4px}
@@ -382,3 +373,92 @@ html body .r-linha-tit .r-peso{background:var(--sup);color:var(--tx2)}
 html body .r-linha-tit .r-peso:hover{background:var(--sup-2);color:var(--tx)}
 html body button.mv-aviso-acao{border:0;cursor:pointer}
 html.mv-tela-aberta{--mv-avisos-baixo:calc(20px + env(safe-area-inset-bottom,0px))}
+
+/* ---------- 13. Segunda rodada (22/12/2026): topo limpo, Exibir, deslizar e menu de contexto ---------- */
+:root{--desl-cumprir:#1E7E34;--desl-adiar:#B34700}
+
+/* título e Exibir na mesma linha; a busca da lista só aparece quando é pedida */
+html body #vista-missoes{gap:8px!important}
+html body #vista-missoes .barra-lista{flex-wrap:wrap;align-items:flex-start;gap:8px 12px}
+html body #vista-missoes .rotulo-vista{flex:1;min-width:0}
+html body #vista-missoes .barra-dir{flex:none;width:auto;overflow:visible;padding:0;margin-top:3px}
+html body #vista-missoes #ux-today[hidden] ~ .lista{margin-top:8px}
+html body #vista-reunioes #rh-notas .rotulo-vista:first-of-type{line-height:1.2!important}
+html body .grupo-rot .so-voce{font-size:13px;white-space:nowrap}
+html body .barra-dir .exibir-btn{display:inline-flex;align-items:center;gap:4px;min-height:34px;padding:0 10px 0 16px;font-size:var(--fs-md);background:var(--sup)!important}
+html body .barra-dir .exibir-btn:hover,html body .barra-dir .exibir-btn[aria-expanded="true"]{background:var(--sup-2)!important}
+.exibir-btn svg{width:16px;height:16px}
+.mv-exibir .mv-sep{height:.5px;margin:6px 12px;background:var(--separador)}
+.mv-exibir{max-width:calc(100vw - 16px)}
+html body #vista-missoes .busca{display:none;flex:1 0 100%;gap:2px;padding:0 12px 0 4px;border-radius:var(--r-pill);background:var(--sup)}
+html body #vista-missoes .busca.aberta{display:flex}
+html body #vista-missoes .busca.aberta input{flex:1;width:auto;min-width:0;height:40px;padding:0;border:0;color:var(--tx);font:inherit;font-size:var(--fs-base)}
+html body #vista-missoes .busca:focus-within{outline:2px solid var(--ac)}
+html body #vista-missoes .busca input:focus,html body #vista-missoes .busca input:focus-visible{outline:0!important}
+
+/* uma linha de contexto debaixo do título, sem cartão */
+html body #ux-today:not([hidden]){display:flex;flex-wrap:nowrap;gap:0;margin:0 0 12px;padding:0;background:transparent!important;border-radius:0!important;color:var(--tx2);font-size:15px;line-height:20px;white-space:nowrap;overflow:hidden}
+html body #app #ux-today span{flex:none;font-size:inherit;font-weight:400}
+html body #app #ux-today span:not(.ux-prio) ~ span:not(.ux-prio)::before{content:" · ";white-space:pre;color:var(--tx3)}
+html body #app #ux-today .ux-prio{order:1;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body #app #ux-today .ux-prio::before{content:" · ";white-space:pre;color:var(--tx3)}
+
+html body .nota-add .campo{padding:9px 12px!important}
+
+/* Filtrar: check no que está escolhido */
+html body .filtro-pop button{min-height:34px}
+html body .filtro-pop button[aria-current="true"]::after{content:"✓";margin-left:auto;padding-right:4px;color:var(--ac);font-weight:700}
+@media (max-width:860px){html body .filtro-pop button{min-height:44px}}
+
+/* deslizar e segurar */
+.mv-deslizavel{touch-action:auto}
+.mv-deslizavel .linha[data-id]:not(.editando){touch-action:pan-y pinch-zoom}
+html body .linha.mv-puxa,html body .grupo .linha.mv-puxa{background:var(--painel)!important;transition:none!important}
+html body .linha.mv-puxa::before{display:none}
+.mv-desliza{clip-path:inset(1px 0 0)}
+html body .mv-ctx-alvo{background:var(--sup-2)!important}
+html body .qd-card.mv-ctx-alvo,html body .cli-card.mv-ctx-alvo{background:var(--painel)!important;box-shadow:inset 0 0 0 2px var(--ac)!important}
+.mv-ctx [role=menuitem]{background:transparent;border:0;font:inherit;font-size:var(--fs-base);cursor:pointer}
+.mv-ctx{max-width:calc(100vw - 16px)}
+@media (min-width:861px){.mv-ctx [role=menuitem],.mv-exibir [role=menuitem]{min-height:34px}}
+
+.cfg-sync{display:none}
+#vista-missoes > .btn-fim{justify-self:center}
+@media (max-width:860px){
+  /* linha do topo: nome do app com o dia embaixo, lupa, Foco e Configurações */
+  html body .lateral{padding:8px 8px 0 16px;gap:4px;flex-wrap:wrap}
+  .lateral .marca-linha{flex:1;min-width:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}
+  .lateral .marca{padding:0;gap:8px;max-width:100%}
+  .lateral .marca-nome{font-size:17px;line-height:22px}
+  .lateral #lit-hoje{max-width:100%;flex-wrap:nowrap;gap:5px;margin:0;font-size:12px;line-height:16px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-decoration:none}
+  .lateral #lit-hoje > span:nth-child(2){flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .lateral #lit-hoje b{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+  .lateral #lit-hoje .lit-cor{width:7px;height:7px}
+  html body .lateral .lateral-pe{gap:0;overflow:visible;padding:0}
+  html body .lateral .lateral-pe > .btn,html body .lateral #config-btn{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0!important;background:transparent!important;border-radius:var(--r-pill)!important;color:var(--ac)!important}
+  html body .lateral .lateral-pe > .btn[hidden]{display:none}
+  html body .lateral .foco-btn{font-size:0!important;line-height:0;grid-auto-flow:column;gap:0;justify-content:center}
+  html body .lateral .lateral-pe > button > svg:first-child{width:22px!important;height:22px!important}
+  .lateral .sync:not(.off){display:none}
+  .lateral .sync.off{max-width:100%;padding:0;font-size:12px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .marca-linha:has(.sync.off) #lit-hoje{display:none}
+  .cfg-sync:not([hidden]){display:block;margin:4px 10px 6px;font-size:13px;color:var(--tx2)}
+  .topo{position:absolute;height:0}
+  .topo-txt{display:none}
+  html body .app{align-content:start}
+  html body #vista-missoes .rotulo-vista{padding-top:3px}
+  html body #vista-missoes .barra-dir{margin-top:0}
+  html body #vista-reunioes #rh-notas .rotulo-vista:first-of-type{font-size:min(28px,7vw)!important}
+  html body #vista-reunioes .barra-dir{overflow:visible;gap:8px}
+  html body #vista-reunioes #rh-busca{flex:1 1 0;width:auto;min-width:0}
+  html body .cli-vista .barra-dir{overflow:visible;gap:8px}
+  html body .cli-vista .cli-busca{flex:1 1 0;width:auto;min-width:0}
+  html body .principal{padding-top:8px!important}
+  html body #rotulo-vista{font-size:min(34px,8.2vw)!important}
+  html body .barra-dir .exibir-btn{min-height:44px;font-size:15px}
+  html body #app #ux-today .ux-prio{display:none}
+  html body #ux-today:not([hidden]){font-size:14px}
+  html body #vista-missoes .rotulo-vista:not(:has(.filtro-pill)){white-space:nowrap}
+  html body #vista-missoes > .btn-fim{margin-top:16px;min-height:44px}
+}
+@media (max-width:350px){html body #ux-today:not([hidden]){font-size:12px}}

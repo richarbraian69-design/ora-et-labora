@@ -179,6 +179,20 @@ button.mv-cit{display:inline-flex;align-items:center;justify-content:center;min-
 .mv-etq.aviso{--mv-c:var(--laranja);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 1.8L10.8 10H1.2z'/%3E%3Cpath d='M6 5v2M6 8.4v.1'/%3E%3C/svg%3E")}
 .mv-etq.info{--mv-c:var(--azul);--mv-ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round'%3E%3Ccircle cx='6' cy='6' r='4.6'/%3E%3Cpath d='M6 5.4v3M6 3.6v.1'/%3E%3C/svg%3E")}
 
+/* ---------- 22 · deslizar a linha ---------- */
+.mv-deslizavel{touch-action:pan-y}
+.mv-puxa{position:relative;z-index:1;user-select:none;-webkit-user-select:none}
+.mv-desliza{position:absolute;display:flex;align-items:center;padding:0 20px;border-radius:inherit;background:color-mix(in srgb,var(--mv-c) 22%,transparent);color:var(--texto);font-size:15px;font-weight:600;transition:background .15s;pointer-events:none}
+.mv-desliza.esq{justify-content:flex-end}
+.mv-desliza.passou{background:var(--mv-c);color:#fff}
+
+/* ---------- 23 · menu de contexto ---------- */
+.mv-ctx{z-index:96}
+.mv-ctx [role=menuitem].perigo{color:var(--vermelho)}
+.mv-ctx [role=menuitem]:disabled{opacity:.4}
+.mv-ctx-alvo{background-color:var(--preench-3)}
+@media (pointer:coarse){.mv-segura{-webkit-touch-callout:none}.mv-segura :not(input,textarea){-webkit-user-select:none;user-select:none}}
+
 /* ---------- reduzir movimento: nada anima, tudo só aparece ---------- */
 @media (prefers-reduced-motion:reduce){
   .mv-surge,.mv-dig>span,.mv-fonte,.mv-resposta,.mv-log-linha,.mv-passo,.mv-saude-barras i,.mv-arco i,.mv-pensando,.mv-estado i{animation:none!important}

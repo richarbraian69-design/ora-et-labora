@@ -525,6 +525,114 @@
     return cria('span', 'mv-etq ' + (ESTADOS[k] || 'neutro'), esc(texto == null ? estado : texto));
   }
 
-  G.Mov = { calmo, mola, numero, cascata, aviso, menu, cartaoTela, busca, copiar, tituloGrande, abas, abasMouse, slider, construindo, pensando, brilhoIA, fontes, acender, inclinar, barras, lista, etiqueta };
+  /* 22 · deslizar a linha (toque): puxar além do limite faz a ação; antes disso a linha volta.
+     Delegado no contêiner, então vale para linhas redesenhadas depois. Ações por lado: 'direita' = o dedo vai
+     para a direita. A ação precisa existir também em botão ou menu (gesto é atalho, nunca o único caminho). */
+  function deslizar(el, { seletor = '[data-item]', direita, esquerda, limite = 96 } = {}) {
+    let g = null, engole = false;
+    const lado = (acao, linha) => { const a = typeof acao === 'function' ? acao(linha) : acao; return a || null; };
+    const solta = (volta = true) => {
+      if (!g) return; const { linha, fundo, dx, repor, estilo } = g; g = null;
+      const limpa = () => { fundo.remove(); linha.classList.remove('mv-puxa'); linha.style.transform = estilo; repor(); };
+      if (!volta || !dx) return limpa();
+      mola({ de: dx, para: 0, rigidez: 320, amortecimento: 32, aoMudar: x => { linha.style.transform = `translateX(${x}px)`; }, aoFim: limpa });
+    };
+    el.addEventListener('pointerdown', e => {
+      engole = false;
+      if (e.pointerType === 'mouse' || g || e.target.closest('input, textarea, select, [contenteditable], [data-sem-deslizar]')) return;
+      const linha = e.target.closest(seletor);
+      if (!linha || !el.contains(linha) || linha.classList.contains('mv-puxa')) return;
+      if (e.clientX < 24) return; // a beirada é do "voltar" do iPhone
+      g = { linha, id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, anda: false, passou: false };
+    });
+    el.addEventListener('pointermove', e => {
+      if (!g || e.pointerId !== g.id) return;
+      const mx = e.clientX - g.x, my = e.clientY - g.y;
+      if (!g.anda) {
+        if (Math.abs(my) > 10 && Math.abs(my) >= Math.abs(mx)) { g = null; return; } // é rolagem
+        if (Math.abs(mx) < 12) return;
+        g.anda = true; g.estilo = g.linha.style.transform; g.dirOk = lado(direita, g.linha); g.esqOk = lado(esquerda, g.linha);
+        const pai = g.linha.parentElement; g.repor = posiciona(pai);
+        g.fundo = cria('div', 'mv-desliza'); g.fundo.setAttribute('aria-hidden', 'true');
+        Object.assign(g.fundo.style, { left: g.linha.offsetLeft + 'px', top: g.linha.offsetTop + 'px', width: g.linha.offsetWidth + 'px', height: g.linha.offsetHeight + 'px' });
+        pai.append(g.fundo); g.linha.classList.add('mv-puxa');
+        try { g.linha.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const acao = mx > 0 ? g.dirOk : g.esqOk;
+      g.dx = acao ? mx : mx * 0.15; g.acao = acao; g.passou = !!acao && Math.abs(mx) >= limite;
+      g.linha.style.transform = `translateX(${g.dx}px)`;
+      g.fundo.className = 'mv-desliza ' + (mx > 0 ? 'dir' : 'esq') + (g.passou ? ' passou' : '');
+      g.fundo.style.setProperty('--mv-c', (acao && acao.cor) || 'var(--preench)');
+      const t = acao ? acao.rotulo : ''; if (g.fundo.textContent !== t) g.fundo.textContent = t;
+    });
+    el.addEventListener('pointerup', e => {
+      if (!g || e.pointerId !== g.id) return;
+      if (!g.anda) { g = null; return; }
+      engole = true; setTimeout(() => { engole = false; }, 400);
+      const { linha, acao, passou } = g; solta(!passou);
+      if (passou) acao.fazer(linha);
+    });
+    el.addEventListener('pointercancel', e => { if (g && e.pointerId === g.id) g.anda ? solta() : (g = null); });
+    el.addEventListener('click', e => { if (engole) { engole = false; e.preventDefault(); e.stopPropagation(); } }, true); // o fim do arrasto não abre a linha
+    el.classList.add('mv-deslizavel');
+  }
+
+  /* 23 · menu de contexto: segurar (toque), botão direito ou Shift+F10 (teclado).
+     itens(linha) devolve [{ rotulo, fazer, perigo, desligado }]; vazio = deixa o menu do navegador. */
+  function menuContexto(el, { seletor = '[data-item]', itens, segurar = 450 } = {}) {
+    let caixa = null, volta = null, timer = null, toque = null, engole = false;
+    const fechar = (foco = true) => {
+      if (!caixa) return; const c = caixa; caixa = null; c.classList.remove('on');
+      doc.removeEventListener('pointerdown', fora, true); G.removeEventListener('scroll', some, true); G.removeEventListener('resize', some);
+      $$('.mv-ctx-alvo').forEach(x => x.classList.remove('mv-ctx-alvo'));
+      setTimeout(() => c.remove(), calmo() ? 0 : 120);
+      if (foco && volta && volta.isConnected) volta.focus({ preventScroll: true });
+    };
+    const some = () => fechar(false);
+    const fora = e => { if (caixa && !caixa.contains(e.target)) fechar(false); };
+    const abrir = (linha, x, y) => {
+      const lista = (itens(linha) || []).filter(Boolean); if (!lista.length) return false;
+      fechar(false); volta = doc.activeElement; linha.classList.add('mv-ctx-alvo');
+      const c = caixa = cria('div', 'mv-menu mv-ctx'); c.setAttribute('role', 'menu');
+      lista.forEach(it => {
+        const b = cria('button', it.perigo ? 'perigo' : '', esc(it.rotulo)); b.type = 'button'; b.tabIndex = -1; b.disabled = !!it.desligado;
+        b.setAttribute('role', 'menuitem'); b.addEventListener('click', () => { fechar(); it.fazer(linha); }); c.append(b);
+      });
+      doc.body.append(c);
+      const w = c.offsetWidth, h = c.offsetHeight, px = Math.max(8, Math.min(x, innerWidth - w - 8)), py = y + h > innerHeight - 8 ? Math.max(8, y - h) : y;
+      Object.assign(c.style, { left: px + 'px', top: py + 'px', transformOrigin: (py < y ? 'bottom' : 'top') + ' left' });
+      calmo() ? c.classList.add('on') : quadro(() => c.classList.add('on'));
+      const bs = $$('button:not(:disabled)', c); if (bs[0]) bs[0].focus({ preventScroll: true });
+      c.addEventListener('keydown', e => {
+        const i = bs.indexOf(doc.activeElement), n = bs.length;
+        if (e.key === 'ArrowDown') bs[(i + 1) % n].focus(); else if (e.key === 'ArrowUp') bs[(i - 1 + n) % n].focus();
+        else if (e.key === 'Escape') fechar(); else if (e.key === 'Tab') fechar(); else return;
+        e.preventDefault(); e.stopPropagation();
+      });
+      doc.addEventListener('pointerdown', fora, true); G.addEventListener('scroll', some, true); G.addEventListener('resize', some);
+      return true;
+    };
+    const alvo = e => { if (e.target.closest('input, textarea, select, [contenteditable]')) return null; const l = e.target.closest(seletor); return l && el.contains(l) ? l : null; };
+    const larga = () => { clearTimeout(timer); timer = null; toque = null; };
+    el.addEventListener('contextmenu', e => {
+      const l = alvo(e); if (!l) return;
+      if (caixa) { e.preventDefault(); return; } // o Android dispara este evento também ao segurar
+      if (String(G.getSelection && G.getSelection()) && e.pointerType === 'mouse') return; // texto selecionado: menu do navegador
+      let { clientX: x, clientY: y } = e; if (!x && !y) { const r = l.getBoundingClientRect(); x = r.left + 16; y = r.top + r.height / 2; }
+      if (abrir(l, x, y)) { e.preventDefault(); clearTimeout(timer); }
+    });
+    el.addEventListener('pointerdown', e => {
+      engole = false; larga(); if (e.pointerType === 'mouse') return;
+      const l = alvo(e); if (!l) return; toque = { x: e.clientX, y: e.clientY };
+      timer = setTimeout(() => { if (toque && !l.classList.contains('mv-puxa') && abrir(l, toque.x, toque.y)) engole = true; larga(); }, segurar);
+    });
+    el.addEventListener('pointermove', e => { if (toque && Math.hypot(e.clientX - toque.x, e.clientY - toque.y) > 10) larga(); });
+    ['pointerup', 'pointercancel'].forEach(t => el.addEventListener(t, larga));
+    el.addEventListener('click', e => { if (engole) { engole = false; e.preventDefault(); e.stopPropagation(); } }, true); // soltar o dedo não abre a linha
+    el.classList.add('mv-segura');
+    return { abrir, fechar };
+  }
+
+  G.Mov = { calmo, mola, numero, cascata, aviso, menu, cartaoTela, busca, copiar, tituloGrande, abas, abasMouse, slider, construindo, pensando, brilhoIA, fontes, acender, inclinar, barras, lista, etiqueta, deslizar, menuContexto };
 })(window);
 // KIT PRONTO
