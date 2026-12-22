@@ -2171,7 +2171,7 @@ body:has(.veu:not([hidden])) .pilha-oracao,body:has(.veu:not([hidden])) .angelus
 #massa-excluir{margin-inline-start:12px;color:var(--alerta)}
 #app .lista a,#app .vista a{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:700px){#inf-pop button,#app .prazo-btn,#app .barra-inf button{min-height:44px}#app .linha .prazo-btn{min-width:44px}#app input.campo,#app textarea.campo{font-size:16px}}
-body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{display:none}
+body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{display:none}
 .ux-scope strong{color:var(--tx)}
 #rec-resumo,#rot-resumo{font-variant-numeric:tabular-nums;line-height:1.55;overflow-wrap:anywhere}
 #vista-criativos .pl input:focus-visible,#vista-criativos .pl select:focus-visible{outline-offset:-2px}
@@ -2292,65 +2292,6 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       </aside>
 
       <div class="vista">
-        <form class="forma" id="form-nova" hidden autocomplete="off">
-          <label class="ux-scope"><input type="checkbox" id="f-pessoal" aria-describedby="ux-public"><span id="ux-scope-label">Missão pessoal</span><strong id="ux-public" role="status"></strong></label>
-          <h3 id="f-tit">Nova <em>missão</em></h3>
-          <div class="campos">
-            <label class="largo">Missão<input class="campo" id="f-titulo" name="titulo" required maxlength="120" placeholder="Ex.: Escrever roteiro do anúncio de novembro"></label>
-            <label class="largo">Descrição<textarea class="campo" id="f-desc" name="descricao" placeholder="O que precisa ser feito, onde estão os arquivos, como entregar."></textarea></label>
-            <label class="so-trab">Responsável<select class="campo" id="f-resp" name="resp"></select></label>
-            <label class="so-pes" hidden>Área da vida<select class="campo" id="f-area"></select></label>
-            <label>Data<input class="campo" id="f-data" name="data" type="date"></label>
-            <label>Peso<select class="campo" id="f-peso" name="peso" data-sem-tr></select></label>
-            <label id="f-tipo-l">Tipo<select class="campo" id="f-tipo" data-sem-tr></select></label>
-            <label id="f-reu-l" hidden>Vincular a<select class="campo" id="f-reu" data-sem-tr></select></label>
-            <label>Repetir<select class="campo" id="f-rec"></select></label>
-            <label class="so-trab">Aprovação<select class="campo" id="f-aprov"></select></label>
-            <div class="largo rotulo so-trab">Cliente<div id="f-tags"></div></div>
-          </div>
-          <details class="det-extra f-mais" id="f-mais">
-            <summary id="f-mais-sum">Mais opções · peso, repetição, aprovação, sub-missões e anexos</summary>
-            <div class="campos">
-
-            <label class="largo">Sub-missões<textarea class="campo" id="f-subs" name="subs" placeholder="Uma por linha (opcional)"></textarea></label>
-            <details class="largo det-extra so-trab" id="f-cri-det">
-              <summary>Criativo de anúncio · histórico por cidade</summary>
-              <div class="campos">
-                <label>Cidade<input class="campo" id="f-cri-cid" list="dl-cidades" maxlength="60" placeholder="Ex.: Florianópolis"></label>
-                <label>Formato<input class="campo" id="f-cri-for" list="dl-formatos" maxlength="60" placeholder="Ex.: Trend"></label>
-                <label>Gancho ou ideia<input class="campo" id="f-cri-gan" maxlength="140" placeholder="A primeira frase do criativo"></label>
-                <div class="largo" id="f-cri-aviso"></div>
-              </div>
-            </details>
-            <div class="largo rotulo">Anexos
-              <div class="acoes"><label class="btn btn-claro btn-p" for="f-anexos" style="display:inline-flex;color:var(--tx)">Escolher arquivos</label><span class="arquivos-sel" id="f-anexos-sel">Nenhum arquivo · do Google Drive você anexa depois de criar</span></div>
-              <input id="f-anexos" type="file" multiple hidden>
-            </div>
-            </div>
-          </details>
-          <div class="acoes"><button class="btn btn-escuro" type="submit">Salvar</button><button class="btn btn-claro" type="button" id="cancelar-nova">Cancelar</button></div>
-        </form>
-
-        <form class="forma" id="form-reuniao" hidden autocomplete="off">
-          <h3 id="fr-tit">Nova <em>reunião</em></h3>
-          <div class="campos">
-            <label class="largo">Assunto<input class="campo" id="r-titulo" required maxlength="120" placeholder="Ex.: Alinhamento de campanha com o cliente"></label>
-            <label>Data<input class="campo" id="r-data" type="date" required></label>
-            <label>Início<input class="campo" id="r-inicio" type="time" required value="10:00"></label>
-            <label>Fim<input class="campo" id="r-fim" type="time" value="11:00"></label>
-            <label>Repetir<select class="campo" id="r-rec"></select></label>
-            <div class="largo rotulo">Participantes<div class="chips-pessoas" id="r-pessoas"></div></div>
-            <label class="largo">Local ou link<input class="campo" id="r-local" maxlength="300" placeholder="Ex.: https://meet.google.com/... ou escritório"></label>
-            <label class="largo">Descrição<textarea class="campo" id="r-desc" placeholder="O que será decidido nesta reunião."></textarea></label>
-            <div class="largo rotulo">Cliente<div id="r-tags"></div></div>
-          </div>
-          <div class="acoes">
-            <button class="btn btn-escuro" type="submit">Salvar</button>
-            <button class="btn btn-claro" type="button" id="cancelar-reuniao">Cancelar</button>
-            <button class="link" type="button" id="excluir-reuniao" hidden>Excluir reunião</button>
-          </div>
-        </form>
-
         <section id="vista-missoes" style="display:grid;gap:14px">
           <div class="barra-lista">
             <h3 class="rotulo-vista" id="rotulo-vista"></h3>
@@ -2673,6 +2614,66 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   </form>
 </div>
 
+<div class="veu folha-veu" id="veu-nova" hidden>
+  <form class="folha" id="form-nova" role="dialog" aria-modal="true" aria-labelledby="f-tit" hidden autocomplete="off">
+    <header class="folha-topo"><button class="folha-b" type="button" id="cancelar-nova">Cancelar</button><h3 id="f-tit">Nova <em>missão</em></h3><button class="folha-b forte" type="submit">Criar</button></header>
+    <div class="folha-corpo">
+      <input class="campo folha-tit" id="f-titulo" name="titulo" required maxlength="120" placeholder="O que precisa ser feito" aria-label="Missão" enterkeyhint="done">
+      <div class="folha-grupo">
+        <label><span>Data</span><input class="campo" id="f-data" name="data" type="date"></label>
+        <label class="so-trab"><span>Cliente</span><select class="campo" id="f-cli" data-sem-tr></select></label>
+        <label class="so-trab"><span>Responsável</span><select class="campo" id="f-resp" name="resp"></select></label>
+        <label class="so-pes" hidden><span>Área da vida</span><select class="campo" id="f-area"></select></label>
+      </div>
+      <div class="so-trab" id="f-tags-l" hidden><div id="f-tags"></div></div>
+      <details class="f-mais" id="f-mais">
+        <summary id="f-mais-sum">Mais opções</summary>
+        <div class="folha-grupo">
+          <label class="ux-scope"><span id="ux-scope-label">Missão pessoal</span><small id="ux-public" role="status"></small><input type="checkbox" id="f-pessoal" aria-describedby="ux-public"></label>
+          <label><span>Peso</span><select class="campo" id="f-peso" name="peso" data-sem-tr></select></label>
+          <label id="f-tipo-l"><span>Tipo</span><select class="campo" id="f-tipo" data-sem-tr></select></label>
+          <label id="f-reu-l" hidden><span>Vincular a</span><select class="campo" id="f-reu" data-sem-tr></select></label>
+          <label><span>Repetir</span><select class="campo" id="f-rec"></select></label>
+          <label class="so-trab"><span>Aprovação</span><select class="campo" id="f-aprov"></select></label>
+        </div>
+        <label class="folha-texto">Descrição<textarea class="campo" id="f-desc" name="descricao" placeholder="O que precisa ser feito, onde estão os arquivos, como entregar."></textarea></label>
+        <label class="folha-texto">Sub-missões<textarea class="campo" id="f-subs" name="subs" placeholder="Uma por linha (opcional)"></textarea></label>
+        <details class="det-extra so-trab" id="f-cri-det">
+          <summary>Criativo de anúncio · histórico por cidade</summary>
+          <div class="campos">
+            <label>Cidade<input class="campo" id="f-cri-cid" list="dl-cidades" maxlength="60" placeholder="Ex.: Florianópolis"></label>
+            <label>Formato<input class="campo" id="f-cri-for" list="dl-formatos" maxlength="60" placeholder="Ex.: Trend"></label>
+            <label>Gancho ou ideia<input class="campo" id="f-cri-gan" maxlength="140" placeholder="A primeira frase do criativo"></label>
+            <div class="largo" id="f-cri-aviso"></div>
+          </div>
+        </details>
+        <div class="folha-anexos"><label class="btn btn-claro" for="f-anexos">Escolher arquivos</label><span class="arquivos-sel" id="f-anexos-sel">Nenhum arquivo · do Google Drive você anexa depois de criar</span></div>
+        <input id="f-anexos" type="file" multiple hidden>
+      </details>
+    </div>
+  </form>
+
+  <form class="folha" id="form-reuniao" role="dialog" aria-modal="true" aria-labelledby="fr-tit" hidden autocomplete="off">
+    <header class="folha-topo"><button class="folha-b" type="button" id="cancelar-reuniao">Cancelar</button><h3 id="fr-tit">Nova <em>reunião</em></h3><button class="folha-b forte" type="submit" id="r-ok">Criar</button></header>
+    <div class="folha-corpo">
+      <input class="campo folha-tit" id="r-titulo" required maxlength="120" placeholder="Assunto da reunião" aria-label="Assunto" enterkeyhint="done">
+      <div class="folha-grupo">
+        <label><span>Data</span><input class="campo" id="r-data" type="date" required></label>
+        <label><span>Início</span><input class="campo" id="r-inicio" type="time" required value="10:00"></label>
+        <label><span>Fim</span><input class="campo" id="r-fim" type="time" value="11:00"></label>
+      </div>
+      <div class="folha-texto"><span>Participantes</span><div class="chips-pessoas" id="r-pessoas"></div></div>
+      <details class="f-mais" id="r-mais">
+        <summary>Mais opções</summary>
+        <div class="folha-grupo"><label><span>Repetir</span><select class="campo" id="r-rec"></select></label></div>
+        <div class="folha-texto"><span>Cliente</span><div id="r-tags"></div></div>
+        <label class="folha-texto">Local ou link<input class="campo" id="r-local" maxlength="300" placeholder="Ex.: https://meet.google.com/... ou escritório"></label>
+        <label class="folha-texto">Descrição<textarea class="campo" id="r-desc" placeholder="O que será decidido nesta reunião."></textarea></label>
+      </details>
+      <button class="folha-apagar" type="button" id="excluir-reuniao" hidden>Excluir reunião</button>
+    </div>
+  </form>
+</div>
 <div class="veu" id="veu-cap" hidden>
   <div class="cartao largo cap" role="dialog" aria-modal="true" aria-labelledby="cap-rot" data-sem-tr>
     <p class="rot" id="cap-rot"></p>
@@ -4215,6 +4216,8 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   }
   function tagPorId(id){ for (var i=0;i<state.tags.length;i++) if (state.tags[i].id===id) return state.tags[i]; return null; }
 
+  /* perguntar antes: a janela do kit; devolve uma promessa (true se a pessoa confirmar) */
+  function perguntar(o){ return window.Mov ? Mov.janela(o) : Promise.resolve(window.confirm(o.titulo+(o.texto ? '\n'+o.texto : ''))); }
   var editandoMissao = null;
   /* ---------- Levar missão da equipe para a Minha área (e de volta) ---------- */
   function podeLevarParaMim(m){ return m && !m.privada && m.resp===eu; }
@@ -4725,7 +4728,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   }
   function listaTags(chave){ return chave==='form' ? formTags : chave==='reuniao' ? reuniaoTags : (alvoDe(chave)||{}).tags; }
   function renderTagsForm(chave, btn){
-    if (chave==='form') document.getElementById('f-tags').innerHTML = seletorTags('form', formTags);
+    if (chave==='form') pintarCliente(true);
     else if (chave==='reuniao') document.getElementById('r-tags').innerHTML = seletorTags('reuniao', reuniaoTags);
     else {
       /* no painel da missão (ou da sub-missão), troca só o seletor, sem redesenhar a lista */
@@ -5614,11 +5617,11 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     var fr = document.getElementById('f-rec'); fr.innerHTML = opcoesRec(md.recorrencia||''); fr.value = md.recorrencia || '';
     document.getElementById('f-aprov').value = md.aprovador || ''; sincAprov(document.getElementById('f-resp'), document.getElementById('f-aprov'));
     formTags = (md.tags||[]).filter(function(t){ return tagPorId(t); }); if (filtroTag && formTags.indexOf(filtroTag)<0) formTags.push(filtroTag);
-    document.getElementById('f-tags').innerHTML = seletorTags('form', formTags);
+    pintarCliente();
     document.getElementById('f-subs').value = (md.subs||[]).map(function(s){ return s.titulo; }).join('\n');
     if ((md.subs||[]).length) document.getElementById('f-mais').open = true;
     document.getElementById('f-tit').innerHTML = '<span data-sem-tr>'+L('Nova missão · modelo ','New mission · template ','Nueva misión · modelo ','Nova missio · ')+'<em>'+esc(md.nome)+'</em></span>';
-    formModelo = md;
+    formModelo = md; folhaAntes = folhaTexto();
     setTimeout(function(){ crescerTodas(form); var t = document.getElementById('f-titulo'); t.focus(); t.select(); }, 0);
   }
 
@@ -5749,7 +5752,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     if (r.tipo) document.getElementById('f-tipo').value = r.tipo;
     if (r.rec){ var fr = document.getElementById('f-rec'); fr.innerHTML = opcoesRec(r.rec); fr.value = r.rec; }
     if (r.aprov) document.getElementById('f-aprov').value = r.aprov; sincAprov(document.getElementById('f-resp'), document.getElementById('f-aprov'));
-    if (r.tags && r.tags.length){ formTags = r.tags.slice(); document.getElementById('f-tags').innerHTML = seletorTags('form', formTags); }
+    if (r.tags && r.tags.length){ formTags = r.tags.slice(); pintarCliente(); }
   }
 
   /* ==================== Quadro em colunas por data (estilo Trello) ==================== */
@@ -7348,39 +7351,79 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   var fPessoal = document.getElementById('f-pessoal');
   function modoPessoal(sim){
     fPessoal.checked = sim;
-    document.getElementById('ux-scope-label').textContent=L('Missão pessoal','Personal mission','Misión personal','Missio privata');
     document.getElementById('ux-public').textContent=sim?L('Só você vê','Only you','Solo tú','Tibi soli'):L('Visível à equipe','Visible to team','Visible para el equipo','Sodalibus visibilis');
     document.getElementById('f-cri-det').hidden=sim;
     form.querySelectorAll('.so-trab').forEach(function(x){ x.hidden = sim; });
     form.querySelectorAll('.so-pes').forEach(function(x){ x.hidden = !sim; });
     document.getElementById('f-tit').innerHTML = '<span data-sem-tr>'+(sim ? L('Nova missão <em>pessoal</em>','New <em>personal</em> mission','Nueva misión <em>personal</em>','Nova missio <em>privata</em>') : L('Nova <em>missão</em>','New <em>mission</em>','Nueva <em>misión</em>','Nova <em>missio</em>'))+'</span>';
   }
+  /* a ficha é uma folha: Cancelar e Criar ficam sempre no topo, e fechar com algo escrito pergunta antes */
+  var veuNova = document.getElementById('veu-nova'), folhaVolta = null, folhaAntes = '', folhaDedo = null;
+  function folhaTexto(){
+    var f = formR.hidden ? form : formR, tudo = f===formR && editandoReuniao;   /* ao editar, qualquer mudança conta; ao criar, só o que foi escrito */
+    return [].map.call(f.querySelectorAll(tudo ? 'input, select, textarea' : 'input:not([type]), input[type=text], textarea'), function(x){ return x.value; }).join('\n')+'|'+fAnexos.files.length+(tudo ? '|'+reuniaoPessoas.join()+'|'+reuniaoTags.join() : '');
+  }
+  function folhaAbrir(f, foco){
+    if (veuNova.hidden) folhaVolta = document.activeElement;
+    form.hidden = f!==form; formR.hidden = f!==formR; veuNova.hidden = false; folhaAltura();
+    f.querySelector('.folha-corpo').scrollTop = 0; crescerTodas(f); folhaAntes = folhaTexto(); document.getElementById(foco).focus();
+  }
+  function folhaFechar(){
+    var tinha = !veuNova.hidden, v = folhaVolta;
+    form.hidden = formR.hidden = veuNova.hidden = true; editandoReuniao = null; formModelo = null; form.reset(); preencherPesoNova(); folhaVolta = null;
+    if (tinha && v && v.isConnected && v.offsetParent) v.focus({preventScroll:true});
+  }
+  function folhaSair(){
+    if (folhaTexto()===folhaAntes){ folhaFechar(); return; }
+    var ed = !formR.hidden && editandoReuniao;
+    perguntar({ titulo: ed ? L('Descartar as mudanças?','Discard changes?','¿Descartar los cambios?','Mutationes abicere?') : L('Descartar o que você escreveu?','Discard what you wrote?','¿Descartar lo que escribiste?','Scripta abicere?'),
+      ok: L('Descartar','Discard','Descartar','Abicere'), cancelar: L('Continuar','Keep editing','Continuar','Pergere'), perigo: true }).then(function(sim){ if (sim) folhaFechar(); });
+  }
+  /* com o teclado do celular aberto, a folha ocupa só o que sobra da tela: o topo não some */
+  function folhaAltura(){
+    var v = window.visualViewport; if (!v || veuNova.hidden) return;
+    veuNova.style.top = v.offsetTop+'px'; veuNova.style.bottom = 'auto'; veuNova.style.height = v.height+'px';
+  }
+  if (window.visualViewport) ['resize','scroll'].forEach(function(t){ window.visualViewport.addEventListener(t, folhaAltura); });
+  veuNova.addEventListener('pointerdown', function(e){ folhaDedo = e.target; });
+  veuNova.addEventListener('click', function(e){ if (e.target===veuNova && folhaDedo===veuNova) folhaSair(); });
+  veuNova.addEventListener('keydown', function(e){
+    if (e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); folhaSair(); return; }
+    if (e.key!=='Tab') return;
+    var f = [].filter.call(veuNova.querySelectorAll('button, input, select, textarea, summary, a[href]'), function(x){ return !x.disabled && x.offsetParent && x.type!=='file'; }), a = document.activeElement;
+    if (e.shiftKey ? a===f[0] : a===f[f.length-1]){ e.preventDefault(); f[e.shiftKey ? f.length-1 : 0].focus(); }
+  });
+  /* Cliente: um toque escolhe; vários ou um novo abrem o seletor completo */
+  function pintarCliente(aberto){
+    var s = document.getElementById('f-cli'), mais = aberto || formTags.length>1;
+    s.innerHTML = '<option value="">'+L('Nenhum','None','Ninguno','Nullus')+'</option>'+state.tags.map(function(t){ return '<option value="'+esc(t.id)+'">'+esc(nomeCli(t.nome))+'</option>'; }).join('')+'<option value="__mais">'+L('Vários ou um novo…','Several, or a new one…','Varios o uno nuevo…','Plures vel novus…')+'</option>';
+    s.value = mais ? '__mais' : formTags[0] || '';
+    document.getElementById('f-tags').innerHTML = seletorTags('form', formTags); document.getElementById('f-tags-l').hidden = !mais || fPessoal.checked;
+  }
+  document.getElementById('f-cli').addEventListener('change', function(){ if (this.value==='__mais'){ pintarCliente(true); return; } formTags = this.value ? [this.value] : []; pintarCliente(); });
   function abrirMissao(pessoal){
     pessoal = pessoal===undefined ? vista==='pessoal' : !!pessoal; formModelo = null; form.reset(); preencherPesoNova();
-    if (!pessoal && ['cidade','ajustes','agenda','criativos','pessoal'].indexOf(vista)>=0){ vista='todas'; render(); }
-    if (pessoal && vista!=='pessoal'){ vista='pessoal'; render(); }
-    formR.hidden = true; formTags = filtroTag ? [filtroTag] : []; document.getElementById('f-tags').innerHTML = seletorTags('form', formTags);
+    formTags = filtroTag ? [filtroTag] : []; editandoReuniao = null;
     document.getElementById('f-rec').innerHTML = opcoesRec('');
     document.getElementById('f-aprov').innerHTML = '<option value="">Sem aprovação</option>'+state.equipe.map(function(p){ return '<option value="'+p.id+'">Aprovação de '+esc(p.nome)+'</option>'; }).join('');
     document.getElementById('f-area').innerHTML = areasEu().map(function(a){ return '<option value="'+esc(a)+'"'+(a===areaSel?' selected':'')+'>'+esc(a)+'</option>'; }).join('');
     document.getElementById('f-cri-aviso').innerHTML = ''; document.getElementById('f-cri-det').open = false; preencherListas();
-    document.getElementById('f-mais').open = lsGet('ora-f-mais')==='1';
-    document.getElementById('f-mais-sum').textContent = L('Mais opções · sub-missões, anexos','More options · sub-missions, attachments','Más opciones · submisiones, adjuntos','Plura · partes, adiuncta, praeconium, missio privata');
-    modoPessoal(pessoal); setTimeout(syncFReu, 0);
-    form.hidden = false; document.getElementById('f-data').value = hoje; document.getElementById('f-resp').value = filtro!=='todos' ? filtro : eu; sincAprov(document.getElementById('f-resp'), document.getElementById('f-aprov'));
-    form.scrollIntoView({block:'nearest'}); document.getElementById('f-titulo').focus();
+    document.getElementById('f-mais').open = false; document.getElementById('f-anexos-sel').textContent = 'Nenhum arquivo · do Google Drive você anexa depois de criar';
+    modoPessoal(pessoal); pintarCliente(); setTimeout(syncFReu, 0);
+    document.getElementById('f-data').value = hoje; document.getElementById('f-resp').value = filtro!=='todos' ? filtro : eu; sincAprov(document.getElementById('f-resp'), document.getElementById('f-aprov'));
+    folhaAbrir(form, 'f-titulo');
   }
-  fPessoal.addEventListener('change', function(){ modoPessoal(fPessoal.checked); });
-  document.getElementById('f-mais').addEventListener('toggle', function(){ lsSet('ora-f-mais', this.open ? '1' : ''); });
+  fPessoal.addEventListener('change', function(){ modoPessoal(fPessoal.checked); pintarCliente(); });
+  ['f-mais','r-mais'].forEach(function(id){ document.getElementById(id).addEventListener('toggle', function(){ if (this.open) crescerTodas(this); }); });
   fAnexos.addEventListener('change', function(){ var n = fAnexos.files.length; document.getElementById('f-anexos-sel').textContent = n ? plural(n,'arquivo escolhido','arquivos escolhidos') : 'Nenhum arquivo'; });
   form.addEventListener('click', function(e){ tratarTags(e); });
   form.addEventListener('input', function(e){
     if (!/^f-cri-/.test(e.target.id||'')) return;
     document.getElementById('f-cri-aviso').innerHTML = htmlAvisoCriativo(document.getElementById('f-cri-cid').value, document.getElementById('f-cri-for').value, document.getElementById('f-cri-gan').value);
   });
-  function preencherPesoNova(){ var fp = document.getElementById('f-peso'); if (fp) fp.innerHTML = opcoesPeso('media'); var ft = document.getElementById('f-tipo'); if (ft) ft.innerHTML = opcoesTipo(''); var ftl = document.getElementById('f-tipo-l'); if (ftl) ftl.hidden = !usaTipos(); }
+  function preencherPesoNova(){ var fp = document.getElementById('f-peso'); if (fp) fp.innerHTML = opcoesPeso('leve'); var ft = document.getElementById('f-tipo'); if (ft) ft.innerHTML = opcoesTipo(''); var ftl = document.getElementById('f-tipo-l'); if (ftl) ftl.hidden = !usaTipos(); }
   preencherPesoNova();
-  document.getElementById('cancelar-nova').addEventListener('click', function(){ form.reset(); form.hidden = true; formModelo = null; preencherPesoNova(); });
+  document.getElementById('cancelar-nova').addEventListener('click', folhaSair);
   form.addEventListener('submit', function(e){
     e.preventDefault();
     var t = document.getElementById('f-titulo').value.trim(); if (!t) return;
@@ -7402,8 +7445,8 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     if (m.resp===eu) marcarVistas(eu, [m.id]);
     state.missoes.push(m); ultimaNova = m.id; salvar();
     var arqs = fAnexos.files.length ? Array.prototype.slice.call(fAnexos.files) : null;
-    if (vista==='cumpridas') vista='todas';
-    form.reset(); form.hidden = true; render();
+    if (pes) vista = 'pessoal'; else if (['cumpridas','cidade','ajustes','agenda','criativos','pessoal'].indexOf(vista)>=0) vista = 'todas';   /* mostra a missão que nasceu */
+    folhaFechar(); render();
     if (arqs){ abertas[m.id] = true; anexar(arqs, 'm:'+m.id); }
     avisar(pes ? 'Missão pessoal criada. Só você vê.' : m.resp===eu ? 'Missão lançada.' : 'Missão lançada para '+pessoa(m.resp).nome+'. Ela aparece como nova quando entrar.');
   });
@@ -7413,7 +7456,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     document.getElementById('r-pessoas').innerHTML = state.equipe.map(function(p){ return '<button type="button" class="chip-p" data-part="'+p.id+'" aria-pressed="'+(reuniaoPessoas.indexOf(p.id)>=0)+'">'+av(p.id)+esc(p.nome)+'</button>'; }).join('');
   }
   function abrirReuniao(id, data){
-    form.hidden = true; editandoReuniao = id || null;
+    editandoReuniao = id || null;
     var r = id ? acharReuniao(id) : null;
     document.getElementById('fr-tit').innerHTML = '<span data-sem-tr>'+(r ? L('Editar <em>reunião</em>','Edit <em>meeting</em>','Editar <em>reunión</em>','Conventum <em>emendare</em>') : L('Nova <em>reunião</em>','New <em>meeting</em>','Nueva <em>reunión</em>','Novus <em>conventus</em>'))+'</span>';
     document.getElementById('r-titulo').value = r ? r.titulo : '';
@@ -7426,14 +7469,16 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     reuniaoPessoas = r ? r.pessoas.slice() : [eu]; reuniaoTags = r ? (r.tags||[]).slice() : (filtroTag ? [filtroTag] : []);
     renderPessoasReuniao(); document.getElementById('r-tags').innerHTML = seletorTags('reuniao', reuniaoTags);
     document.getElementById('excluir-reuniao').hidden = !r;
-    formR.hidden = false; formR.scrollIntoView({block:'nearest'}); document.getElementById('r-titulo').focus();
+    document.getElementById('r-ok').textContent = r ? L('Salvar','Save','Guardar','Servare') : L('Criar','Create','Crear','Creare');
+    document.getElementById('r-mais').open = !!r;   /* editar mostra tudo */
+    folhaAbrir(formR, 'r-titulo');
   }
   formR.addEventListener('click', function(e){
     if (tratarTags(e)) return;
     var p = e.target.closest('[data-part]');
     if (p){ var id = p.getAttribute('data-part'), i = reuniaoPessoas.indexOf(id); if (i>=0) reuniaoPessoas.splice(i,1); else reuniaoPessoas.push(id); renderPessoasReuniao(); }
   });
-  document.getElementById('cancelar-reuniao').addEventListener('click', function(){ formR.hidden = true; editandoReuniao = null; });
+  document.getElementById('cancelar-reuniao').addEventListener('click', folhaSair);
   document.getElementById('excluir-reuniao').addEventListener('click', function(){
     var b = this;
     if (!b.classList.contains('confirmar')){ b.classList.add('confirmar'); b.textContent = 'Clique de novo para excluir'; setTimeout(function(){ b.classList.remove('confirmar'); b.textContent = 'Excluir reunião'; }, 3500); return; }
@@ -7441,7 +7486,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   });
   function excluirReuniao(id){
     var antesR = JSON.stringify(state.reunioes);
-    state.reunioes = state.reunioes.filter(function(r){ return r.id!==id; }); if (editandoReuniao===id){ editandoReuniao = null; formR.hidden = true; } salvar(); render();
+    state.reunioes = state.reunioes.filter(function(r){ return r.id!==id; }); if (editandoReuniao===id) folhaFechar(); salvar(); render();
     avisarR('Reunião excluída.', antesR);
   }
   formR.addEventListener('submit', function(e){
@@ -7455,7 +7500,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     if (editandoReuniao){ var re0 = acharReuniao(editandoReuniao); Object.assign(re0, dados); if (dados.recorrencia && !re0.serie) re0.serie = re0.id; }
     else { var nr = Object.assign({id:uid(), exemplo:false, criadaPor:eu, feita:false}, dados); if (nr.recorrencia) nr.serie = nr.id; state.reunioes.push(nr); }
     manterSeriesReunioes();
-    var editou = !!editandoReuniao; editandoReuniao = null; formR.hidden = true; salvar();
+    var editou = !!editandoReuniao; folhaFechar(); salvar();
     diaSel = d; mesAgenda = paraData(d); mesAgenda.setDate(1);
     if (vista!=='agenda' && d!==hoje) vista = 'agenda';
     render(); avisar(editou ? 'Reunião atualizada.' : 'Reunião marcada para '+dataLonga(d)+' às '+ini+'.');
