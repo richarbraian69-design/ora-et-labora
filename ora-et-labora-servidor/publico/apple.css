@@ -31,6 +31,11 @@
   /* preenchimentos (controles) */
   --preench:rgba(120,120,128,.2);--preench-2:rgba(120,120,128,.16);--preench-3:rgba(118,118,128,.12);--preench-4:rgba(116,116,128,.08);
   --link:#007AFF;--seg-sel:#FFFFFF;
+  /* contraste (22/12/2026): -tx = a cor como LETRA (4,5:1 até sobre o tom de 15% dela no cinza); -fundo = a cor
+     como FUNDO de letra branca (4,5:1). O app liga pondo --destaque-tx e --destaque-fundo junto do --destaque.
+     --texto-peq = cinza para texto de até 13px. */
+  --azul-tx:#195BCB;--azul-fundo:#1E6EF4;--indigo-tx:#5449DA;--indigo-fundo:#6155F5;--verde-tx:#00762B;--verde-fundo:#008932;--marrom-tx:#7D5C44;--marrom-fundo:#956D51;--vermelho-tx:#BF1125;--vermelho-fundo:#E9152D;--laranja-tx:#A94700;--laranja-fundo:#C55300;
+  --texto-peq:rgba(60,60,67,.8);
 
   /* vidro (Liquid Glass aproximado; só para controles e navegação) */
   --vidro:rgba(255,255,255,.62);
@@ -73,6 +78,8 @@
   --separador:rgba(84,84,88,.6);--separador-opaco:#38383A;
   --preench:rgba(120,120,128,.36);--preench-2:rgba(120,120,128,.32);--preench-3:rgba(118,118,128,.24);--preench-4:rgba(116,116,128,.18);
   --link:#0984FF;--seg-sel:#636366;
+  --azul-tx:#5CB8FF;--indigo-tx:#A7AAFF;--verde-tx:#4AD968;--marrom-tx:#DBA679;--vermelho-tx:#FF777B;--laranja-tx:#FFA056;
+  --texto-peq:rgba(235,235,245,.72);
   --vidro:rgba(40,40,44,.55);--vidro-borda:rgba(255,255,255,.14);
   --vidro-brilho:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.3);
   --vidro-sombra:0 8px 30px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
@@ -89,6 +96,8 @@
   --separador:rgba(84,84,88,.6);--separador-opaco:#38383A;
   --preench:rgba(120,120,128,.36);--preench-2:rgba(120,120,128,.32);--preench-3:rgba(118,118,128,.24);--preench-4:rgba(116,116,128,.18);
   --link:#0984FF;--seg-sel:#636366;
+  --azul-tx:#5CB8FF;--indigo-tx:#A7AAFF;--verde-tx:#4AD968;--marrom-tx:#DBA679;--vermelho-tx:#FF777B;--laranja-tx:#FFA056;
+  --texto-peq:rgba(235,235,245,.72);
   --vidro:rgba(40,40,44,.55);--vidro-borda:rgba(255,255,255,.14);
   --vidro-brilho:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.3);
   --vidro-sombra:0 8px 30px rgba(0,0,0,.5),0 1px 3px rgba(0,0,0,.4);
@@ -141,12 +150,12 @@
 .botao{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:50px;padding:0 22px;border-radius:var(--r-pilula);font-size:17px;font-weight:600;transition:transform var(--t-rapido) var(--mola),filter var(--t-rapido),background var(--t-rapido)}
 .botao:active{transform:scale(.96);filter:brightness(.92)}
 .botao.p{height:34px;padding:0 14px;font-size:15px}
-.botao.cheio{background:var(--destaque);color:#fff}
-.botao.tinto{background:color-mix(in srgb,var(--destaque) 15%,transparent);color:var(--destaque)}
-.botao.cinza{background:var(--preench-3);color:var(--destaque)}
-.botao.simples{color:var(--destaque);padding:0 8px}
-.botao.destrutivo{color:var(--vermelho)}
-.botao.cheio.destrutivo{background:var(--vermelho);color:#fff}
+.botao.cheio{background:var(--destaque-fundo,var(--destaque));color:#fff}
+.botao.tinto{background:color-mix(in srgb,var(--destaque) 15%,transparent);color:var(--destaque-tx,var(--destaque))}
+.botao.cinza{background:var(--preench-3);color:var(--destaque-tx,var(--destaque))}
+.botao.simples{color:var(--destaque-tx,var(--destaque));padding:0 8px}
+.botao.destrutivo{color:var(--vermelho-tx)}
+.botao.cheio.destrutivo{background:var(--vermelho-fundo);color:#fff}
 .botao.vidro{background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);box-shadow:var(--vidro-brilho),var(--vidro-sombra);color:var(--texto)}
 .botao.redondo-i{width:44px;padding:0;height:44px}
 .botao svg{width:20px;height:20px}
@@ -156,9 +165,9 @@
 
 /* barra de abas flutuante */
 .abas{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;padding:4px;border-radius:var(--r-pilula);z-index:50}
-.abas button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:6px 10px 5px;font-size:10px;line-height:12px;font-weight:600;letter-spacing:0;color:var(--texto);transition:color var(--t-medio)}
+.abas button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:6px 10px 5px;font-size:11px;line-height:13px;font-weight:600;letter-spacing:0;color:var(--texto);transition:color var(--t-medio)}
 .abas button svg{width:24px;height:24px}
-.abas button.on{color:var(--destaque)}
+.abas button.on{color:var(--destaque-tx,var(--destaque))}
 .abas .bolha{position:absolute;top:4px;bottom:4px;border-radius:var(--r-pilula);background:var(--preench-3);transition:left var(--t-lento) var(--mola),width var(--t-lento) var(--mola),transform .25s var(--saida)}
 .abas .bolha.anda{transform:scale(1.12,1.06)}
 

@@ -661,6 +661,27 @@
     return { atualiza: () => { clearTimeout(t); pinta(); if (aberto) fecha(); } };
   }
 
-  G.Mov = { calmo, mola, numero, cascata, aviso, menu, cartaoTela, busca, copiar, tituloGrande, abas, abasMouse, slider, construindo, pensando, brilhoIA, fontes, acender, inclinar, barras, lista, etiqueta, deslizar, menuContexto, espiar };
+  /* 25 · janela única: no lugar do confirm(), do alert() e do prompt() do navegador. Devolve uma Promise:
+     false se cancelar (ou Esc); true se confirmar; com `valor`, o texto digitado (pode ser vazio).
+     O que apaga começa com o foco no Cancelar, para o Enter não apagar por engano. cancelar: null = só avisa. */
+  function janela({ titulo, texto, ok = 'OK', cancelar = 'Cancelar', perigo = false, valor, rotulo, maximo = 120 } = {}) {
+    return new Promise(resolve => {
+      const id = 'mv-jan-' + (++conta), d = cria('dialog', 'mv-janela'), pede = valor != null;
+      d.setAttribute('role', pede ? 'dialog' : 'alertdialog'); d.setAttribute('aria-labelledby', id); if (texto) d.setAttribute('aria-describedby', id + 't');
+      d.innerHTML = `<div class="mv-jan-tx"><h2 id="${id}">${esc(titulo)}</h2>${texto ? `<p id="${id}t">${esc(texto)}</p>` : ''}</div>${pede ? `<input type="text" maxlength="${+maximo}" value="${esc(valor)}" aria-label="${esc(rotulo || titulo)}">` : ''}<div class="mv-jan-bts${String(ok).length + String(cancelar || '').length > 24 ? ' pilha' : ''}">${cancelar == null ? '' : `<button type="button" class="nao">${esc(cancelar)}</button>`}<button type="button" class="sim${perigo ? ' perigo' : ''}">${esc(ok)}</button></div>`;
+      const inp = $('input', d), sim = $('.sim', d), nao = $('.nao', d);
+      let r = false;
+      const aceita = () => { r = pede ? inp.value.trim() : true; d.close(); };
+      sim.onclick = aceita; if (nao) nao.onclick = () => d.close();
+      if (inp) inp.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); aceita(); } };
+      // as teclas da janela não chegam aos atalhos do app; clicar nela também não fecha o que está embaixo
+      ['keydown', 'pointerdown', 'mousedown', 'click'].forEach(t => d.addEventListener(t, e => e.stopPropagation()));
+      d.addEventListener('close', () => { d.remove(); resolve(r); });
+      doc.body.append(d); d.showModal();
+      if (inp) { inp.focus(); inp.select(); } else (perigo && nao ? nao : sim).focus();
+    });
+  }
+
+  G.Mov = { calmo, mola, numero, cascata, aviso, menu, cartaoTela, busca, copiar, tituloGrande, abas, abasMouse, slider, construindo, pensando, brilhoIA, fontes, acender, inclinar, barras, lista, etiqueta, deslizar, menuContexto, espiar, janela };
 })(window);
 // KIT PRONTO

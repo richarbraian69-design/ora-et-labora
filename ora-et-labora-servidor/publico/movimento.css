@@ -29,7 +29,7 @@
 .mv-aviso-txt{flex:1;min-width:0}
 .mv-aviso b{display:block;font-size:15px;line-height:20px;font-weight:600}
 .mv-aviso-txt span{display:block;font-size:13px;line-height:18px;color:var(--texto-2)}
-button.mv-aviso-acao{flex:none;height:44px;padding:0 16px;border-radius:var(--r-pilula);background:var(--preench-3);color:var(--destaque);font-size:15px;font-weight:600}
+button.mv-aviso-acao{flex:none;height:44px;padding:0 16px;border-radius:var(--r-pilula);background:var(--preench-3);color:var(--destaque-tx,var(--destaque));font-size:15px;font-weight:600}
 
 /* ---------- 13 · menu suspenso rápido ---------- */
 .mv-menu{position:fixed;z-index:80;min-width:220px;padding:6px;border-radius:16px;background:var(--material);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda);box-shadow:var(--vidro-sombra);transform:scale(.96);opacity:0;transition:transform var(--mv-rapido) ease-out,opacity var(--mv-rapido) ease-out}
@@ -204,9 +204,30 @@ button.mv-cit{display:inline-flex;align-items:center;justify-content:center;min-
 @media (prefers-reduced-motion:reduce){html body .app.mv-espia .lateral{animation:none}}
 @media (pointer:coarse){.mv-segura{-webkit-touch-callout:none}.mv-segura :not(input,textarea){-webkit-user-select:none;user-select:none}}
 
+/* ---------- 25 · janela única: perguntar antes, avisar e renomear ---------- */
+@keyframes mv-janela{from{opacity:0;transform:scale(1.08)}}
+dialog.mv-janela{--mv-jan:#FFFFFF;box-sizing:border-box;width:min(320px,calc(100vw - 32px));max-height:min(80vh,80dvh);margin:auto;padding:20px 16px 16px;border:0;border-radius:var(--r-tela);background:var(--mv-jan);color:var(--texto);box-shadow:0 24px 70px rgba(0,0,0,.28);font-family:var(--fonte);text-align:left;overflow:hidden}
+dialog.mv-janela[open]{display:flex;flex-direction:column;animation:mv-janela .25s var(--mola-firme)}
+dialog.mv-janela::backdrop{background:rgba(0,0,0,.3);animation:mv-fade .2s}
+/* no escuro ela vem para a frente: fundo mais claro que o de trás e um fio em volta */
+@media (prefers-color-scheme:dark){:root:not([data-tema="claro"]):not([data-theme="light"]) dialog.mv-janela{--mv-jan:#2C2C2E;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 24px 70px rgba(0,0,0,.6)}:root:not([data-tema="claro"]):not([data-theme="light"]) dialog.mv-janela::backdrop{background:rgba(0,0,0,.5)}}
+:root[data-tema="escuro"] dialog.mv-janela,:root[data-theme="dark"] dialog.mv-janela{--mv-jan:#2C2C2E;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 24px 70px rgba(0,0,0,.6)}
+dialog.mv-janela .mv-jan-tx{overflow:auto;padding:0 4px;overflow-wrap:anywhere}
+dialog.mv-janela h2{margin:0;font:600 17px/22px var(--fonte);letter-spacing:-.026em;color:var(--texto)}
+dialog.mv-janela p{margin:6px 0 0;font:400 15px/20px var(--fonte);color:var(--texto-peq,var(--texto-2));white-space:pre-line}
+dialog.mv-janela input{box-sizing:border-box;width:100%;height:44px;margin:14px 0 0;padding:0 12px;border:0;border-radius:var(--r-campo);background:var(--preench-3);color:var(--texto);font:400 17px/22px var(--fonte)}
+dialog.mv-janela .mv-jan-bts{flex:none;display:flex;gap:8px;margin-top:20px}
+dialog.mv-janela .mv-jan-bts.pilha{flex-direction:column-reverse}
+dialog.mv-janela button{flex:1 1 0;min-width:0;min-height:44px;height:auto;margin:0;padding:8px 12px;border:0;border-radius:var(--r-pilula);background:var(--preench-3);color:var(--texto);font:600 17px/22px var(--fonte);letter-spacing:-.026em;cursor:pointer}
+dialog.mv-janela .pilha button{flex:none;width:100%}
+dialog.mv-janela button.sim{background:var(--destaque-fundo,var(--destaque));color:#fff}
+dialog.mv-janela button.sim.perigo{background:var(--vermelho-fundo,#E9152D)}
+dialog.mv-janela button:active{filter:brightness(.92)}
+dialog.mv-janela :is(button,input):focus-visible{outline:3px solid color-mix(in srgb,var(--destaque) 55%,transparent);outline-offset:2px}
+
 /* ---------- reduzir movimento: nada anima, tudo só aparece ---------- */
 @media (prefers-reduced-motion:reduce){
-  .mv-surge,.mv-dig>span,.mv-fonte,.mv-resposta,.mv-log-linha,.mv-passo,.mv-saude-barras i,.mv-arco i,.mv-pensando,.mv-estado i{animation:none!important}
+  .mv-surge,.mv-dig>span,.mv-fonte,.mv-resposta,.mv-log-linha,.mv-passo,.mv-saude-barras i,.mv-arco i,.mv-pensando,.mv-estado i,dialog.mv-janela,dialog.mv-janela::backdrop{animation:none!important}
   .mv-dig>.mv-sai{display:none}
   .mv-avisos,.mv-aviso,.mv-menu,.mv-cartao,.mv-cartao .mv-detalhe,.mv-busca,.mv-busca-caixa,.mv-busca-res,.mv-ico svg,.mv-bolha,.mv-hv,.mv-fio,.mv-slider,.mv-inclina,.mv-luz,.mv-palavra,.mv-arco{transition:none!important}
   .mv-busca-caixa,.mv-busca-res,.mv-cartao.aberto .mv-detalhe,.mv-menu{transform:none!important}
