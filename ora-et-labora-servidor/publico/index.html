@@ -4238,12 +4238,14 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function paraEquipe(m){ m.privada = false; m.resp = m.dono || eu; m.dono = null; m.area = null; }
   function compartilharMissao(titulo){
-    return window.confirm('“'+titulo+'”\n'+L('A equipe poderá ver a missão e seu conteúdo, incluindo descrição, comentários e anexos. Compartilhar?', 'Your team will see the mission, description, comments and files. Share?', 'El equipo verá la misión, descripción, comentarios y archivos. ¿Compartir?', 'Sodales missionem et documenta videbunt. Communicare?'));
+    return perguntar({ titulo: L('Mostrar “'+titulo+'” para a equipe?','Show “'+titulo+'” to the team?','¿Mostrar “'+titulo+'” al equipo?','“'+titulo+'” sodalibus ostendere?'),
+      texto: L('A equipe passa a ver a missão com a descrição, os comentários e os anexos.','The team will see the mission with its description, comments and files.','El equipo verá la misión con su descripción, comentarios y archivos.','Sodales missionem cum omnibus documentis videbunt.'),
+      ok: L('Mostrar','Show','Mostrar','Ostendere'), cancelar: L('Cancelar','Cancel','Cancelar','Omittere') });
   }
   function levarMissao(id){
     var m = achar(id); if (!m) return;
     var antes = JSON.stringify(state.missoes);
-    if (m.privada){ if (m.dono!==eu || !compartilharMissao(m.titulo)) return; paraEquipe(m); salvar(); render(); avisar(L('“'+m.titulo+'” voltou para as missões da equipe.','“'+m.titulo+'” is back in the team missions.','“'+m.titulo+'” volvió a las misiones del equipo.','“'+m.titulo+'” ad missiones sodalium rediit.'), antes); return; }
+    if (m.privada){ if (m.dono!==eu) return; compartilharMissao(m.titulo).then(function(sim){ if (!sim || !(m = achar(id)) || !m.privada) return; antes = JSON.stringify(state.missoes); paraEquipe(m); salvar(); render(); avisar(L('“'+m.titulo+'” voltou para as missões da equipe.','“'+m.titulo+'” is back in the team missions.','“'+m.titulo+'” volvió a las misiones del equipo.','“'+m.titulo+'” ad missiones sodalium rediit.'), antes); }); return; }
     if (!podeLevarParaMim(m)){ avisar(L('Só dá para levar para a sua área as missões em que você é o responsável.','You can only move missions you own to your space.','Solo puedes llevar a tu área las misiones de las que eres responsable.','Solum missiones tuas in aream tuam transferre potes.')); return; }
     paraPessoal(m); salvar(); render();
     avisar(L('“'+m.titulo+'” foi para a Minha área. Só você vê.','“'+m.titulo+'” moved to My space. Only you can see it.','“'+m.titulo+'” pasó a Mi área. Solo tú la ves.','“'+m.titulo+'” in Aream meam translata est.'), antes);
@@ -5917,13 +5919,16 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function focoIniciar(missao){
     var f = focoEstado();
-    if (f && f.estado==='foco' && missao){ f.missao = missao; salvar(); focoPintar(); return; }
-    var proxima = proximaReuniao();
-    if (proxima && proxima.t-Date.now()<FOCO_MIN*60000 &&
-        !confirm(L('Reunião às ','Meeting at ','Reunión a las ','Conventus ')+proxima.r.inicio+' · '+proxima.r.titulo+'\n'+L('Iniciar o foco mesmo assim?','Start focus anyway?','¿Iniciar el enfoque de todos modos?','Incipere?'))) return;
-    prefsEu().foco = {estado:'foco', inicio:new Date().toISOString(), acum:0, missao:missao||null, avisado:false};
-    salvar(); focoPintar();
-    try { if (window.Notification && Notification.permission==='default') Notification.requestPermission(); } catch(e){}
+    if (f && f.estado==='foco' && missao){ f.missao = missao; salvar(); focoPintar(); return Promise.resolve(true); }
+    var proxima = proximaReuniao(), comeca = function(){
+      prefsEu().foco = {estado:'foco', inicio:new Date().toISOString(), acum:0, missao:missao||null, avisado:false};
+      salvar(); focoPintar();
+      try { if (window.Notification && Notification.permission==='default') Notification.requestPermission(); } catch(e){}
+      return true;
+    };
+    if (!proxima || proxima.t-Date.now()>=FOCO_MIN*60000) return Promise.resolve(comeca());
+    return perguntar({ titulo: L('Começar o foco mesmo assim?','Start focus anyway?','¿Empezar el foco de todos modos?','Incipere tamen?'), texto: L('Às ','At ','A las ','Hora ')+proxima.r.inicio+L(' você tem: ',' you have: ',' tienes: ',': ')+proxima.r.titulo+'.',
+      ok: L('Começar','Start','Empezar','Incipere'), cancelar: L('Agora não','Not now','Ahora no','Non nunc') }).then(function(sim){ return sim && comeca(); });
   }
   function focoPausar(){ var f = focoEstado(); if (!f || f.estado!=='foco') return; f.acum = focoMs(f); f.estado = 'pausa'; f.inicio = null; salvar(); focoPintar(); }
   function focoRetomar(){ var f = focoEstado(); if (!f || f.estado!=='pausa') return; f.estado = 'foco'; f.inicio = new Date().toISOString(); salvar(); focoPintar(); }
@@ -6032,7 +6037,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   document.addEventListener('pointerdown', function(e){ if (!e.target.closest('#foco-pill, #foco-btn')) focoFechar(); });
   document.addEventListener('keydown', function(e){ if (e.key==='Escape' && focoAberto){ focoFechar(); document.getElementById('foco-btn').focus(); } });
   window.addEventListener('resize', focoFechar); window.addEventListener('scroll', focoFechar, { passive: true });
-  document.addEventListener('click', function(e){ var b = e.target.closest('[data-focar-m]'); if (!b) return; var id = b.getAttribute('data-focar-m'); menuM = null; focoIniciar(id); renderListas(); var mm = achar(id); avisar(L('Bloco de foco começou: ','Focus block started: ','Bloque de foco iniciado: ','Coepit: ')+(mm ? mm.titulo : '')+'.'); });
+  document.addEventListener('click', function(e){ var b = e.target.closest('[data-focar-m]'); if (!b) return; var id = b.getAttribute('data-focar-m'); menuM = null; renderListas(); focoIniciar(id).then(function(sim){ var mm = achar(id); if (sim) avisar(L('Bloco de foco começou: ','Focus block started: ','Bloque de foco iniciado: ','Coepit: ')+(mm ? mm.titulo : '')+'.'); }); });
   document.getElementById('foco-pill').addEventListener('click', function(e){
     var b = e.target.closest('[data-foco]'); if (!b) return;
     var a = b.getAttribute('data-foco');
@@ -6619,8 +6624,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       if ((k = t.getAttribute('data-pl-ordsel'))){ var pz = t.value.split('|'); PL_ORD[k] = {k:pz[0], d:+pz[1]}; lsSet('ora-pl-ord', JSON.stringify(PL_ORD)); renderPlanilha(); return; }
       if (t.hasAttribute('data-pl-sofalta')){ PL.soFalta = t.checked; lsSet('ora-pl-falta', t.checked ? '1' : '0'); renderPlanilha(); return; }
       if ((k = t.getAttribute('data-pl-ativa'))){ var d = state.dras.filter(function(x){ return x.id===k; })[0]; if (d){
-        if(!t.checked && !confirm('Pausar '+d.nome+'? Ela sai da lista de envios ativos. Os registros existentes ficam no histórico.')){t.checked=true;return;}
         d.ativa = t.checked; salvar(); renderPlanilha();
+        if (!d.ativa) avisar(L(d.nome+' saiu dos envios ativos. O histórico continua.', d.nome+' is out of the active list. The history stays.', d.nome+' salió de los envíos activos. El historial queda.', d.nome+' intermissa est.'), null, function(){ d.ativa = true; salvar(); if (vista==='criativos') renderPlanilha(); });
       } return; }
       if (t.getAttribute('data-pl-c') || t.getAttribute('data-pl-e') || t.getAttribute('data-pl-d')){ clearTimeout(plTimer); salvar(); setTimeout(renderPlanilha, 0); }
     });
@@ -7539,11 +7544,13 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if ((el = t.closest('[data-anexo-baixar]'))){ baixar(el.getAttribute('data-anexo-baixar')); return true; }
     if ((el = t.closest('[data-anexo-del]'))){
       var partes = el.getAttribute('data-anexo-del'), cut = partes.lastIndexOf('|'), chave = partes.slice(0,cut), aid = partes.slice(cut+1), alvo = alvoDe(chave);
-      if(alvo){
-        var itemAnexo=alvo.anexos.find(function(a){return a.id===aid;});
-        if(!itemAnexo||!confirm((itemAnexo.tipo==='drive'?'Remover apenas o vínculo com o Drive?':'Remover este anexo da missão?')+'\n'+itemAnexo.nome))return true;
+      var itemAnexo = alvo && alvo.anexos.find(function(a){ return a.id===aid; }); if (!itemAnexo) return true;
+      var tiraAnexo = function(){ var al = alvoDe(chave); if (!al) return; al.anexos = al.anexos.filter(function(a){ return a.id!==aid; }); salvar(); render(); };
+      if (itemAnexo.tipo==='drive'){   /* só o vínculo: dá para voltar, então não pergunta */
+        var antesAx = JSON.stringify(state.missoes); tiraAnexo(); avisar(L('Vínculo tirado. O arquivo continua no Drive.','Link removed. The file is still in Drive.','Vínculo quitado. El archivo sigue en Drive.','Nexus remotus est.'), antesAx); return true;
       }
-      if (alvo){ alvo.anexos = alvo.anexos.filter(function(a){ return a.id!==aid; }); if (aid.charAt(0)==='a') apagarArquivo(aid); salvar(); render(); avisar('Anexo removido.'); }
+      perguntar({ titulo: L('Remover este anexo?','Remove this attachment?','¿Quitar este adjunto?','Adiunctum removere?'), texto: itemAnexo.nome+'\n'+L('O arquivo é apagado e não dá para voltar.','The file is deleted and cannot be recovered.','El archivo se borra y no se puede recuperar.','Documentum deletur.'), ok: L('Remover','Remove','Quitar','Removere'), cancelar: L('Cancelar','Cancel','Cancelar','Omittere'), perigo: true })
+        .then(function(sim){ if (!sim) return; tiraAnexo(); if (aid.charAt(0)==='a') apagarArquivo(aid); avisar(tr('Anexo removido.')); });
       return true;
     }
     if ((el = t.closest('[data-editar-reuniao]'))){ abrirReuniao(el.getAttribute('data-editar-reuniao')); return true; }
@@ -7585,6 +7592,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   listaEl.addEventListener('click', cliqueLista); listaPes.addEventListener('click', cliqueLista);
   listaEl.addEventListener('submit', enviarLista); listaPes.addEventListener('submit', enviarLista);
+  var podeMostrar = null;
   function enviarLista(e){
     var renderLista = renderListas;
     var fae = e.target.closest('[data-ajuste-edit]');
@@ -7597,7 +7605,10 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       avisar('Ajustes pedidos para '+pessoa(ma.resp).nome+'.'); return; }
     var fm = e.target.closest('[data-m-form]');
     if (fm){ e.preventDefault(); var mm = achar(fm.getAttribute('data-m-form')); if (!mm) return; var tt0 = fm.elements.titulo.value.trim(); if (!tt0) return;
-      if (mm.privada && (!fm.elements.espaco || !fm.elements.espaco.value) && !compartilharMissao(tt0)) return;
+      if (mm.privada && (!fm.elements.espaco || !fm.elements.espaco.value) && podeMostrar!==mm.id){
+        compartilharMissao(tt0).then(function(sim){ var f2 = sim && document.querySelector('[data-m-form="'+mm.id+'"]'); if (!f2) return; podeMostrar = mm.id; f2.requestSubmit(); podeMostrar = null; });   /* respondeu que sim: salva a ficha de novo, já liberada */
+        return;
+      }
       var antesM = JSON.stringify(state.missoes), velho = {titulo:mm.titulo, data:mm.data||null, resp:mm.resp, peso:mm.peso, tipo:mm.tipo||null, rec:mm.recorrencia||null, aprov:mm.aprovador||null, desc:mm.descricao||''};
       mm.titulo = tt0; mm.descricao = fm.elements.descricao.value.trim(); if (fm.elements.resp) mm.resp = fm.elements.resp.value;
       mm.data = fm.elements.data.value || null; mm.peso = fm.elements.peso.value || 'media'; mm.recorrencia = valorRec(fm.elements.recorrencia); if (fm.elements.tipo) mm.tipo = fm.elements.tipo.value || null;
@@ -7787,13 +7798,11 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function nMissoes(n, abl){ return n+' '+(n===1 ? L('missão','mission','misión', abl ? 'missione' : 'missio') : L('missões','missions','misiones', abl ? 'missionibus' : 'missiones')); }
   function mudarDataMassa(v){
-    if(totalSel()>1){
-      var afetadas=idsSel().map(achar).filter(function(m){return m&&!m.feita;});
-      var destino=v?dataLonga(v):L('Sem data','No date','Sin fecha','Sine die');
-      var totalDia=state.missoes.filter(function(m){return !m.feita && (m.data||null)===(v||null) && !afetadas.includes(m);}).length+afetadas.length;
-      if(!confirm(totalSel()+' '+L('itens selecionados','selected items','elementos seleccionados','electa')+' → '+destino+'\n'+L('Missões abertas no destino após a mudança','Open missions after change','Misiones abiertas después del cambio','Missiones post mutationem')+' · '+totalDia))return;
-    }
-    emMassa(function(m){ if (m.feita) return false; m.data = v || null; registrar(m, 'mudou a data para '+dataCurta(m.data)); }, L('Data alterada em {n} missões.','Date changed on {n} missions.','Fecha cambiada en {n} misiones.','Dies mutatus in {n} missionibus.'), function(sb){ if (sb.feita) return false; sb.data = v || null; });
+    var afetadas = idsSel().map(achar).filter(function(m){ return m && !m.feita; });
+    /* quantas ficam nesse dia: antes vinha como pergunta; agora vem no aviso, que tem Desfazer */
+    var totalDia = state.missoes.filter(function(m){ return !m.feita && (m.data||null)===(v||null) && !afetadas.includes(m); }).length + afetadas.length;
+    var ficam = totalSel()>1 && v ? ' '+L('Nesse dia ficam '+totalDia+'.','That day now has '+totalDia+'.','Ese día quedan '+totalDia+'.','Eo die '+totalDia+'.') : '';
+    emMassa(function(m){ if (m.feita) return false; m.data = v || null; registrar(m, 'mudou a data para '+dataCurta(m.data)); }, L('Data alterada em {n} missões.','Date changed on {n} missions.','Fecha cambiada en {n} misiones.','Dies mutatus in {n} missionibus.')+ficam, function(sb){ if (sb.feita) return false; sb.data = v || null; });
     fecharPops();
   }
   document.getElementById('sel-modo').addEventListener('click', function(){ entrarSel(!selecionando); });
@@ -7888,7 +7897,6 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function tornarSub(srcId, tgtId){
     var src = achar(srcId), tgt = achar(tgtId); if (!src || !tgt || src===tgt) return;
     if(!!src.privada!==!!tgt.privada){avisar('Escolha uma missão com a mesma visibilidade.');return;}
-    if(!confirm('Transformar “'+src.titulo+'” em subtarefa de “'+tgt.titulo+'”? O título, a descrição, o responsável, o prazo, os clientes e os anexos acompanham a mudança.'))return;
     var antes = JSON.stringify(state.missoes), herdadas = (src.subs||[]).map(function(s){ return Object.assign({}, s); });
     tgt.subs = (tgt.subs||[]).concat([{id:uid(), titulo:src.titulo, descricao:src.descricao||'', resp:src.resp, data:src.data||null, feita:!!src.feita, tags:(src.tags||[]).slice(), anexos:(src.anexos||[]).slice()}], herdadas);
     state.missoes = state.missoes.filter(function(m){ return m.id!==srcId; });
@@ -7946,7 +7954,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function podeReabrir(m){ return !!m && m.feita && (!m.privada || m.dono===eu); }
   function reabrir(id){
     var m = achar(id); if (!podeReabrir(m)) return;
-    if(m.recorrencia&&!confirm(L('Reabrir pode remover a próxima ocorrência ainda pendente desta série. Continuar?','Reopening may remove the next pending occurrence. Continue?','Reabrir puede eliminar la próxima tarea pendiente. ¿Continuar?','Proxima missio deleri potest. Pergere?')))return;
+    var CID = ['missoes','oferecimentos','obras','xpCidade','cidadeBase','ultimoSanto','visita','semVisita'], foto = JSON.stringify(CID.map(function(k){ return state[k]===undefined ? null : state[k]; })), nMis = state.missoes.length;
     var quando = m.feitaEm || '';
     m.feita = false; m.feitaEm = null; m.oferecida = false; registrar(m, 'voltou a missão para fazer');
     if (m.aprovadaPor) delete m.aprovadaPor;
@@ -7960,7 +7968,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     }
     state.oferecimentos = (state.oferecimentos||[]).filter(function(o){ return !(o.tipo==='missao' && o.missao===m.id && !o.sub); });
     salvar(); render();
-    avisar(L('“{t}” voltou para fazer.','“{t}” is back on your list.','“{t}” volvió a la lista.','“{t}” iterum facienda est.').replace('{t}', m.titulo));
+    avisar(L('“{t}” voltou para fazer.','“{t}” is back on your list.','“{t}” volvió a la lista.','“{t}” iterum facienda est.').replace('{t}', m.titulo)+(state.missoes.length<nMis ? ' '+L('A próxima repetição saiu da lista.','The next repeat was removed.','La próxima repetición salió de la lista.','Proxima iteratio remota est.') : ''), null,
+      function(){ JSON.parse(foto).forEach(function(v, i){ state[CID[i]] = v; }); cidadeN = {}; salvar(); render(); });
   }
 
   /* ---------- Cumprir: oferta, aprovação e celebração ---------- */
@@ -8793,9 +8802,9 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if (!SERVIDOR){ avisar('O teste funciona na versão de servidor.'); return; }
     var salvo=String(meuPerfil.whatsapp||'').replace(/\D/g,'');
     if(!salvo || salvo!==document.getElementById('zap-num').value.replace(/\D/g,'')){avisar('Salve o número antes de enviar o teste.');return;}
-    if(!confirm('Enviar uma mensagem de teste agora para o WhatsApp terminado em '+salvo.slice(-4)+'?'))return;
-    var b = this; b.disabled = true;
-    api('POST','/api/whatsapp/teste',{}).then(function(){ avisar('Mensagem de teste enviada para o seu WhatsApp.'); }).catch(function(err){ avisar(err.message); }).then(function(){ b.disabled = false; });
+    var b = this;
+    perguntar({ titulo: L('Enviar uma mensagem de teste?','Send a test message?','¿Enviar un mensaje de prueba?','Nuntium probare?'), texto: L('Ela vai agora para o WhatsApp terminado em ','It goes now to the WhatsApp number ending in ','Va ahora al WhatsApp terminado en ','Ad numerum qui desinit in ')+salvo.slice(-4)+'.', ok: L('Enviar','Send','Enviar','Mittere'), cancelar: L('Cancelar','Cancel','Cancelar','Omittere') }).then(function(sim){ if (!sim) return; b.disabled = true;
+    api('POST','/api/whatsapp/teste',{}).then(function(){ avisar('Mensagem de teste enviada para o seu WhatsApp.'); }).catch(function(err){ avisar(err.message); }).then(function(){ b.disabled = false; }); });
   });
   document.addEventListener('click', function(e){
     if (e.target.closest('[data-abrir-revisao]')){ abrirRevisao(); return; }
@@ -9317,7 +9326,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function seguroRenderizar(){
     var ae = document.activeElement, campo = ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);
-    var aberto = !form.hidden || !formR.hidden || editandoSub || pedindoAjuste || editandoAjuste || movendo || tagueando || drivePara || document.querySelector('.veu:not([hidden]), .mv-puxa, .mv-menu:not([hidden])');
+    var aberto = !form.hidden || !formR.hidden || editandoSub || pedindoAjuste || editandoAjuste || movendo || tagueando || drivePara || document.querySelector('.veu:not([hidden]), dialog[open], .mv-puxa, .mv-menu:not([hidden])');
     return !campo && !aberto;
   }
   function agendarRender(){ if (app.hidden){ renderAbertura(); return; } if (seguroRenderizar()){ SYNC.pendRender = false; render(); } else SYNC.pendRender = true; }
@@ -9365,11 +9374,17 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     });
   }
   document.getElementById('sair').addEventListener('click', function(){
-    if(SYNC.pendente||SYNC.incompleto||SYNC.timer||SYNC.enviando){
-      if(!confirm('Há alterações sem confirmação. Sair e perder as alterações não salvas?'))return;
-      logado=false;clearTimeout(SYNC.timer);clearInterval(SYNC.laco);
-    }
-    avSair().then(function(){ return api('POST','/api/sair',{}); }).catch(function(){}).then(function(){ location.reload(); }); });
+    if(!(SYNC.pendente||SYNC.incompleto||SYNC.timer||SYNC.enviando)){ sairDaConta(); return; }
+    perguntar({ titulo: L('Sair sem salvar tudo?','Sign out without saving everything?','¿Salir sin guardar todo?','Exire?'), texto: L('Há mudanças que ainda não chegaram ao servidor. Se sair agora, elas se perdem.','Some changes have not reached the server yet. If you leave now, they are lost.','Hay cambios que aún no llegaron al servidor. Si sales ahora, se pierden.','Mutationes nondum missae perdentur.'),
+      ok: L('Sair','Sign out','Salir','Exire'), cancelar: L('Ficar','Stay','Quedarme','Manere'), perigo: true }).then(function(sim){
+      if (!sim) return;
+      logado=false;clearTimeout(SYNC.timer);clearInterval(SYNC.laco);SYNC.pendente=SYNC.incompleto=SYNC.enviando=false;SYNC.timer=null;   /* já respondeu: o navegador não pergunta de novo ao recarregar */
+      sairDaConta();
+    });
+  });
+  function sairDaConta(){
+    avSair().then(function(){ return api('POST','/api/sair',{}); }).catch(function(){}).then(function(){ location.reload(); });
+  }
   function atualizarEquipe(msg){ return puxar().then(function(){ renderAjustes(); renderNav(); if (msg) avisar(msg); }); }
   ajustesEl().addEventListener('submit', function(e){
     if (e.target.id==='membro-form'){
@@ -9520,7 +9535,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   });
   /* tocar no aviso: a missão certa, na janela que já está aberta ou no app que acabou de abrir */
   function avNoMeio(){
-    if (document.querySelector('.veu:not([hidden])') || !form.hidden || !formR.hidden) return true;
+    if (document.querySelector('.veu:not([hidden]), dialog[open]') || !form.hidden || !formR.hidden) return true;
     var f = document.querySelector('[data-m-form]'), m = f && achar(f.getAttribute('data-m-form')); if (!m) return false;
     var ct = document.querySelector('[data-coment-add="'+m.id+'"] textarea');   /* missão aberta só para ler não conta; com algo escrito, sim */
     return !!(ct && ct.value.trim()) || ['titulo','descricao','data','resp','peso'].some(function(n){ var el = f.elements[n]; return el && el.value!==(m[n]||''); });
@@ -9570,7 +9585,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var naoMac = function(){ return !(window.matchMedia && matchMedia('(min-width:861px) and (hover:hover) and (pointer:fine)').matches); };
     var celular = function(){ return !!(window.matchMedia && matchMedia('(max-width:860px)').matches); };
     var VISTAS_LISTA = ['hoje','todas','atrasadas','proximas','cumpridas','aprovar'];
-    var temVeu = function(){ return !!document.querySelector('.veu:not([hidden]), .qd-veu, .mv-busca:not([hidden])'); };
+    var temVeu = function(){ return !!document.querySelector('.veu:not([hidden]), .qd-veu, dialog[open], .mv-busca:not([hidden])'); };
     var digitando = function(t){ return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable]')); };
 
     /* 12 · avisos: o avisar() de sempre, um por vez. O que tem Desfazer aparece na hora e na frente; mensagem simples espera ele sair.
