@@ -647,6 +647,20 @@
     return { abrir, fechar };
   }
 
-  G.Mov = { calmo, mola, numero, cascata, aviso, menu, cartaoTela, busca, copiar, tituloGrande, abas, abasMouse, slider, construindo, pensando, brilhoIA, fontes, acender, inclinar, barras, lista, etiqueta, deslizar, menuContexto };
+  /* 24 · menu lateral que espia: com o menu recolhido, passar o mouse na borda esquerda abre o menu por cima da
+     tela; tirar o mouse fecha. recolhido() diz a escolha guardada da pessoa; preso() segura o menu aberto (ex.: um
+     menu de clique dele). O app chama atualiza() sempre que a escolha muda ou a tela é refeita. */
+  function espiar(app, lateral, { classe = 'recolhido', recolhido, preso = () => false } = {}) {
+    let aberto = false, t = 0;
+    const borda = cria('div', 'mv-borda'); borda.setAttribute('aria-hidden', 'true'); doc.body.append(borda);
+    const pinta = () => { const r = !!recolhido(); if (!r) aberto = false; app.classList.toggle(classe, r && !aberto); app.classList.toggle('mv-espia', r && aberto); borda.hidden = !r; };
+    const fecha = () => { clearTimeout(t); t = setTimeout(() => { if (preso() || ctxAberto || lateral.matches(':hover') || borda.matches(':hover')) return fecha(); aberto = false; pinta(); }, 300); };
+    borda.addEventListener('mouseenter', () => { clearTimeout(t); t = setTimeout(() => { if (recolhido() && !app.hidden) { aberto = true; pinta(); fecha(); } }, 90); });
+    borda.addEventListener('mouseleave', () => { if (!aberto) clearTimeout(t); });
+    pinta();
+    return { atualiza: () => { clearTimeout(t); pinta(); if (aberto) fecha(); } };
+  }
+
+  G.Mov = { calmo, mola, numero, cascata, aviso, menu, cartaoTela, busca, copiar, tituloGrande, abas, abasMouse, slider, construindo, pensando, brilhoIA, fontes, acender, inclinar, barras, lista, etiqueta, deslizar, menuContexto, espiar };
 })(window);
 // KIT PRONTO

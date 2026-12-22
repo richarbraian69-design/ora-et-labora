@@ -2898,15 +2898,17 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   function renderTema(){ document.getElementById('tema').innerHTML = temaAtual()==='dark' ? SOL+'Modo claro' : LUA+'Modo escuro'; }
   var ICO_MENU = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M8 3.5v13M13.5 8l-2 2 2 2"/></svg>';
   function menuRecolhido(){ return lsGet('ora-menu')==='recolhido'; }
+  /* recolhido, o menu também abre por cima quando o mouse passa na borda esquerda, como no JARVIS */
+  var espiaMenu = window.Mov ? Mov.espiar(document.getElementById('app'), document.querySelector('.lateral'), { recolhido: menuRecolhido, preso: function(){ return !document.getElementById('config-pop').hidden; } }) : null;
   function renderMenu(){
     var r = menuRecolhido(), b = document.getElementById('menu-recolher'), t = r ? L('Mostrar menu','Show menu','Mostrar menú','Menu ostendere') : L('Esconder menu','Hide menu','Ocultar menú','Menu celare');
-    document.getElementById('app').classList.toggle('recolhido', r);
+    if (espiaMenu) espiaMenu.atualiza(); else document.getElementById('app').classList.toggle('recolhido', r);
     b.innerHTML = ICO_MENU; b.title = t; b.setAttribute('aria-label', t); b.setAttribute('aria-expanded', String(!r));
   }
   document.getElementById('menu-recolher').addEventListener('click', function(){ lsSet('ora-menu', menuRecolhido() ? '' : 'recolhido'); renderMenu(); });
   /* No menu recolhido, o nome de cada item aparece ao passar o mouse */
   document.querySelector('.lateral').addEventListener('mouseover', function(e){
-    if (!menuRecolhido()) return;
+    if (!document.getElementById('app').classList.contains('recolhido')) return;
     var b = e.target.closest('.lateral button, .lateral .idioma-sel'); if (!b || b.id==='menu-recolher') return;
     var c = b.cloneNode(true); Array.prototype.forEach.call(c.querySelectorAll('.qtd.alerta'), function(q){ q.textContent = ' ('+q.textContent+')'; });
     Array.prototype.forEach.call(c.querySelectorAll('select'), function(x){ x.remove(); });
