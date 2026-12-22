@@ -1702,7 +1702,6 @@ textarea.campo{border-radius:var(--r-lg)}
 .marca{transition:transform .3s var(--mola)}
 .marca:active{transform:scale(.96)}
 .sync{font-size:var(--fs-xs)}
-body:has(.foco-pill:not([hidden])) .lateral{padding-bottom:84px}
 @media (min-width:861px){
   .app.recolhido{grid-template-columns:72px minmax(0,1fr)}
   .app.recolhido .lateral{padding:18px 0 16px 14px;align-items:center}
@@ -5955,9 +5954,8 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   function focoPintar(){
     var f = focoEstado(), pill = document.getElementById('foco-pill'), btn = document.getElementById('foco-btn');
     if (!pill) return;
-    if (btn) btn.hidden = !!f;
-    if (!f){ pill.hidden = true; pill.removeAttribute('data-chave'); pausaPintar(null); document.title = 'Ora et Labora'; clearInterval(focoTick); focoTick = null; return; }
-    pill.hidden = false; pill.setAttribute('data-estado', f.estado);
+    if (!f){ focoAberto = false; focoRelogio(btn, null); pill.hidden = true; pill.removeAttribute('data-chave'); pausaPintar(null); document.title = 'Ora et Labora'; clearInterval(focoTick); focoTick = null; return; }
+    pill.setAttribute('data-estado', f.estado);
     var cam = f.estado==='caminhada', ms = cam ? Date.now() - Date.parse(f.inicio) : focoMs(f), alvo = FOCO_MIN*60000, frac = cam ? 1 : Math.min(1, ms/alvo), passou = !cam && ms >= alvo;
     var mi = f.missao ? achar(f.missao) : null, h = focoHoje();
     var circ = 2*Math.PI*15, chave = [f.estado, passou, f.missao||'', mi ? mi.titulo : ''].join('|');
@@ -5981,13 +5979,44 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       '</span>';
     }
     pill.classList.toggle('passou', passou);
+    focoRelogio(btn, f, ms, frac, passou);
+    if (cam || passou) focoAberto = false;
+    if (pill.hidden===focoAberto){ pill.hidden = !focoAberto; if (focoAberto) focoPosicao(); }
     pill.title = h.blocos || h.min ? L('Hoje: ','Today: ','Hoy: ','Hodie: ')+h.min+' min · '+plural(h.blocos,'bloco','blocos') : '';
     document.title = (cam ? '◦ ' : passou ? '● ' : f.estado==='pausa' ? '‖ ' : '')+focoFmt(ms)+' · Ora et Labora';
     if (passou && !f.avisado){ f.avisado = true; f.minimizado = false; salvar(); focoSom(); focoNotificar(); }
     pausaPintar(f, ms, passou);
     if (!focoTick) focoTick = setInterval(function(){ if (focoEstado()) focoPintar(); }, 1000);
   }
-  document.getElementById('foco-btn').addEventListener('click', function(){ focoIniciar(null); });
+  /* o foco mora no topo: o botão "Foco" vira um relógio pequeno, e tocar nele abre os controles logo abaixo */
+  var focoAberto = false, FOCO_IC = document.getElementById('foco-btn').innerHTML;
+  function focoRelogio(btn, f, ms, frac, passou){
+    if (!btn) return;
+    var est = f ? (f.estado==='foco' && passou ? 'passou' : f.estado) : '';
+    if (btn.getAttribute('data-estado')!==est){
+      btn.setAttribute('data-estado', est); btn.classList.toggle('ligado', !!f);
+      if (f){ btn.innerHTML = '<svg class="fr-anel" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle class="p" cx="10" cy="10" r="7.5" stroke-dasharray="47.1" transform="rotate(-90 10 10)"/></svg><span class="fr-t"></span>'; btn.setAttribute('aria-haspopup','dialog'); }
+      else { btn.innerHTML = FOCO_IC; btn.removeAttribute('aria-haspopup'); btn.removeAttribute('aria-expanded'); btn.title = L('Começar um bloco de 90 minutos de trabalho focado','Start a 90-minute block of focused work','Empezar un bloque de 90 minutos de trabajo enfocado','Opus intentum incipere'); btn.setAttribute('aria-label', L('Foco: começar um bloco de 90 minutos','Focus: start a 90-minute block','Foco: empezar un bloque de 90 minutos','Labor intentus')); }
+    }
+    if (!f) return;
+    btn.querySelector('.fr-t').textContent = focoFmt(ms); btn.querySelector('.p').setAttribute('stroke-dashoffset', (47.1*(1-frac)).toFixed(1));
+    btn.setAttribute('aria-expanded', String(focoAberto));
+    var nome = est==='caminhada' ? L('Pausa','Break','Pausa','Intermissio') : est==='pausa' ? L('Foco pausado','Focus paused','Foco en pausa','Opus intermissum') : est==='passou' ? L('Foco: hora de caminhar','Focus: time to walk','Foco: hora de caminar','Ambula') : L('Foco','Focus','Foco','Opus');
+    btn.title = nome; btn.setAttribute('aria-label', nome+', '+Math.floor(ms/60000)+' min');
+  }
+  function focoPosicao(){
+    var p = document.getElementById('foco-pill'), r = document.getElementById('foco-btn').getBoundingClientRect();
+    p.style.top = (r.bottom+6)+'px'; p.style.left = Math.max(12, Math.min(r.right-p.offsetWidth, innerWidth-p.offsetWidth-12))+'px';
+  }
+  function focoFechar(){ if (focoAberto){ focoAberto = false; focoPintar(); } }
+  document.getElementById('foco-btn').addEventListener('click', function(){
+    var f = focoEstado(); if (!f){ focoIniciar(null); return; }
+    if (f.estado==='caminhada' || focoMs(f)>=FOCO_MIN*60000){ f.minimizado = false; salvar(); focoPintar(); return; }
+    focoAberto = !focoAberto; focoPintar();
+  });
+  document.addEventListener('pointerdown', function(e){ if (!e.target.closest('#foco-pill, #foco-btn')) focoFechar(); });
+  document.addEventListener('keydown', function(e){ if (e.key==='Escape' && focoAberto){ focoFechar(); document.getElementById('foco-btn').focus(); } });
+  window.addEventListener('resize', focoFechar); window.addEventListener('scroll', focoFechar, { passive: true });
   document.addEventListener('click', function(e){ var b = e.target.closest('[data-focar-m]'); if (!b) return; var id = b.getAttribute('data-focar-m'); menuM = null; focoIniciar(id); renderListas(); var mm = achar(id); avisar(L('Bloco de foco começou: ','Focus block started: ','Bloque de foco iniciado: ','Coepit: ')+(mm ? mm.titulo : '')+'.'); });
   document.getElementById('foco-pill').addEventListener('click', function(e){
     var b = e.target.closest('[data-foco]'); if (!b) return;
@@ -8716,7 +8745,7 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       if (!registro(hid, hoje)) state.registros.push({id:hid+'|'+hoje, hab:hid, dono:eu, data:hoje, tipo:tipo, em:new Date().toISOString()});
       salvar(); if (vista==='pessoal') renderPessoal();
       if (!habPendentes().length){ document.getElementById('hab-card').hidden = true; avisar(L('Hábitos de hoje confirmados. Deo gratias.','Today\'s habits confirmed. Deo gratias.','Hábitos de hoy confirmados. Deo gratias.','Deo gratias.')); }
-      else { checarHabitos(); avisar(tipo==='minimo' ? L('O mínimo também conta.','The minimum counts too.','El mínimo también cuenta.','Minimum quoque valet.') : L('Hábito cumprido.','Habit done.','Hábito cumplido.','Factum.')); }
+      else checarHabitos();   /* os que faltam continuam no cartão: um aviso por vez */
       return;
     }
     if (e.target.closest('[data-hab-depois]')){ lsSet('ora-hab-lemb-'+eu, hoje+'|'+habSlot()); document.getElementById('hab-card').hidden = true; return; }
@@ -8768,6 +8797,28 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
   });
   document.getElementById('rv-voltar').addEventListener('click', function(){ guardarPasso(); rvPasso = Math.max(0, rvPasso-1); pintarRevisao(); });
   document.getElementById('rv-fechar').addEventListener('click', function(){ guardarPasso(); salvar(); veuRev.hidden = true; render(); });
+
+  /* ---------- Um aviso por vez ----------
+     Ângelus, Liturgia das Horas, hábitos e revisão dividem o mesmo lugar: aparece o mais urgente e os outros esperam (classe na-fila).
+     Cada um continua decidindo se quer aparecer (hidden). Aviso com Desfazer passa na frente; menu, folha, janela e campo em uso, também. */
+  var FILA = ['angelus','horas-card','hab-card','rev-card'], filaPend = false;
+  function filaCoberta(){ return !!document.querySelector('.veu:not([hidden]), .qd-veu, dialog[open], .mv-busca:not([hidden]), .inf-pop:not([hidden]), .menu-lista.rodape:not([hidden])'); }
+  function filaCampo(){   /* o campo em uso, quando ele está (ou o teclado do celular o põe) no lugar dos avisos */
+    var a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || /^(checkbox|radio)$/.test(a.type)) return null;
+    if (matchMedia('(max-width:860px)').matches) return a;
+    var r = a.getBoundingClientRect(); return r.bottom>innerHeight-330 && r.right>innerWidth-380 ? a : null;
+  }
+  function arrumarFila(){
+    filaPend = false;
+    var quer = FILA.map(function(id){ return document.getElementById(id); }).filter(function(c){ return c && !c.hidden; }), campo = filaCampo();
+    var vez = quer.filter(function(c){ return campo && c.contains(campo); })[0] || (campo || filaCoberta() || document.querySelector('.mv-aviso:not([data-saindo])') ? null : quer[0]);
+    quer.forEach(function(c){ c.classList.toggle('na-fila', c!==vez); });
+    if (window.oraAvisosLugar) window.oraAvisosLugar();
+  }
+  function pedirFila(){ if (!filaPend){ filaPend = true; setTimeout(arrumarFila, 0); } }
+  new MutationObserver(pedirFila).observe(document.body, { subtree:true, attributes:true, attributeFilter:['hidden'] });
+  new MutationObserver(pedirFila).observe(document.body, { childList:true });
+  document.addEventListener('focusin', pedirFila); document.addEventListener('focusout', pedirFila);
 
   /* ---------- Ângelus: o anjo atravessa o painel às 6h, 12h e 18h ---------- */
   var cartaoAng = document.getElementById('angelus'), veuAng = document.getElementById('veu-angelus'), angHora = 12, pausaAngelusAte = 0, angMostrado = {};
@@ -9336,15 +9387,44 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
     var temVeu = function(){ return !!document.querySelector('.veu:not([hidden]), .qd-veu, .mv-busca:not([hidden])'); };
     var digitando = function(t){ return !!(t && t.closest && t.closest('input, textarea, select, [contenteditable]')); };
 
-    /* 12 · avisos empilhados: o avisar() de sempre, cada aviso com o seu Desfazer */
-    var ultimo = null;
+    /* 12 · avisos: o avisar() de sempre, um por vez. O que tem Desfazer aparece na hora e na frente; mensagem simples espera ele sair.
+       O tempo do Desfazer para de correr enquanto um menu, uma folha ou uma janela está por cima. */
+    var ultimo = null, noAr = [], naEspera = [];
+    function contarAviso(a){
+      clearTimeout(a.timer); a.t0 = Date.now();
+      a.timer = setTimeout(function(){ var p = a.el && a.el.parentNode; if (p && p.matches(':hover, :focus-within')){ a.resta = 1000; contarAviso(a); } else fecharAviso(a); }, a.resta);
+    }
+    function fecharAviso(a){
+      var i = noAr.indexOf(a); if (i<0) return; noAr.splice(i,1); clearTimeout(a.timer);
+      a.el.setAttribute('data-saindo',''); a.h.fechar(); pedirFila();
+      if (!noAr.length){ var q; while ((q = naEspera.shift())) if (Date.now()-q.em<15000){ mostrarAviso(q.txt); break; } }
+    }
+    function mostrarAviso(txt, acao){
+      noAr.filter(function(a){ return !a.acao; }).forEach(function(a){ noAr.splice(noAr.indexOf(a),1); clearTimeout(a.timer); a.el.setAttribute('data-saindo',''); a.h.fechar(); });
+      var a = { acao: !!acao, resta: acao ? 8000 : 3500, janela: !acao && !!document.querySelector('.veu:not([hidden]), .qd-veu') };
+      a.h = M.aviso(txt, { duracao: 0, acao: acao ? { rotulo: L('Desfazer','Undo','Deshacer','Revocare'), fazer: function(){ fecharAviso(a); acao(); } } : null });
+      a.el = document.querySelector('.mv-avisos').lastElementChild; noAr.push(a); contarAviso(a); pedirFila();
+    }
+    /* onde o aviso fica: embaixo; por baixo do que abrir; no alto quando nasceu dentro de uma folha ou quando cobriria o campo em uso */
+    window.oraAvisosLugar = function(){
+      var p = document.querySelector('.mv-avisos'); if (!p) return;
+      var dentro = noAr.some(function(a){ return a.janela; }), campo = filaCampo(), r = campo && campo.getBoundingClientRect(), topo = celular() ? 128 : 84;
+      p.classList.toggle('na-folha', dentro);
+      p.classList.toggle('no-alto', !dentro && !!r && (r.top>topo || r.bottom<topo-60));
+      var parado = !dentro && filaCoberta();
+      noAr.forEach(function(a){
+        if (parado && a.timer){ clearTimeout(a.timer); a.timer = 0; a.resta = Math.max(1500, a.resta-(Date.now()-a.t0)); }
+        else if (!parado && !a.timer) contarAviso(a);
+      });
+    };
     avisar = function(txt, antes, fn){
       var r = { antes: antes || null, fn: fn || null, tipo: 'm' }; ultimo = r;
       toastAntes = r.antes; toastFn = r.fn; toastTipo = 'm'; toast.hidden = true;
-      M.aviso(txt, { duracao: (antes || fn) ? 8000 : 3500, acao: (antes || fn) ? { rotulo: L('Desfazer','Undo','Deshacer','Revocare'), fazer: function(){
+      if (!antes && !fn){ if (noAr.some(function(a){ return a.acao; }) && !document.querySelector('.veu:not([hidden]), .qd-veu')) naEspera.push({ txt: txt, em: Date.now() }); else mostrarAviso(txt); return; }
+      mostrarAviso(txt, function(){
         if (r.fn){ var f = r.fn; r.fn = null; f(); return; }
         if (r.antes){ if (r.tipo==='r') state.reunioes = JSON.parse(r.antes); else state.missoes = JSON.parse(r.antes); r.antes = null; salvar(); render(); }
-      } } : null });
+      });
     };
     avisarR = function(txt, antes){ avisar(txt, antes); if (ultimo) ultimo.tipo = 'r'; toastTipo = 'r'; };
 
@@ -9508,7 +9588,6 @@ body:has(#form-nova:not([hidden]),#form-reuniao:not([hidden]),#grav-barra:not([h
       }
     }
     arrumarTopo(); window.addEventListener('resize', arrumarTopo);
-    elFoco.setAttribute('aria-label', L('Foco: começar um bloco de 90 minutos','Focus: start a 90-minute block','Foco: empezar un bloque de 90 minutos','Labor intentus'));
 
     /* 13 · menu suspenso rápido: status, responsável e peso, com clique ou número */
     var rapidos = [], focoDepois = null;

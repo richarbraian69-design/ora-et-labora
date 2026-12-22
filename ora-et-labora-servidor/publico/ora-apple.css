@@ -643,3 +643,32 @@ html body .card-menu .cm-op button[aria-checked="true"]{background:var(--ac)!imp
   html body .card-menu .cm-op.pessoas button{padding:4px 12px 4px 4px}
   html body .card-menu .cm-op .av{width:32px;height:32px;font-size:13px}
 }
+
+/* um aviso por vez: cartões e avisos dividem o rodapé, sempre por baixo de menus, folhas e janelas */
+html body .pilha-oracao{z-index:18}
+.pilha-oracao > .na-fila{display:none!important}
+html body .mv-avisos{z-index:19}
+html body .mv-avisos.na-folha{z-index:97;bottom:auto;top:calc(76px + env(safe-area-inset-top,0px))}
+html body .mv-avisos.no-alto{bottom:auto;top:84px}
+body:has(.massa:not([hidden])){--mv-avisos-baixo:calc(84px + env(safe-area-inset-bottom,0px))}
+@media (max-width:860px){
+  html body .mv-avisos.no-alto{top:calc(128px + env(safe-area-inset-top,0px))}
+  body:has(.massa:not([hidden])){--mv-avisos-baixo:calc(130px + env(safe-area-inset-bottom,0px))}
+}
+/* foco: o relógio fica no lugar do botão do topo; os controles abrem embaixo dele */
+html body .foco-btn.ligado{gap:6px;font-variant-numeric:tabular-nums}
+.foco-btn .fr-anel{width:18px!important;height:18px!important;stroke-width:2.6!important;stroke:var(--trilho)!important}
+.foco-btn .fr-anel .p{stroke:var(--ac)}
+.foco-btn[data-estado="passou"] .fr-anel .p{stroke:var(--laranja)}
+.foco-btn[data-estado="caminhada"] .fr-anel .p{stroke:var(--verde)}
+.foco-btn[data-estado="pausa"] .fr-anel .p{stroke:var(--tx3)}
+html body .foco-btn[data-estado="passou"]{color:var(--laranja-tx)!important}
+html body .foco-btn[data-estado="pausa"]{color:var(--tx2)!important}
+html body .foco-pill{left:12px;right:auto;bottom:auto;z-index:27;border-radius:var(--r-cartao)!important;padding:10px 10px 10px 14px;animation:pop .2s var(--mola);transform-origin:top right}
+html body .foco-pill::before{display:none!important}
+html body .foco-pill .icone-btn{width:44px;height:44px}
+@media (max-width:860px){
+  html body .lateral .lateral-pe > .foco-btn.ligado{width:auto;padding:0 6px!important;gap:4px;color:var(--ac)}
+  .lateral .foco-btn .fr-t{font-size:13px;line-height:18px;font-weight:600}
+  html body .lateral .lateral-pe > .foco-btn.ligado > svg:first-child{width:16px!important;height:16px!important}
+}
