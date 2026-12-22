@@ -28,12 +28,12 @@
   --sup:rgba(118,118,128,.12); --sup-2:rgba(120,120,128,.18);
   --linha:rgba(60,60,67,.18); --borda:rgba(60,60,67,.14); --borda-red:rgba(60,60,67,.18); --borda-forte:rgba(60,60,67,.2);
   --separador:rgba(60,60,67,.29); --trilho:rgba(120,120,128,.2);
-  --texto:#000; --tx:#000; --tx2:#6C6C70; --tx3:#7C7C80; --texto-2:#6C6C70;
-  --btn:#6155F5; --btn-tx:#FFFFFF;
+  --texto:#000; --tx:#000; --tx2:#5F5F64; --tx3:#66666B; --texto-2:#5F5F64; --traco:#7C7C80;
+  --btn:var(--indigo-fundo); --btn-tx:#FFFFFF; --destaque-tx:var(--indigo-tx); --destaque-fundo:var(--indigo-fundo);
   --bloco:rgba(118,118,128,.12); --bloco-h:rgba(118,118,128,.2); --bloco-tx:#000;
-  --ac:#6155F5; --ac-tx:#4F44E0; --ac-suave:rgba(97,85,245,.12); --ac-sobre:#FFFFFF;
-  --laranja-tx:#C55A00; --laranja-suave:rgba(255,141,40,.16);
-  --alerta:#E0262A; --ok:#248A3D; --ouro:#6155F5;
+  --ac:#6155F5; --ac-tx:var(--indigo-tx); --ac-suave:rgba(97,85,245,.12); --ac-sobre:#FFFFFF;
+  --laranja-tx:#A94700; --laranja-suave:rgba(255,141,40,.16);
+  --alerta:#BF1125; --ok:#00762B; --ouro:#6155F5;
   --espera-bg:rgba(255,141,40,.16); --espera-tx:#A14A00; --ajuste-bg:rgba(255,56,60,.12); --ajuste-tx:#C4161B; --priv-bg:rgba(97,85,245,.08);
   --p1:#E9E6FF; --p2:#DDEBFF; --p3:#DDF5E3; --p4:#FFE4E4;
   --sombra:none; --sombra-menu:0 10px 34px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08); --sombra-janela:0 24px 70px rgba(0,0,0,.22);
@@ -67,12 +67,12 @@
     --sup:rgba(118,118,128,.24); --sup-2:rgba(120,120,128,.32);
     --linha:rgba(84,84,88,.5); --borda:rgba(84,84,88,.4); --borda-red:rgba(84,84,88,.5); --borda-forte:rgba(84,84,88,.6);
     --separador:rgba(84,84,88,.6); --trilho:rgba(120,120,128,.36);
-    --texto:#fff; --tx:#fff; --tx2:#AEAEB2; --tx3:#98989D; --texto-2:#AEAEB2;
-    --btn:#6D7CFF; --btn-tx:#FFFFFF;
+    --texto:#fff; --tx:#fff; --tx2:#AEAEB2; --tx3:#A2A2A7; --texto-2:#AEAEB2; --traco:#98989D;
+    --btn:var(--indigo-fundo); --btn-tx:#FFFFFF;
     --bloco:rgba(118,118,128,.24); --bloco-h:rgba(118,118,128,.34); --bloco-tx:#fff;
-    --ac:#6D7CFF; --ac-tx:#9AA5FF; --ac-suave:rgba(109,124,255,.2); --ac-sobre:#FFFFFF;
+    --ac:#6D7CFF; --ac-tx:var(--indigo-tx); --ac-suave:rgba(109,124,255,.2); --ac-sobre:#FFFFFF;
     --laranja-tx:#FFB25E; --laranja-suave:rgba(255,146,48,.2);
-    --alerta:#FF5A5D; --ok:#30D158; --ouro:#6D7CFF;
+    --alerta:#FF777B; --ok:#30D158; --ouro:#6D7CFF;
     --espera-bg:rgba(255,146,48,.18); --espera-tx:#FFB25E; --ajuste-bg:rgba(255,66,69,.18); --ajuste-tx:#FF8A8C; --priv-bg:rgba(109,124,255,.14);
     --p1:#2E2A5C; --p2:#1D3350; --p3:#1E3A27; --p4:#4A2224;
     --sombra:none; --sombra-menu:0 10px 34px rgba(0,0,0,.55); --sombra-janela:0 24px 70px rgba(0,0,0,.7);
@@ -125,18 +125,18 @@ html :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @media (min-width:861px) and (max-width:1080px){html body .app{grid-template-columns:252px minmax(0,1fr)}html body .app.mv-espia .lateral{width:252px}}
 @media (min-width:861px) and (prefers-color-scheme:dark){html body .app.mv-espia .lateral{box-shadow:8px 0 32px rgba(0,0,0,.5)}}
 .marca-nome{font-size:20px;font-weight:700!important;letter-spacing:-.02em}
-html body .menu-recolher{width:32px;height:32px;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--ac)!important}
+html body .menu-recolher{width:32px;height:32px;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--ac-tx)!important}
 html body .menu-recolher:hover{background:var(--sup)!important}
 html body .nav{gap:2px}
 html body .nav button,html body .lateral-pe > button{height:32px;min-height:0;padding:0 10px!important;gap:10px;border-radius:var(--r-sm)!important;font-size:15px;font-weight:400!important;color:var(--tx)!important;background:transparent}
 html body .nav button:hover{background:var(--sup)!important}
 html body .nav button[aria-current="true"]{background:var(--sup-2)!important;font-weight:600!important}
-html body .nav button > svg:first-child,html body .lateral-pe button > svg:first-child{width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ac)!important;stroke-width:1.7}
+html body .nav button > svg:first-child,html body .lateral-pe button > svg:first-child{width:20px!important;height:20px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:var(--ac-tx)!important;stroke-width:1.7}
 html body .nav button:hover > svg:first-child{transform:none}
 html body .nav .av{width:24px;height:24px;border-radius:50%!important;font-size:11px;box-shadow:none!important}
 html body .nav button[data-filtro="todos"] > .av{background:var(--sup)!important}
 html body .nav .qtd,html body .nav button[aria-current="true"] .qtd{color:var(--tx2)!important;font-weight:400!important;font-size:13px!important}
-html body .nav .qtd.alerta,html body .nav button[aria-current="true"] .qtd.alerta{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill)!important;background:var(--vermelho)!important;color:#fff!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;animation:none!important}
+html body .nav .qtd.alerta,html body .nav button[aria-current="true"] .qtd.alerta{min-width:20px;height:20px;padding:0 6px;border-radius:var(--r-pill)!important;background:var(--vermelho-fundo)!important;color:#fff!important;font-size:13px!important;font-weight:600!important;box-shadow:none!important;animation:none!important}
 html body .nav-rotulo,html body .nav .nav-rot-tg{height:auto;padding:6px 0 4px!important;font-size:11px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--tx2)!important}
 .nav-sep{background:var(--separador)!important;height:.5px!important}
 html body .sync{color:var(--tx2)}
@@ -150,7 +150,7 @@ html body .rotulo-vista{font-size:var(--fs-2xl)!important;line-height:1.2;font-w
 html body .topo-txt .lit{font-size:15px;color:var(--tx2)}
 html body .lit b{color:var(--tx);font-weight:600}
 html body #lit-hoje[role=button]{text-decoration:none}
-html body #lit-hoje[role=button]:hover{color:var(--ac)}
+html body #lit-hoje[role=button]:hover{color:var(--ac-tx)}
 html body .saudacao{font-size:var(--fs-xl)!important;font-weight:700!important}
 
 /* ---------- 5. Botões: pílulas; uma só ação cheia em índigo ---------- */
@@ -158,17 +158,17 @@ html body .btn{border-radius:var(--r-pill)!important;font-weight:600;font-size:v
 html body .btn:active{transform:scale(.96);filter:brightness(.92)}
 html body .btn-grande{min-height:50px;padding:0 24px;font-size:17px}
 html body .btn-p{min-height:30px;padding:4px 14px;font-size:var(--fs-sm)}
-html body .btn-escuro,html body #abrir-novo{background:var(--ac)!important;color:#fff!important}
+html body .btn-escuro,html body #abrir-novo{background:var(--btn)!important;color:#fff!important}
 html body .btn-escuro:hover,html body #abrir-novo:hover{background:var(--ac)!important;filter:brightness(1.08)}
-html body .btn-claro,html body .topo-acoes .btn-claro{background:var(--sup)!important;color:var(--ac)!important;border:0!important}
+html body .btn-claro,html body .topo-acoes .btn-claro{background:var(--sup)!important;color:var(--ac-tx)!important;border:0!important}
 html body .btn-claro:hover,html body .topo-acoes .btn-claro:hover{background:var(--sup-2)!important}
 html body .topo-acoes .btn-claro[aria-pressed="true"]{background:var(--ac-suave)!important;box-shadow:none!important}
-html body .barra-dir .btn-claro{background:transparent!important;color:var(--ac)!important}
-html body .link{color:var(--ac)!important;text-decoration:none}
+html body .barra-dir .btn-claro{background:transparent!important;color:var(--ac-tx)!important}
+html body .link{color:var(--ac-tx)!important;text-decoration:none}
 html body .link:hover{text-decoration:underline}
 html body .icone-btn{border-radius:var(--r-pill)!important;color:var(--tx2)}
-html body .icone-btn:hover{background:var(--sup)!important;color:var(--ac)}
-html body .ver-feitas{border:0!important;border-radius:var(--r-pill)!important;background:var(--sup)!important;color:var(--ac)!important}
+html body .icone-btn:hover{background:var(--sup)!important;color:var(--ac-tx)}
+html body .ver-feitas{border:0!important;border-radius:var(--r-pill)!important;background:var(--sup)!important;color:var(--ac-tx)!important}
 
 /* controle segmentado */
 html body .seg{background:var(--sup)!important;border:0!important;border-radius:var(--r-pill)!important;padding:2px;min-height:32px}
@@ -182,13 +182,13 @@ html body .linha{border-top:0!important;min-height:44px}
 html body .linha:hover{background:var(--sup)!important}
 html body .grupo-rot{font-size:var(--fs-lg)!important;font-weight:600!important;color:var(--tx)!important;letter-spacing:-.01em!important}
 html body .grupo-rot .n{background:var(--sup-2)!important;color:var(--tx2)!important;border-radius:var(--r-pill)!important;font-weight:600}
-html body .grupo-rot.alerta .n{background:var(--vermelho)!important;color:#fff!important}
+html body .grupo-rot.alerta .n{background:var(--vermelho-fundo)!important;color:#fff!important}
 html body .r-titulo{font-size:var(--fs-base);font-weight:400}
 html body .r-prazo{color:var(--tx2)}
 html body .r-prazo.atrasada,html body .atrasada{color:var(--alerta)}
 /* cumprir: círculo, como nos Lembretes */
-html body .circ{width:22px;height:22px;border-radius:50%!important;border:1.5px solid var(--tx3)!important;background:transparent}
-html body .circ:hover{border-color:var(--ac)!important;color:var(--ac)}
+html body .circ{width:22px;height:22px;border-radius:50%!important;border:1.5px solid var(--traco)!important;background:transparent}
+html body .circ:hover{border-color:var(--ac)!important;color:var(--ac-tx)}
 html body .circ.feita,html body .sel-box.on{background:var(--ac)!important;border-color:var(--ac)!important;color:#fff!important}
 html body .sel-box{border-radius:50%!important}
 /* etiqueta de cliente: pílula clara com o pontinho da cor */
@@ -223,16 +223,16 @@ html body .rot,html body .cartao .rot,html body .ritual .rot,html body .angelus 
 /* ---------- 8. Menus e janelas ---------- */
 html body .menu-lista,html body .config-pop,html body .card-menu,html body .massa-pop,html body .filtro-pop,html body .desc-flut{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--sombra-menu)!important}
 html body .menu-lista button:hover,html body .card-menu button:hover,html body .config-pop > button:hover{background:var(--sup)!important}
-html body .menu-lista button svg{background:transparent!important;color:var(--ac)!important;padding:0!important}
+html body .menu-lista button svg{background:transparent!important;color:var(--ac-tx)!important;padding:0!important}
 html body .veu{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 html body .cartao,html body .graca{background:var(--fundo-agrupado)!important;border:0!important;border-radius:var(--r-tela)!important;box-shadow:var(--sombra-janela)!important}
 html body .cartao h2,html body .forma h3,html body .chegada h2,html body .graca h2{font-size:22px!important;font-weight:700!important}
 html body .cartao .campo{background:var(--painel)!important}
 html body .ofe-chip,html body .area-chip,html body .chip-p,html body .os-it{border:0!important;border-radius:var(--r-pill)!important;background:var(--sup)!important;color:var(--tx)!important}
-html body .ofe-chip[aria-pressed="true"],html body .ofe-chip.on,html body .area-chip[aria-pressed="true"],html body .chip-p[aria-pressed="true"]{background:var(--ac)!important;color:#fff!important}
+html body .ofe-chip[aria-pressed="true"],html body .ofe-chip.on,html body .area-chip[aria-pressed="true"],html body .chip-p[aria-pressed="true"]{background:var(--btn)!important;color:#fff!important}
 html body .os-it.ok .ck{background:var(--ac);border-color:var(--ac);color:#fff}
 html body .toast{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);color:var(--tx)!important;border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-pill)!important;box-shadow:var(--vidro-sombra)}
-html body .toast button{background:var(--ac)!important;color:#fff!important;border-radius:var(--r-pill)!important}
+html body .toast button{background:var(--btn)!important;color:#fff!important;border-radius:var(--r-pill)!important}
 html body .massa{background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--vidro-sombra)}
 
 /* avisos que flutuam (hábitos, revisão, Liturgia das Horas, Ângelus): cartão sólido com sombra */
@@ -247,7 +247,7 @@ html body .oracao,html body .rit-oracao,html body #ang-texto,html body #od-oraca
 
 /* ---------- 9. Agenda ---------- */
 html body .cal{background:var(--painel)!important;border:0!important;border-radius:var(--r-lg)!important}
-html body .cal-dia.hoje .cal-num{background:var(--vermelho)!important;color:#fff!important;border-radius:50%!important}
+html body .cal-dia.hoje .cal-num{background:var(--vermelho-fundo)!important;color:#fff!important;border-radius:50%!important}
 html body .cal-dia.sel{box-shadow:inset 0 0 0 2px var(--ac)!important}
 html body .ev{border-radius:6px!important}
 html body .ev.reu{background:var(--ac-suave)!important;color:var(--tx)!important;box-shadow:inset 3px 0 0 var(--ac)!important}
@@ -256,7 +256,7 @@ html body .agenda-mes h4{font-size:var(--fs-xl)!important;font-weight:700!import
 /* hábitos */
 html body .hb-dias i.c{background:var(--ac)}
 html body .hb-semana button{border:0!important;background:var(--sup)!important;color:var(--tx2)!important;border-radius:var(--r-pill)!important}
-html body .hb-semana button[aria-pressed="true"]{background:var(--ac)!important;color:#fff!important}
+html body .hb-semana button[aria-pressed="true"]{background:var(--btn)!important;color:#fff!important}
 html body .anel-dia .trilho{stroke:var(--trilho)}
 html body .anel-dia .feito{stroke:var(--ac)}
 
@@ -271,9 +271,9 @@ html body .anel-dia .feito{stroke:var(--ac)}
   html body .barra-inf button{position:relative;z-index:1;flex:1;min-height:56px!important;margin:4px 0;padding:6px 2px 5px;gap:2px;border-radius:var(--r-pill);color:var(--tx)!important;font-size:10px!important;line-height:12px;font-weight:600!important;background:transparent}
   html body .barra-inf button:first-child{margin-left:4px}
   html body .barra-inf button svg{width:26px!important;height:26px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:inherit!important}
-  html body .barra-inf button[aria-current="true"]{color:var(--ac)!important;background:var(--sup)!important}
+  html body .barra-inf button[aria-current="true"]{color:var(--ac-tx)!important;background:var(--sup)!important}
   html body .barra-inf button[aria-current="true"] svg{background:transparent!important;box-shadow:none!important}
-  html body .barra-inf .inf-novo{flex:none;width:56px;height:56px;min-height:56px!important;margin:0;border-radius:50%;background:var(--ac)!important;color:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  html body .barra-inf .inf-novo{flex:none;width:56px;height:56px;min-height:56px!important;margin:0;border-radius:50%;background:var(--btn)!important;color:#fff!important;box-shadow:0 8px 24px rgba(0,0,0,.18)}
   html body .barra-inf .inf-novo span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   html body .barra-inf .inf-novo svg{width:26px!important;height:26px!important;background:transparent!important;color:#fff!important}
   html body .inf-pop:not([hidden]){background:var(--material)!important;-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);border:.5px solid var(--vidro-borda)!important;border-radius:var(--r-cartao)!important;box-shadow:var(--sombra-menu)!important}
@@ -307,7 +307,7 @@ html body .hb-dias i{border-radius:50%!important;background:var(--sup)}
 /* menu do celular: sólido, ícones em índigo, acima da barra */
 @media (max-width:860px){
   html body .inf-pop:not([hidden]){background:var(--painel)!important;background-image:none!important;-webkit-backdrop-filter:none;backdrop-filter:none;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;left:12px!important;right:12px!important}
-  html body .inf-pop svg{color:var(--ac)}
+  html body .inf-pop svg{color:var(--ac-tx)}
   html body .agenda-mes h4{font-size:var(--fs-xl)!important}
   html body .forma{border-radius:var(--r-lg)!important}
 }
@@ -335,7 +335,7 @@ html body .r-peso{border:0;background:transparent;color:var(--tx3);font:inherit;
 html body .r-peso:hover{background:var(--sup);color:var(--tx2)}
 .mv-menu-ora{min-width:230px}
 .mv-menu-ora [role=menuitem]{background:transparent;border:0;font:inherit;font-size:var(--fs-base);cursor:pointer;color:var(--tx)}
-.mv-menu-ora .mv-r-ck{flex:none;width:16px;color:var(--ac);font-weight:700;text-align:center}
+.mv-menu-ora .mv-r-ck{flex:none;width:16px;color:var(--ac-tx);font-weight:700;text-align:center}
 .mv-menu-ora .atual{font-weight:600}
 .mv-menu-ora .mv-kbd{margin-left:auto}
 @media (max-width:860px){.mv-menu-ora .mv-kbd{display:none}}
@@ -379,7 +379,7 @@ html body .mv-buscar kbd{font:inherit;font-size:12px;color:var(--tx2);background
     background:var(--fundo)!important;box-shadow:none!important;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(32px + env(safe-area-inset-bottom,0px))!important;align-content:start}
   html body #app .linha.editando::before{display:none!important}
   html body #app .linha.editando > .mv-voltar{display:flex;align-items:center;gap:2px;position:fixed;top:0;left:0;right:0;z-index:2;height:calc(52px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0 6px;border:0;border-bottom:.5px solid var(--separador);border-radius:0;
-    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);color:var(--ac);font:inherit;font-size:17px;cursor:pointer;justify-content:flex-start}
+    background:var(--vidro);-webkit-backdrop-filter:var(--desfoque);backdrop-filter:var(--desfoque);color:var(--ac-tx);font:inherit;font-size:17px;cursor:pointer;justify-content:flex-start}
   html body #app .linha.editando{scroll-padding-top:72px}
   html body #app .linha.editando > .r-extra{grid-column:1/-1}
   html body #app .linha.editando > .mv-voltar svg{width:22px;height:22px}
@@ -423,7 +423,7 @@ html body .nota-add .campo{padding:9px 12px!important}
 
 /* Filtrar: check no que está escolhido */
 html body .filtro-pop button{min-height:34px}
-html body .filtro-pop button[aria-current="true"]::after{content:"✓";margin-left:auto;padding-right:4px;color:var(--ac);font-weight:700}
+html body .filtro-pop button[aria-current="true"]::after{content:"✓";margin-left:auto;padding-right:4px;color:var(--ac-tx);font-weight:700}
 @media (max-width:860px){html body .filtro-pop button{min-height:44px}}
 
 /* deslizar e segurar */
@@ -451,7 +451,7 @@ html body .qd-card.mv-ctx-alvo,html body .cli-card.mv-ctx-alvo{background:var(--
   .lateral #lit-hoje b{flex:0 1000 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .lateral #lit-hoje .lit-cor{width:7px;height:7px}
   html body .lateral .lateral-pe{gap:0;overflow:visible;padding:0}
-  html body .lateral .lateral-pe > .btn,html body .lateral #config-btn{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0!important;background:transparent!important;border-radius:var(--r-pill)!important;color:var(--ac)!important}
+  html body .lateral .lateral-pe > .btn,html body .lateral #config-btn{display:grid;place-items:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:0!important;background:transparent!important;border-radius:var(--r-pill)!important;color:var(--ac-tx)!important}
   html body .lateral .lateral-pe > .btn[hidden]{display:none}
   html body .lateral .foco-btn{font-size:0!important;line-height:0;grid-auto-flow:column;gap:0;justify-content:center}
   html body .lateral .lateral-pe > button > svg:first-child{width:22px!important;height:22px!important}
@@ -534,7 +534,7 @@ html body .ata-resumo{background:var(--sup);font-size:var(--fs-md);line-height:1
 html body .ata-it{grid-template-columns:32px minmax(0,1fr);gap:8px;border:0}
 html body .ata-corpo{display:contents}
 html body .ata-it > input[type=checkbox]{appearance:none;-webkit-appearance:none;position:relative;grid-row:1;grid-column:1;align-self:center;width:44px;height:44px;margin:-6px;background:none;cursor:pointer}
-html body .ata-it > input[type=checkbox]::before{content:"";position:absolute;inset:11px;border:1.5px solid var(--tx3);border-radius:50%}
+html body .ata-it > input[type=checkbox]::before{content:"";position:absolute;inset:11px;border:1.5px solid var(--traco);border-radius:50%}
 html body .ata-it > input[type=checkbox]:checked::before{border-color:var(--ac);background:var(--ac)}
 html body .ata-it > input[type=checkbox]:checked::after{content:"";position:absolute;left:19px;top:15.5px;width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 html body .ata-it > input[type=checkbox]:focus-visible{outline:0;box-shadow:none}
@@ -627,7 +627,7 @@ html body .st.priv svg{width:12px;height:12px}
 .r-ver-det::first-letter{text-transform:none}
 /* menu "…": o que saiu da linha vem primeiro; peso e responsável já com as opções */
 html body .card-menu{max-height:calc(100dvh - 16px);max-width:calc(100vw - 16px);overflow-y:auto;overscroll-behavior:contain}
-html body .card-menu button svg{color:var(--ac)}
+html body .card-menu button svg{color:var(--ac-tx)}
 html body .card-menu .perigo svg{color:inherit}
 .cm-op{display:grid;gap:4px;padding:6px 10px 8px}
 .cm-op > span{font-size:var(--fs-sm);color:var(--tx2)}
@@ -635,7 +635,7 @@ html body .card-menu .perigo svg{color:inherit}
 html body .card-menu .cm-op button{width:auto;min-height:28px;padding:4px 10px;gap:6px;border-radius:var(--r-pill);background:var(--sup);font-size:var(--fs-sm)}
 html body .card-menu .cm-op.pessoas button{padding:3px 10px 3px 3px}
 html body .card-menu .cm-op .av{width:22px;height:22px;font-size:10px;border-radius:50%}
-html body .card-menu .cm-op button[aria-checked="true"]{background:var(--ac)!important;color:#fff}
+html body .card-menu .cm-op button[aria-checked="true"]{background:var(--btn)!important;color:#fff}
 @media (max-width:860px){
   html body .linha.leve{gap:0 13px;padding:10px 2px 10px 14px}
   html body .linha.leve > .circ{align-self:start;margin-top:1px}
@@ -679,7 +679,7 @@ html body .foco-pill{left:12px;right:auto;bottom:auto;z-index:27;border-radius:v
 html body .foco-pill::before{display:none!important}
 html body .foco-pill .icone-btn{width:44px;height:44px}
 @media (max-width:860px){
-  html body .lateral .lateral-pe > .foco-btn.ligado{width:auto;padding:0 6px!important;gap:4px;color:var(--ac)}
+  html body .lateral .lateral-pe > .foco-btn.ligado{width:auto;padding:0 6px!important;gap:4px;color:var(--ac-tx)}
   .lateral .foco-btn .fr-t{font-size:13px;line-height:18px;font-weight:600}
   html body .lateral .lateral-pe > .foco-btn.ligado > svg:first-child{width:16px!important;height:16px!important}
 }
