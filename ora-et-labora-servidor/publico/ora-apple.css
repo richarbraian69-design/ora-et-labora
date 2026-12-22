@@ -728,7 +728,7 @@ html body .ficha .det-extra .campo{background:var(--sup)!important}
 .ficha-anexos{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .ficha-anexos .btn{display:inline-flex;align-items:center;cursor:pointer;min-height:44px}
 .ficha .chip-p{min-height:44px;background:var(--folha-campo)!important}
-.ficha .chip-p[aria-pressed="true"]{background:var(--ac)!important}
+.ficha .chip-p[aria-pressed="true"]{background:var(--btn)!important}
 .ficha-apagar{min-height:44px;border:0;border-radius:var(--r-lg);background:var(--folha-campo);color:var(--alerta);font:inherit;font-size:17px;cursor:pointer}
 @media (max-width:860px){
   html body .ficha-veu:not([hidden]){padding:min(44px,6vh) 0 0!important}
