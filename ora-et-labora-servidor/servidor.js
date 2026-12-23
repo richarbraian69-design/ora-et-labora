@@ -768,6 +768,15 @@ jarvis.patch('/missoes/:id', rota((req, res) => {
   gravarMissao(m, i, u);
   res.json(resumoMissao(m, clientesMapa(u), agoraNoFuso().data, true));
 }));
+// marcar ou tirar das prioridades de hoje: a mesma lista que a estrela da tela usa (prefs.prioridades)
+jarvis.post('/missoes/:id/prioridade', rota((req, res) => {
+  const u = req.u, m = missaoItem(req.params.id, u).dados, p = prefsDe(u), ligar = (req.body || {}).ligar !== false;
+  if (ligar && m.feita) throw new Erro('Essa missão já foi cumprida.', 409);
+  const outras = (Array.isArray(p.prioridades) ? p.prioridades : []).filter(id => { const i = db.itens['missoes|' + id]; return id !== m.id && i && !i.apagado && i.dados && !i.dados.feita; });
+  p.prioridades = ligar ? outras.concat(m.id) : outras;
+  gravarPrefs(u, p);
+  res.json({ ok: true, prioridade: ligar, total: p.prioridades.length });
+}));
 jarvis.post('/missoes/:id/comentarios', rota((req, res) => {
   const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados)), t = texto((req.body || {}).texto, 3000);
   if (!t) throw new Erro('Comentário vazio.');
