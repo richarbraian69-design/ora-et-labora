@@ -661,7 +661,9 @@ function resumoMissao(m, cli, hoje, completa) {
   if (m.area) r.area = m.area;
   if ((m.anexos || []).length) r.anexos = m.anexos.length;
   if (!completa) { if (m.descricao) r.descricao = String(m.descricao).slice(0, 280); return r; }
-  return Object.assign(r, { descricao: m.descricao || '', feitaEm: m.feitaEm || null, criadaPor: nomePessoa(m.criadaPor), criadaEm: m.criadaEm || null,
+  return Object.assign(r, { descricao: m.descricao || '', feitaEm: m.feitaEm || null,
+    entrega: (m.entrega && m.entrega.length ? m.entrega : m.aprov && m.aprov.links) || [], entregaComentario: m.entregaComentario || (m.aprov && m.aprov.comentario) || null,
+    criadaPor: nomePessoa(m.criadaPor), criadaEm: m.criadaEm || null,
     subs: (m.subs || []).map(s => ({ titulo: s.titulo, resp: nomePessoa(s.resp), feita: !!s.feita })),
     ultimosComentarios: (m.comentarios || []).slice(-10).map(c => ({ por: nomePessoa(c.por), em: c.em, texto: c.texto })),
     historico: (m.historico || []).slice(-10).map(h => ({ por: nomePessoa(h.por), em: h.em, t: h.t })) });
