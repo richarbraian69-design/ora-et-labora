@@ -1335,14 +1335,16 @@ html body .cartao .acoes{align-items:center}
   html body .r-ver-acoes .btn{min-height:44px;padding:0 14px;font-size:15px}
   html body .r-ver-acoes .link{min-height:44px;padding:0 6px}
 
-  html body .massa{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:52px 10px 10px;border-radius:var(--r-cartao)!important;overflow-x:auto;scrollbar-width:none}
-  html body .massa::-webkit-scrollbar{display:none}
+  html body .massa{display:flex;flex-wrap:wrap;align-items:center;gap:8px;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));padding:52px 10px 10px;border-radius:var(--r-cartao)!important}
+  html body .massa[hidden]{display:none}
   html body .massa-n{position:absolute;left:18px;top:16px;margin:0;font-size:15px}
   html body #massa-todas{position:absolute;right:52px;top:6px;min-height:44px;padding:0 8px}
   html body .massa-x{position:absolute;right:8px;top:6px;width:44px;height:44px;font-size:22px}
   html body .massa-sep{display:none}
   html body .massa :is(.massa-b,.massa-campo select){min-height:44px;font-size:15px}
-  html body .massa-pop{bottom:calc(130px + env(safe-area-inset-bottom,0px))}
+  html body .massa-pop-w{position:static}
+  html body .massa-pop{position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-width:none}
+  body:has(.massa:not([hidden])){--mv-avisos-baixo:calc(188px + env(safe-area-inset-bottom,0px))!important}
 
   .mv-busca-item{flex-direction:column;align-items:flex-start!important;justify-content:center!important;gap:1px!important;padding:8px 12px!important}
 
@@ -1357,3 +1359,6 @@ html body .m-painel .det-bloco .dv-no-painel{margin-top:0}
 html body dialog.dv-folha h3:focus{outline:0!important}
 html body #pes-areas,html body #pes-areas > *{min-width:0!important;max-width:100%}
 @media (max-width:860px){html body #pes-areas{flex:1 1 0;overflow:hidden}html body #pes-areas select{width:100%!important}}
+/* menu dentro da barra de seleção: sólido (nunca vidro sobre vidro); com a seleção aberta, a barra de abas sai */
+html body .massa .massa-pop{background:var(--painel)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+@media (max-width:860px){html body .app.selecionando .barra-inf{display:none!important}}
