@@ -4966,7 +4966,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       (m.privada ? '' : '<button class="alca" type="button" draggable="true" data-alca="'+m.id+'" aria-label="Arrastar para outra missão" title="Arraste e solte sobre outra missão para torná-la sub-missão">'+ALCA+'</button>')+
       circ+
       (selecionando ? '<button class="sel-box'+(selecao[m.id]?' on':'')+'" type="button" data-sel="'+m.id+'" aria-pressed="'+!!selecao[m.id]+'" aria-label="'+L('Selecionar','Select','Seleccionar','Eligere')+': '+esc(m.titulo)+'">'+CHECK+'</button>' : '')+
-      '<div class="r-cnt"><div class="r-linha-tit"><h4 class="r-titulo" data-ver-m="'+m.id+'" role="button" tabindex="0" aria-expanded="'+!!(descAbertas[m.id] && !ed)+'" title="'+L('Ver a missão','View the mission','Ver la misión','Missionem videre')+'">'+esc(m.titulo)+'</h4>'+pilulas(m.tags)+(atrasadaM ? prazoM : '')+(pesoV ? '<button class="r-peso" type="button" tabindex="-1" data-rapido="peso:'+m.id+'" title="'+esc(L('Trocar o peso','Change weight','Cambiar peso','Pondus mutare'))+'">'+esc(nomePeso(pesoM))+'</button>' : '')+ind+(infoM ? '<div class="r-info">'+infoM+'</div>' : '')+'</div>'+
+      '<div class="r-cnt"><div class="r-linha-tit"><div class="r-tt"><h4 class="r-titulo" data-ver-m="'+m.id+'" role="button" tabindex="0" aria-expanded="'+!!(descAbertas[m.id] && !ed)+'" title="'+L('Ver a missão','View the mission','Ver la misión','Missionem videre')+'">'+esc(m.titulo)+'</h4>'+pilulas(m.tags)+(atrasadaM ? prazoM : '')+(pesoV ? '<button class="r-peso" type="button" tabindex="-1" data-rapido="peso:'+m.id+'" title="'+esc(L('Trocar o peso','Change weight','Cambiar peso','Pondus mutare'))+'">'+esc(nomePeso(pesoM))+'</button>' : '')+ind+'</div>'+(infoM ? '<div class="r-info">'+infoM+'</div>' : '')+'</div>'+
       status+'</div>'+
       '<div class="r-acoes'+(menuM===m.id?' aberto':'')+'">'+teclas+
         (prio ? '<button class="icone-btn prio-btn on" type="button" data-prioridade="'+m.id+'" aria-pressed="true" aria-label="'+L('Prioridade','Priority','Prioridad','Praecipua')+': '+esc(m.titulo)+'" title="'+L('Tirar das prioridades','Remove from priorities','Quitar de las prioridades','Removere')+'">'+I_ESTRELA+'</button>' : '')+
@@ -7735,7 +7735,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function htmlLinks(links, rot){
     if (!links || !links.length) return '';
-    return '<div class="ent-ver"><span>'+rot+'</span>'+links.map(function(u, i){ var t = u.replace(/^https?:\/\/(www\.)?/,''); if (t.length>42) t = t.slice(0,40)+'…'; return '<a href="'+esc(u)+'" target="_blank" rel="noopener" title="'+esc(u)+'">'+esc(t)+'</a>'; }).join('')+'</div>';
+    return '<div class="ent-ver"><span>'+rot+'</span>'+links.map(function(u, i){ var t = u.replace(/^https?:\/\/(www\.)?/,''); if (t.length>42) t = t.slice(0,40)+'…'; if (!/^https?:\/\/[^\s\/]+\.[^\s]+$/i.test(u)) return '<span class="ent-tx">'+esc(u.replace(/^https?:\/\//,''))+'</span>';   /* recado no lugar do link: vira texto, não um link quebrado */ return '<a href="'+esc(u)+'" target="_blank" rel="noopener" title="'+esc(u)+'">'+esc(t)+'</a>'; }).join('')+'</div>';
   }
 
   /* Oferecer a missão antes de cumpri-la */

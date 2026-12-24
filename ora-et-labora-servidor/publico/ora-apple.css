@@ -1373,3 +1373,27 @@ html body .nota-vinc{flex:none}
 html body .exame-lista li b{font-weight:400}
 html body .rh-mais{display:block;width:100%;min-height:44px;padding:0 16px;border:0;border-top:.5px solid var(--separador);background:transparent;color:var(--ac-tx);font:inherit;font-size:var(--fs-base);text-align:left;cursor:pointer}
 html body .rh-mais:hover{background:var(--sup)}
+
+/* ---------- 16. Espaços (24/12/2026, prints do Richar) ---------- */
+/* títulos do menu: o fundo do mouse passa das letras, na mesma linha dos itens */
+@media (min-width:861px){
+  html body .app:not(.recolhido) .nav .nav-rot-tg,html body .app.mv-espia .nav .nav-rot-tg{width:100%;min-height:28px;margin:2px 0;padding:0 10px!important;border-radius:var(--r-sm)!important}
+}
+/* a pessoa e a data têm lugar próprio à direita: não descem de linha nem abrem um vão embaixo do título */
+.r-tt{display:contents}
+@media (min-width:861px){
+  html body #app .linha.leve .r-linha-tit{flex-wrap:nowrap;align-items:flex-start;gap:16px}
+  .r-tt{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;min-width:0;min-height:26px}
+  html body .linha.leve .r-info{flex:none;min-height:26px;gap:10px;margin:0}
+  html body #lista.mv-densa .linha.leve{min-height:42px;padding-top:8px;padding-bottom:8px}
+  html body #lista.mv-densa .linha.leve:has(.r-cnt > :nth-child(2)){padding-top:14px;padding-bottom:16px}
+}
+/* missão com entrega, comentário ou pedido: um respiro igual entre cada parte */
+html body .linha.leve .r-cnt:has(> :nth-child(2)){gap:12px}
+html body .linha.leve .r-cnt > :is(.ent-ver,.coment-entrega,.aprov-acoes,.aprov-form,.nota-ajuste,.aj-editar){margin-top:0}
+html body .coment-entrega{gap:4px;padding:12px 16px}
+.ent-ver{gap:4px 12px}
+.ent-tx{color:var(--tx);overflow-wrap:anywhere}
+@media (max-width:860px){html body .linha.leve:has(.r-cnt > :nth-child(2)){padding-top:14px;padding-bottom:16px}}
+@media (max-width:860px){html body .linha.leve .r-linha-tit{gap:6px 8px}}
+@media (min-width:861px){html body #lista.mv-densa .linha.leve:has(.r-cnt > :nth-child(2)) > .circ{margin-top:2px}}
