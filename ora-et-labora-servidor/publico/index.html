@@ -3888,7 +3888,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       e.preventDefault(); var idE = b.getAttribute('data-editar-m'), foco = b.getAttribute('data-foco');
       /* clicar no título de novo fecha o painel */
       if (editandoMissao===idE && !foco && b.classList.contains('r-titulo')){ editandoMissao = null; rascunho = null; render(); return; }
-      if (editandoMissao!==idE) rascunho = null;
+      if (editandoMissao!==idE){ rascunho = null; tpAberto = null; }
       editandoMissao = idE; menuM = null; render();
       var pn = document.querySelector('[data-m-form="'+idE+'"]'); if (!pn) return;
       var painel = pn.closest('.m-painel');
@@ -4322,8 +4322,10 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function gruposFeitas(l, tudo){
     var porDia = {}, ontem = dia(-1), n = 0;
     l.forEach(function(m){ var d = iso(new Date(m.feitaEm)); (porDia[d] = porDia[d] || []).push(m); });
-    var ds = Object.keys(porDia).sort().reverse(), ver = tudo ? ds.slice(0,60) : ds.slice(0, feitasDias);
-    feitasResto = ds.slice(ver.length).reduce(function(a, d){ return a+porDia[d].length; }, 0);
+    var ds = Object.keys(porDia).sort().reverse(), ver = ds.slice(0, feitasDias+(tudo ? 53 : 0));
+    var ed = editandoMissao && achar(editandoMissao), dEd = ed && ed.feita && iso(new Date(ed.feitaEm));   /* a que foi aberta pela busca ou pela Agenda aparece, por mais antiga que seja */
+    if (dEd && porDia[dEd] && ver.indexOf(dEd)<0) ver.push(dEd);
+    feitasResto = ds.filter(function(d){ return ver.indexOf(d)<0; }).reduce(function(a, d){ return a+porDia[d].length; }, 0);
     return ver.map(function(d){
       var dt = paraData(d), t = d===hoje ? L('Hoje','Today','Hoy','Hodie') : d===ontem ? L('Ontem','Yesterday','Ayer','Heri') : fmt(dt, {weekday:'long'});
       return [t.charAt(0).toUpperCase()+t.slice(1)+' <span class="g-data">'+esc(fmt(dt, {day:'numeric', month:'short'}).replace('.',''))+'</span>', porDia[d], 0, 'feitas-'+d];
@@ -4563,7 +4565,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     else {
       /* no painel da missão (ou da sub-missão), troca só o seletor, sem redesenhar a lista */
       var tp = btn && btn.closest('.tag-picker'), alvo = alvoDe(chave);
-      if (tp && alvo && tp.closest('.m-painel, .sub-editor')){ var tit = tp.querySelector('.tp-tit'); tp.outerHTML = seletorTags(chave, alvo.tags, tit ? tit.innerHTML : ''); renderNav(); }
+      if (tp && alvo && tp.closest('.m-painel, .sub-editor')){ var tit = tp.querySelector('.tp-tit'); var pai = tp.parentNode, pos = [].indexOf.call(pai.children, tp), tq = btn.getAttribute('data-tag'); tp.outerHTML = seletorTags(chave, alvo.tags, tit ? tit.innerHTML : ''); var nv = pai.children[pos], fo = nv && nv.querySelector(tq ? '[data-tag="'+tq+'"]' : '[data-tp-abrir]'); if (fo) fo.focus({preventScroll:true}); renderNav(); }
       else render();
     }
   }
@@ -6292,8 +6294,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       document.getElementById('campos-eq').className = 'membros';
       document.getElementById('campos-eq').innerHTML = state.equipe.map(function(p){
         return '<div class="membro">'+av(p.id)+'<span>'+esc(p.nome)+(p.admin?' <small>· administrador</small>':'')+(p.id===eu?' <small>· você</small>':'')+'</span><div class="acoes">'+
-          (souAdmin && p.id!==eu ? '<button class="icone-btn" type="button" data-membro-mais="'+p.id+'" aria-label="Opções de '+esc(p.nome)+'" title="Mais opções">'+I_MAIS+'</button>' : '')+'</div></div>';
-      }).join('')+(souAdmin ? '<details class="aj-novo"><summary>Adicionar pessoa</summary><form class="form-linha" id="membro-form" autocomplete="off"><input class="campo" id="mb-nome" maxlength="40" placeholder="Nome do novo membro" required><input class="campo" id="mb-senha" type="text" minlength="4" maxlength="100" placeholder="Senha inicial" required><button class="btn btn-escuro btn-p" type="submit">Adicionar</button></form></details>' : '<p class="nota">Só o administrador adiciona ou remove pessoas.</p>');
+          (souAdmin && p.id!==eu ? '<button class="icone-btn" type="button" data-membro-mais="'+p.id+'" aria-label="'+L('Opções de ','Options for ','Opciones de ','Optiones: ')+esc(p.nome)+'" title="'+L('Mais opções','More options','Más opciones','Plura')+'">'+I_MAIS+'</button>' : '')+'</div></div>';
+      }).join('')+(souAdmin ? '<details class="aj-novo"><summary>'+L('Adicionar pessoa','Add person','Añadir persona','Addere')+'</summary><form class="form-linha" id="membro-form" autocomplete="off"><input class="campo" id="mb-nome" maxlength="40" placeholder="Nome do novo membro" required><input class="campo" id="mb-senha" type="text" minlength="4" maxlength="100" placeholder="Senha inicial" required><button class="btn btn-escuro btn-p" type="submit">Adicionar</button></form></details>' : '<p class="nota">Só o administrador adiciona ou remove pessoas.</p>');
       var conta = document.getElementById('aj-conta'); conta.hidden = false;
       conta.innerHTML = '<p class="det-tit">Sua conta</p><form class="form-linha" id="conta-form" autocomplete="off"><input class="campo" id="ct-nome" maxlength="40" value="'+esc(pessoa(eu).nome)+'" aria-label="Seu nome"><input class="campo" id="ct-senha" type="password" minlength="4" maxlength="100" placeholder="Nova senha (opcional)" aria-label="Nova senha" autocomplete="new-password"><button class="btn btn-escuro btn-p" type="submit">Salvar</button></form>';
     } else
@@ -6387,14 +6389,15 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var cor = tg ? tg.cor : (TAG_CORES.map(function(c){ return c[0]; }).filter(function(c){ return c!=='cinza' && usadas.indexOf(c)<0; })[0] || TAG_CORES[state.tags.length%8][0]);
     var d = dvFolha(tg ? L('Editar cliente','Edit client','Editar cliente','Clientem emendare') : L('Novo cliente','New client','Nuevo cliente','Novus cliens'),
       '<label>'+L('Nome','Name','Nombre','Nomen')+'<input class="campo" name="nome" maxlength="30" autocomplete="off" value="'+esc(tg ? tg.nome : '')+'"></label>'+
-      '<fieldset class="cores"><legend>'+L('Cor','Color','Color','Color')+'</legend>'+TAG_CORES.map(function(c){ return '<label title="'+esc(c[2])+'"><input type="radio" name="cor" value="'+c[0]+'"'+(c[0]===cor ? ' checked' : '')+' aria-label="'+esc(c[2])+'"><i style="--t:'+(c[1]||'var(--tx3)')+'"></i></label>'; }).join('')+'</fieldset>'+
+      '<fieldset class="cores"><legend>'+L('Cor','Color','Color','Color')+'</legend>'+TAG_CORES.map(function(c){ return '<label title="'+esc(tr(c[2]))+'"><input type="radio" name="cor" value="'+c[0]+'"'+(c[0]===cor ? ' checked' : '')+' aria-label="'+esc(tr(c[2]))+'"><i style="--t:'+(c[1]||'var(--tx3)')+'"></i></label>'; }).join('')+'</fieldset>'+
       (tg ? '<button class="btn btn-claro dv-perigo" type="button" data-apagar>'+L('Apagar cliente','Delete client','Borrar cliente','Clientem delere')+'</button>' : ''),
       tg ? L('Salvar','Save','Guardar','Servare') : L('Criar','Create','Crear','Creare'), function(fm, dl){
         var nome = fm.nome.value.trim(), c = (fm.querySelector('[name=cor]:checked')||{}).value || cor; if (!nome){ fm.nome.focus(); return; }
-        if (state.tags.some(function(x){ return x.id!==id && x.nome.toLowerCase()===nome.toLowerCase(); })){ avisar(L('Já existe um cliente com esse nome.','A client with that name already exists.','Ya existe un cliente con ese nombre.','Iam exstat.')); return; }
+        if (state.tags.some(function(x){ return x.id!==id && x.nome.toLowerCase()===nome.toLowerCase(); })){ fm.nome.setCustomValidity(L('Já existe um cliente com esse nome.','A client with that name already exists.','Ya existe un cliente con ese nombre.','Iam exstat.')); fm.nome.reportValidity(); return; }
+        if (id && !tagPorId(id)){ dl.close(); avisar(L('Esse cliente foi apagado em outro aparelho.','This client was deleted on another device.','Ese cliente se borró en otro dispositivo.','Deletus est.')); return; }
         var x = tg || criarTag(nome); x.nome = nome; x.cor = c; dl.close(); salvar(); render(); avisar(tg ? L('Cliente salvo.','Client saved.','Cliente guardado.','Servatum.') : L('“'+nomeCli(nome)+'” criado.','“'+nomeCli(nome)+'” created.','“'+nomeCli(nome)+'” creado.','“'+nomeCli(nome)+'” creatus.'));
       });
-    d.setAttribute('data-sem-tr',''); if (!tg) d.querySelector('[name=nome]').focus();
+    d.setAttribute('data-sem-tr',''); d.querySelector('[name=nome]').addEventListener('input', function(){ this.setCustomValidity(''); }); if (!tg) d.querySelector('[name=nome]').focus();
     var ap = d.querySelector('[data-apagar]'); if (ap) ap.addEventListener('click', function(){
       d.close(); perguntar({ titulo:L('Apagar “'+nomeCli(tg.nome)+'”?','Delete “'+nomeCli(tg.nome)+'”?','¿Borrar “'+nomeCli(tg.nome)+'”?','Delere?'), texto:L('As missões continuam, sem a etiqueta do cliente ('+plural(n,'missão','missões')+').','Missions stay, without the client tag.','Las misiones quedan, sin la etiqueta del cliente.','Missiones manent.'), ok:L('Apagar','Delete','Borrar','Delere'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere'), perigo:true }).then(function(sim){
         if (!sim) return; var tira = function(o){ o.tags = (o.tags||[]).filter(function(x){ return x!==id; }); };
@@ -6617,9 +6620,9 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
 
   /* ---- menus ---- */
   function menuDe(bt, itens, aoEscolher){   /* menu a partir de um botão; o kit cuida de abrir, fechar e do teclado */
-    document.querySelectorAll('.dv-cx').forEach(function(x){ if (x.hidden) x.remove(); });
-    if (bt._dv) return; bt._dv = true;
-    var cx = document.createElement('div'); cx.className = 'mv-menu-ora dv-cx'; cx.setAttribute('aria-label', bt.getAttribute('aria-label')||'Opções');
+    document.querySelectorAll('.dv-cx').forEach(function(x){ if (x.hidden && !x._bt.isConnected) x.remove(); });
+    if (bt._dv) return; bt._dv = true;   /* daí em diante o próprio kit abre e fecha neste botão */
+    var cx = document.createElement('div'); cx.className = 'mv-menu-ora dv-cx'; cx._bt = bt; cx.setAttribute('aria-label', bt.getAttribute('aria-label')||'Opções');
     cx.innerHTML = itens.map(function(x){ return x ? '<button type="button"'+(x.v ? ' class="atual"' : x.perigo ? ' class="perigo"' : '')+'>'+('v' in x ? '<span class="mv-r-ck">'+(x.v ? '✓' : '')+'</span>' : '')+esc(x.r)+'</button>' : '<div class="mv-sep"></div>'; }).join('');
     document.body.appendChild(cx); var so = itens.filter(Boolean);
     Mov.menu(bt, cx, {aoEscolher:function(it, i){ if (aoEscolher) aoEscolher(); so[i].f(); }}).abrir();
@@ -6663,7 +6666,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   /* ---- folhas ---- */
   function dvFolha(tit, corpo, ok, fazer, larga){
     var d = document.createElement('dialog'), id = 'dv-f'+Date.now(); d.className = 'dv-folha'+(larga ? ' larga' : ''); d.setAttribute('aria-labelledby', id);
-    d.innerHTML = '<form method="dialog" novalidate><header class="ficha-topo"><button class="ficha-b" type="button" data-fechar>'+(ok ? 'Cancelar' : 'Fechar')+'</button><h3 id="'+id+'" tabindex="-1">'+esc(tit)+'</h3>'+(ok ? '<button class="ficha-b forte" type="submit">'+esc(ok)+'</button>' : '<span></span>')+'</header><div class="dv-folha-c">'+corpo+'</div></form>';
+    d.innerHTML = '<form method="dialog" novalidate><header class="ficha-topo"><button class="ficha-b" type="button" data-fechar>'+(ok ? L('Cancelar','Cancel','Cancelar','Omittere') : L('Fechar','Close','Cerrar','Claudere'))+'</button><h3 id="'+id+'" tabindex="-1">'+esc(tit)+'</h3>'+(ok ? '<button class="ficha-b forte" type="submit">'+esc(ok)+'</button>' : '<span></span>')+'</header><div class="dv-folha-c">'+corpo+'</div></form>';
     ['keydown','pointerdown','mousedown'].forEach(function(t){ d.addEventListener(t, function(e){ e.stopPropagation(); }); });
     d.addEventListener('click', function(e){ e.stopPropagation(); if (e.target===d || e.target.closest('[data-fechar]')) d.close(); });
     d.addEventListener('close', function(){ d.remove(); });
@@ -8365,7 +8368,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         '<div class="hb-dias" aria-label="Últimos 7 dias" title="✓ Feito · ½ Mínimo · – Folga · Ponto para pendente">'+dias+'</div><div class="hb-acoes">'+
         (r ? '<span class="hb-feito">'+CHECK+(r.tipo==='minimo' ? 'Fiz o mínimo' : 'Feito hoje')+'</span><button class="link" type="button" data-hb-desfazer="'+h.id+'">desfazer</button>'
            : (folgaHoje ? '<span class="hb-folga">'+L('Folga hoje','Day off','Día libre','Vacatio')+'</span><button class="link" type="button" data-hb="'+h.id+'" data-tipo="completo">'+L('fiz mesmo assim','did it anyway','lo hice igual','tamen feci')+'</button>'
-              : '<button class="btn btn-escuro btn-p" type="button" data-hb="'+h.id+'" data-tipo="completo">Fiz</button>'+(h.minimo ? '<button class="btn btn-claro btn-p" type="button" data-hb="'+h.id+'" data-tipo="minimo">Mínimo</button>' : '')))+
+              : '<button class="btn btn-escuro btn-p" type="button" data-hb="'+h.id+'" data-tipo="completo">Fiz</button>'+(h.minimo ? '<button class="btn btn-claro btn-p" type="button" data-hb="'+h.id+'" data-tipo="minimo">'+L('Mínimo','Minimum','Mínimo','Minimum')+'</button>' : '')))+
         '</div></div>';
     }).join('') : '<p class="vazio">Nenhum hábito ainda. Comece pequeno: o mínimo feito hoje vale mais que o máximo planejado para amanhã.</p>';
     var areas = areasEu();
@@ -8375,7 +8378,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     document.getElementById('pes-areas').innerHTML = '<select class="campo area-sel" id="pes-area-sel" aria-label="'+esc(L('Área da vida','Area of life','Área de la vida','Pars vitae'))+'"><option value="">'+esc(L('Todas as áreas','All areas','Todas las áreas','Omnes partes'))+' · '+abertasArea(null)+'</option>'+
       areas.map(function(a){ return '<option value="'+esc(a)+'"'+(areaSel===a?' selected':'')+'>'+esc(a)+' · '+abertasArea(a)+'</option>'; }).join('')+'</select>';
     var ms = minhasPessoais().filter(function(m){ return !areaSel || m.area===areaSel; }), s = separar(ms), semana = Date.now()-7*864e5;
-    var feitas7 = s.feitas.filter(function(m){ return new Date(m.feitaEm).getTime()>=semana; });
+    var feitas7 = s.feitas.filter(function(m){ return new Date(m.feitaEm).getTime()>=semana || m.id===editandoMissao; });
     var g = [['Atrasadas',s.atras,1],['Hoje',s.hoje]].concat(gruposProximos(s.prox), [['Sem data',s.sem]]).concat(verFeitas ? [['Cumpridas nos últimos 7 dias',feitas7]] : []);
     var guard = gruposNaTela; gruposNaTela = [];
     var html = g.filter(function(x){ return x[1].length; }).map(function(x){
@@ -9078,10 +9081,10 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   ajustesEl().addEventListener('click', function(e){
     var b = e.target.closest('[data-membro-mais]'); if (!b) return;
     var p = pessoa(b.getAttribute('data-membro-mais')), url = '/api/equipe/'+encodeURIComponent(p.id);
-    menuDe(b, [{r:'Trocar a senha…', f:function(){ Mov.janela({titulo:'Nova senha de '+p.nome, texto:'Com pelo menos 4 caracteres. A pessoa sai dos aparelhos onde estava.', valor:'', rotulo:'Nova senha', ok:'Trocar', maximo:100}).then(function(s){
-      if (s===false) return; if (s.length<4){ avisar('A senha precisa ter pelo menos 4 caracteres.'); return; }
+    menuDe(b, [{r:L('Trocar a senha…','Change password…','Cambiar la contraseña…','Tesseram mutare…'), f:function(){ Mov.janela({titulo:L('Nova senha de ','New password for ','Nueva contraseña de ','Nova tessera: ')+p.nome, texto:L('Com pelo menos 4 caracteres. A pessoa sai dos aparelhos onde estava.','At least 4 characters. The person is signed out everywhere.','Al menos 4 caracteres. La persona sale de sus dispositivos.','Saltem IV litterae.'), valor:'', rotulo:L('Nova senha','New password','Nueva contraseña','Nova tessera'), ok:L('Trocar','Change','Cambiar','Mutare'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere'), maximo:100}).then(function(s){
+      if (s===false) return; if (s.length<4){ avisar(L('A senha precisa ter pelo menos 4 caracteres.','The password needs at least 4 characters.','La contraseña necesita al menos 4 caracteres.','Saltem IV litterae.')); return; }
       api('PATCH', url, {senha:s}).then(function(){ atualizarEquipe('Senha trocada.'); }).catch(function(err){ avisar(err.message); }); }); }},
-    {r:'Remover da equipe…', perigo:true, f:function(){ Mov.janela({titulo:'Remover '+p.nome+' da equipe?', texto:'As missões da equipe continuam. O que é pessoal dessa pessoa é apagado, sem volta.', ok:'Remover', perigo:true}).then(function(sim){
+    {r:L('Remover da equipe…','Remove from team…','Quitar del equipo…','Removere…'), perigo:true, f:function(){ Mov.janela({titulo:L('Remover '+p.nome+' da equipe?','Remove '+p.nome+' from the team?','¿Quitar a '+p.nome+' del equipo?','Removere '+p.nome+'?'), texto:L('As missões da equipe continuam. O que é pessoal dessa pessoa é apagado, sem volta.','Team missions stay. That person’s private items are deleted for good.','Las misiones del equipo quedan. Lo personal de esa persona se borra para siempre.','Missiones manent; privata delentur.'), ok:L('Remover','Remove','Quitar','Removere'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere'), perigo:true}).then(function(sim){
       if (sim) api('DELETE', url).then(function(){ atualizarEquipe('Pessoa removida da equipe.'); }).catch(function(err){ avisar(err.message); }); }); }}]);
   });
   function ajustesEl(){ return document.getElementById('vista-ajustes'); }
@@ -9389,7 +9392,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     window.oraIrParaMissao = irParaMissao;   /* tocar num aviso usa o mesmo caminho da busca */
     function irParaMissao(id, noTopo){
         var m = achar(id); if (!m) return;
-        vista = m.privada ? 'pessoal' : m.feita ? 'cumpridas' : 'todas'; filtro = 'todos'; filtroTag = null; if (m.privada) pesParte = 'missoes';
+        vista = m.privada ? 'pessoal' : m.feita ? 'cumpridas' : 'todas'; filtro = 'todos'; filtroTag = null; if (m.privada){ pesParte = 'missoes'; if (m.feita) verFeitas = true; }
         busca = ''; var bi = document.getElementById('busca'); if (bi) bi.value = '';
         editandoMissao = m.id; rascunho = null; menuM = null; cartaoPend = { id: m.id, rect: null };
         render();

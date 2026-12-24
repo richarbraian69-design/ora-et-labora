@@ -508,6 +508,7 @@
     };
     el.addEventListener('keydown', e => {
       if (e.target.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'Enter' && !e.target.matches(seletor) && e.target.closest('button, a, summary, [role=button]')) return; // o foco está num controle da linha: ele mesmo responde
       const d = { j: 1, J: 1, ArrowDown: 1, k: -1, K: -1, ArrowUp: -1 }[e.key];
       if (d) vai(k + d); else if (e.key === 'Home') vai(0); else if (e.key === 'End') vai(-1);
       else if (e.key === 'Enter' && aoAbrir) aoAbrir(itens()[k], k); else return;
