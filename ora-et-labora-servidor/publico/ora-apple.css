@@ -881,7 +881,7 @@ html body .dv-lk.ok{color:var(--ok)}
 
 /* grade, para fotos e vídeos */
 #dv-corpo > .dv-grade,#dv-corpo .dv-sec > .dv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 14px}
-.dv-grade .dv-arq{display:flex}
+.dv-grade .dv-arq{display:flex;align-items:stretch}
 .dv-grade .dv-abre{display:grid;grid-template-rows:auto 1fr;align-items:stretch;gap:8px;width:100%;min-height:0;padding:0;border-radius:var(--r-md)}
 .dv-grade .dv-abre:focus-visible{outline-offset:3px!important}
 .dv-grade .dv-capa{width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-md)}
