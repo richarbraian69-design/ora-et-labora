@@ -821,6 +821,7 @@ html body .dv-vista .btn{display:inline-flex;align-items:center;justify-content:
 html body .dv-vista .btn svg{width:17px;height:17px;flex:none}
 html body #dv-topo .barra-dir .btn-claro{background:var(--sup)!important}
 html body #dv-topo .barra-dir .btn-claro:hover{background:var(--sup-2)!important}
+html body #app .dv-vista a.btn{text-decoration:none}
 html body .dv-mais{width:34px;height:34px;background:var(--sup)!important;color:var(--ac-tx)!important}
 html body .dv-mais svg{width:20px;height:20px}
 .dv-volta{justify-self:start;display:inline-flex;align-items:center;gap:2px;max-width:100%;min-height:32px;margin-left:-7px;padding:0 10px 0 2px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--ac-tx);font:inherit;font-size:var(--fs-base);cursor:pointer}

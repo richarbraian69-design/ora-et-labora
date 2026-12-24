@@ -6548,7 +6548,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function dvFora(){ return DRV.fora ? '<a class="btn btn-claro" data-dv-fora href="https://drive.google.com/drive/folders/'+esc(DRV.fora)+'" target="_blank" rel="noopener">Abrir no Google Drive</a>' : '<button class="btn btn-claro" type="button" data-dv-recarregar>Tentar de novo</button>'; }
   function dvTelaPasta(topo, corpo){
-    var c = DRV.caminho, t = tagPorId(DRV.cli), raiz = t ? nomeCli(t.nome) : 'Geral', l = DRV.lista||[], tit = c.length ? c[c.length-1].nome : raiz, m = DRV.deMissao && achar(DRV.deMissao);
+    var c = DRV.caminho, t = tagPorId(DRV.cli), raiz = t ? nomeCli(t.nome) : 'Geral', l = DRV.lista||[], tit = c.length ? c[c.length-1].nome : DRV.pasta && !DRV.info ? 'Pasta' : raiz, m = DRV.deMissao && achar(DRV.deMissao);
     var volta = c.length>1 ? c[c.length-2].nome : m ? m.titulo : c.length && !DRV.solto ? raiz : 'Drive', arqs = l.filter(function(f){ return !f.pasta; });
     var tri = c.length ? (DRV.solto ? '' : '<button type="button" data-dv-tri="-1">'+esc(raiz)+'</button><i>›</i>')+c.map(function(x, i){ return i<c.length-1 ? '<button type="button" data-dv-tri="'+i+'">'+esc(x.nome)+'</button><i>›</i>' : ''; }).join('')+'<span>'+esc(tit)+'</span>' : '';
     dvPor(topo, DRV.sel ? dvTopo('', 'Selecionar arquivos', '', '<button class="btn btn-claro" type="button" data-dv-sel-todos>'+(arqs.every(function(f){ return DRV.sel[f.id]; }) ? 'Desmarcar tudo' : 'Marcar tudo')+'</button><button class="btn btn-claro" type="button" data-dv-sel-fim>Cancelar</button>')
