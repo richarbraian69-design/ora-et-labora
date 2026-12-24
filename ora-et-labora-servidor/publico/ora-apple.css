@@ -1030,6 +1030,7 @@ html body .dv-no-painel{justify-self:start;margin-top:4px;gap:6px}
   .dv-clientes{grid-template-columns:repeat(3,minmax(0,1fr))}
   .dv-cli{font-size:13px}
   #dv-corpo > .dv-grade,#dv-corpo .dv-sec > .dv-grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+  html body .dv-selbar .btn{min-height:44px}
   .dv-selbar{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px))}
   .dv-ol-c{padding:0 0 calc(72px + env(safe-area-inset-bottom,0px))}
   .dv-ol-c > :is(img,video){border-radius:0}

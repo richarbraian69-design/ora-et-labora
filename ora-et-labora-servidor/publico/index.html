@@ -3868,6 +3868,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var c = JSON.parse(JSON.stringify(m));
     c.id = uid(); c.feita = false; c.feitaEm = null; c.oferecida = false; c.aprov = null; c.criadaPor = eu; c.criadaEm = new Date().toISOString();
     ['aprovadaPor','cidadeXp','origem','ajustes','exemplo','clickup','comentarios','historico','entrega','entregaComentario','reuniao'].forEach(function(k){ delete c[k]; }); c.historico = [{em:c.criadaEm, por:eu, t:'duplicou a partir de “'+m.titulo+'”'}];
+    c.anexos = (c.anexos||[]).filter(function(a){ return !a.entrega; });   /* a entrega é da original */
     c.subs = (c.subs||[]).map(function(sb){ sb.id = uid(); sb.feita = false; sb.feitaEm = null; delete sb.oferecida; delete sb.cidadeXp; return sb; });
     return c;
   }
@@ -6405,6 +6406,14 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     }).catch(function(e){ avisar(e.message); }).then(function(){ if (bt){ bt.disabled = false; bt.removeAttribute('aria-busy'); } });
   }
 
+  /* entrou outra pessoa sem recarregar a página: nada da anterior fica na tela */
+  function dvZerar(){
+    if (DRV.dono===eu) return; DRV.dono = eu; DRV.seq++;
+    DRV.envios.forEach(function(x){ x.estado = 'cancelado'; if (x.xhr) x.xhr.abort(); });
+    DRV.est = DRV.lista = DRV.info = DRV.mat = DRV.sel = DRV.mid = DRV.cli = DRV.pasta = DRV.deMissao = DRV.achados = null; DRV.caminho = []; DRV.envios = []; DRV.itens = []; DRV.busca = ''; DRV.tela = 'inicio'; dvPintarEnvios();
+    ['dv-topo','dv-corpo'].forEach(function(i){ var e = document.getElementById(i); e._h = null; e.innerHTML = ''; });
+  }
+
   /* ---- ir e voltar ---- */
   function dvAbrirVista(){ vista = 'drive'; editandoMissao = null; rascunho = null; render(); window.scrollTo(0,0); }
   function dvInicio(){ DRV.tela = 'inicio'; DRV.sel = null; DRV.erro = DRV.fora = ''; DRV.deMissao = null; DRV.carregando = false; DRV.seq++; dvAbrirVista(); }
@@ -6419,7 +6428,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       if (miss) DRV.mat = j; else { DRV.lista = j.arquivos; DRV.info = j.pasta; DRV.caminho = j.caminho; DRV.cli = j.cliente; DRV.solto = j.solto; }
       if (typeof abrir==='string'){ var l = j.material.concat(j.entrega), f = l.filter(function(x){ return x.id===abrir; })[0]; if (f && f.pasta) setTimeout(function(){ dvPasta({id:f.id, nome:f.nome, missao:DRV.mid}); }, 0); else if (f && !f.fora) setTimeout(function(){ if (vista==='drive') dvOlhar(f, l); }, 0); }
     }).catch(function(e){
-      if (seq!==DRV.seq) return; DRV.erro = e.message; if (e.status===403 || e.status===404 || e.status===409) DRV.fora = DRV.pasta||''; if (e.status===409 && !DRV.pasta) DRV.est = null;
+      if (seq!==DRV.seq) return; DRV.erro = e.message; if (e.status===403 || e.status===404 || e.status===409) DRV.fora = miss ? '' : DRV.pasta||''; if (e.status===409 && !DRV.pasta) DRV.est = null;
     }).then(function(){ if (seq!==DRV.seq) return; DRV.carregando = false; if (vista==='drive') renderDrive(); if (!DRV.est) carregarEstDrive(); });
   }
   function carregarEstDrive(){
@@ -6714,7 +6723,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         return dvEspera(Math.min(20000, 1000*Math.pow(2, falhas-1))).then(function(){ parou(); return api('GET','/api/drive/envio/'+x.envio).then(function(j){ x.feito = j.recebido; x.arquivo = j.arquivo; }).catch(function(er){ if (er.status===410 && ++recomecos<=2) return abrir(); }); }).then(function(){ x.aviso = ''; dvAndamento(x); });
       });
     };
-    return (x.envio ? api('GET','/api/drive/envio/'+x.envio).then(function(j){ x.feito = j.recebido; x.arquivo = j.arquivo; }).catch(abrir) : abrir()).then(volta);
+    return (x.envio ? api('GET','/api/drive/envio/'+x.envio).then(function(j){ x.feito = j.recebido; x.arquivo = j.arquivo; }).catch(function(e){ if (e.status===410) return abrir(); throw e.status ? e : new Error('Ainda sem conexão. O que já foi está guardado.'); }) : abrir()).then(volta);
   }
   function dvPut(x){
     return new Promise(function(ok, ruim){
@@ -8999,7 +9008,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   });
   function carregar(){
     return api('GET','/api/sync?desde=0').then(function(r){
-      meuPerfil = r.eu || {}; eu = meuPerfil.id; logado = true;
+      meuPerfil = r.eu || {}; eu = meuPerfil.id; logado = true; dvZerar();
       state = {equipe:[], tags:[], missoes:[], reunioes:[], obras:0, visita:null, semVisita:0, prefs:{}, v3:true, v4:true};
       COLS.forEach(function(c){ state[c] = []; });
       SYNC.versao++; SYNC.pendente=false; SYNC.incompleto=false; SYNC.sujo=false; clearTimeout(SYNC.timer); SYNC.timer=null; SYNC.ultimo = {}; SYNC.equipeJ = null;
@@ -9642,7 +9651,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         { rotulo: L('Ver missões','View missions','Ver misiones','Missiones videre'), fazer: ir('todas') },
         { rotulo: L('Nova missão','New mission','Nueva misión','Nova missio'), fazer: ir('todas', function(){ abrirMissao(false); }) },
         { rotulo: L('Nova reunião','New meeting','Nueva reunión','Novus conventus'), fazer: ir('agenda', function(){ abrirReuniao(null, hoje); }) },
-        { rotulo: L('Abrir no Drive','Open in Drive','Abrir en Drive','In Drive aperire'), fazer: function(){ vista = 'drive'; if (DRV.est && DRV.est.conectado) abrirPastaDrive(id, null); else { DRV.cli = id; DRV.caminho = []; DRV.lista = null; } render(); window.scrollTo(0,0); } },
+        { rotulo: L('Abrir no Drive','Open in Drive','Abrir en Drive','In Drive aperire'), fazer: function(){ dvPasta({cli:id, missao:null}); } },
         { rotulo: L('Editar em Configurações','Edit in Settings','Editar en Configuración','In Optionibus emendare'), fazer: function(){ vista = 'ajustes'; render(); setTimeout(function(){ var c = document.getElementById('tg-n-'+id); if (c){ c.scrollIntoView({ block: 'center' }); c.focus(); } }, 80); } }
       ];
     }

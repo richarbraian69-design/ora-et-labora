@@ -3,7 +3,7 @@
 Esta pasta é a versão de servidor do Ora et Labora. No servidor:
 
 - cada pessoa entra com o próprio nome e uma senha;
-- missões, reuniões, clientes, criativos, anexos e a cidade são os mesmos para todo mundo;
+- missões, reuniões, clientes, anexos e a cidade são os mesmos para todo mundo;
 - a **Minha área** de cada um (missões pessoais, hábitos, revisão semanal, exame do dia e intenções) só aparece para o dono. O servidor nem envia esses dados para os outros;
 - o resumo diário chega no WhatsApp de cada pessoa, no horário que ela escolher.
 
@@ -130,9 +130,17 @@ Depois abra <http://localhost:3000>.
 
 ## Google Drive na versão de servidor
 
-A aba **Drive** mostra os arquivos do Google Drive por cliente: ver, baixar (Docs em PDF, Word, ODT ou texto; Planilhas em PDF, Excel, ODS ou CSV; Apresentações em PDF ou PowerPoint), criar documento ou planilha, enviar arquivo e anexar a uma missão. Os anexos do Drive nas missões também ganham o botão de baixar.
+A aba **Drive** tem três telas:
 
-Uma conta Google só (a do administrador) fica ligada ao servidor. O Ora cria nela a pasta **Ora et Labora**, com uma pasta para cada cliente. Um cliente pode usar uma pasta que já existe: na aba Drive, abra o cliente e clique em **Ligar pasta existente**. Quem não é administrador só enxerga a pasta do Ora e as pastas ligadas aos clientes.
+- **Início:** as missões com arquivos, a busca e uma pasta para cada cliente.
+- **Pasta:** ver fotos e vídeos sem baixar, baixar um, alguns ou tudo (`.zip`), enviar (botão ou arrastando), criar pasta, documento e planilha.
+- **Missão** (botão **Arquivos e entrega**, ou o endereço `/#drive/m/ID`): de um lado o material (links do Drive e anexos da missão), do outro a entrega. O que a pessoa envia ali vai para `[pasta do cliente] / Entregas / [data · missão]` e já entra preenchido no pedido de aprovação.
+
+Link de pasta ou arquivo do Drive clicado numa missão abre aqui dentro. Documento e planilha seguem abrindo no Google. Com ⌘ ou Ctrl, tudo abre no Google.
+
+**Quem vê o quê.** Uma conta Google só (a do administrador) fica ligada ao servidor. O administrador vê tudo. Os outros veem a pasta do Ora, as pastas dos clientes e o que um administrador pôs numa missão da equipe; tirou o link da missão, fecha. Link posto por quem não é administrador não abre nada novo. Para trocar a pasta de um cliente: abra o cliente, "…", **Trocar a pasta deste cliente**.
+
+**Envio.** Vai em pedaços de 8 MB, que o servidor repassa ao Google sem guardar. Se a internet cair, continua de onde parou. Limite de 20 GB por arquivo. O `.zip` tem até 2 GB; acima disso o download vem em partes.
 
 Para ligar:
 
@@ -160,6 +168,6 @@ O JARVIS lê e cuida das missões direto pelo servidor, sem abrir a tela, nas ro
 
 - A chave fica só no `.env` do JARVIS, como `ORA_TOKEN`. No Railway vai apenas a impressão digital dela, na variável `JARVIS_TOKEN_SHA256` (SHA-256 em hex; no Mac: `printf %s "CHAVE" | shasum -a 256`). Sem a variável, as rotas não existem.
 - O JARVIS age em nome do administrador. Para usar outra pessoa, crie `JARVIS_USUARIO` com o nome dela.
-- Ele pode ler missões e reuniões; criar e editar missões e comentar; criar, remarcar e marcar como feita uma reunião da agenda; concluir e reabrir missão (com o mesmo fluxo da tela: aprovação, subtarefas e a próxima repetição); pedir ajustes numa entrega; criar, editar e marcar subtarefas; pôr ou tirar a repetição de missões e reuniões (os mesmos valores da tela). Reunião que se repete: a porta cria a próxima vez como a tela faz ao abrir (mesmo id, não duplica), lista as próximas como "previstas", e remarcar a data de uma vez muda só aquela vez (com `toda_serie` muda a série). Desde 13/12/2026 também faz o resto da tela: apagar missão e reunião (`DELETE /missoes/:id`, `DELETE /reunioes/:id`); levar missão para a Minha área e de volta (`privada`, `area`; `GET /missoes?privadas=1&area=`); hábitos (`GET/POST /habitos`, `PATCH/DELETE /habitos/:id`, `POST /habitos/:id/registro` com `completo`, `minimo` ou `desfazer`); rotina da semana (`GET/PUT /rotina`, o mesmo texto da tela); áreas da vida (`PUT /areas`); revisão da semana (`GET/POST /revisao`); e anexos de missão (`GET /missoes/:id/anexos`, `POST /missoes/:id/anexos` para link, `POST /missoes/:id/anexos/arquivo` para arquivo cru até 50 MB, `DELETE /missoes/:id/anexos/:aid`). Quem decide quando apagar é o JARVIS: só com a palavra-código do Richar ou quando ele pede aquele item.
+- Ele pode ler missões e reuniões; criar e editar missões e comentar; criar, remarcar e marcar como feita uma reunião da agenda; concluir e reabrir missão (com o mesmo fluxo da tela: aprovação, subtarefas e a próxima repetição); pedir ajustes numa entrega; criar, editar e marcar subtarefas; pôr ou tirar a repetição de missões e reuniões (os mesmos valores da tela). Reunião que se repete: a porta cria a próxima vez como a tela faz ao abrir (mesmo id, não duplica), lista as próximas como "previstas", e remarcar a data de uma vez muda só aquela vez (com `toda_serie` muda a série). Desde 13/12/2026 também faz o resto da tela: apagar missão e reunião (`DELETE /missoes/:id`, `DELETE /reunioes/:id`); levar missão para a Minha área e de volta (`privada`, `area`; `GET /missoes?privadas=1&area=`); hábitos (`GET/POST /habitos`, `PATCH/DELETE /habitos/:id`, `POST /habitos/:id/registro` com `completo`, `minimo` ou `desfazer`); rotina da semana (`GET/PUT /rotina`, o mesmo texto da tela); áreas da vida (`PUT /areas`); revisão da semana (`GET/POST /revisao`); e anexos de missão (`GET /missoes/:id/anexos`, `POST /missoes/:id/anexos` para link, `POST /missoes/:id/anexos/arquivo` para arquivo cru até 50 MB, `POST /missoes/:id/anexos/pasta` para uma pasta do Drive pelo caminho, `DELETE /missoes/:id/anexos/:aid`). Quem decide quando apagar é o JARVIS: só com a palavra-código do Richar ou quando ele pede aquele item.
 - Tudo o que ele faz fica no histórico da missão com "(pelo JARVIS)".
 - Para desligar, apague a variável `JARVIS_TOKEN_SHA256`. Para trocar a chave, mude o `ORA_TOKEN` e a impressão digital.

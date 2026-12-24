@@ -343,7 +343,8 @@ app.post('/api/itens', exigir, rota((req, res) => {
     const k = op.col + '|' + op.id, atual = db.itens[k];
     if (atual && atual.privado && atual.dono !== u.id) continue;
     if (op.apagado) {
-      if (atual && !atual.apagado) { db.itens[k] = { col: op.col, id: op.id, dono: atual.dono, privado: atual.privado, apagado: true, dados: null, seq: ++db.seq }; aceitos++; }
+      if (atual && !atual.apagado) { const lib = (db.drive && db.drive.liberados) || {}, drv = op.col === 'missoes' && !atual.privado ? [...drvIdsEm(atual.dados)].filter(i => lib[i]) : [];
+        db.itens[k] = { col: op.col, id: op.id, dono: atual.dono, privado: atual.privado, apagado: true, dados: null, seq: ++db.seq }; if (drv.length) db.itens[k].drv = drv; aceitos++; }
       continue;
     }
     const dados = op.dados;
@@ -1369,7 +1370,7 @@ jarvis.post('/revisao', rota((req, res) => {
 }));
 
 /* Anexos de missão: listar, anexar link, subir arquivo (como o /api/anexos da tela) e tirar */
-function resumoAnexo(a) { const r = { id: a.id, nome: a.nome, tipo: a.tipo || '' }; if (a.tam) r.tam = a.tam; if (a.url) r.url = a.url; if (a.srv || db.anexos[a.id]) r.noServidor = true; return r; }
+function resumoAnexo(a) { const r = { id: a.id, nome: a.nome, tipo: a.tipo || '' }; if (a.tam) r.tam = a.tam; if (a.url) r.url = a.url; if (a.entrega) r.entrega = true; if (a.srv || db.anexos[a.id]) r.noServidor = true; return r; }
 jarvis.get('/missoes/:id/anexos', rota((req, res) => {
   const m = missaoItem(req.params.id, req.u).dados;
   res.json({ id: m.id, titulo: m.titulo, anexos: (m.anexos || []).map(resumoAnexo),
@@ -1528,10 +1529,19 @@ async function drvPastaCliente(tid, u) {
 const DRV_LINK = /https:\/\/(?:drive|docs)\.google\.com\/[^\s"'\\<>)]*?(?:\/folders\/|\/d\/|[?&]id=)([\w-]{10,200})/g;
 function drvIdsEm(x) { return new Set([...JSON.stringify(x || '').replace(/\\+_/g, '_').matchAll(DRV_LINK)].map(m => m[1])); }
 function drvLiberar(antes, agora, u) {
-  if (!u.admin || agora.col !== 'missoes' || agora.privado || !agora.dados) return;
-  const tinha = antes && !antes.privado && !antes.apagado && antes.dados ? drvIdsEm(antes.dados) : new Set();
-  db.drive = db.drive || {}; const lib = db.drive.liberados = db.drive.liberados || {};
-  for (const i of drvIdsEm(agora.dados)) if (!tinha.has(i)) lib[i] = 1;
+  if (agora.col !== 'missoes' || agora.privado || !agora.dados) return;
+  const nasceu = !antes || antes.privado || antes.apagado, tinha = !nasceu && antes.dados ? drvIdsEm(antes.dados) : new Set((antes && antes.apagado && antes.drv) || []);
+  const novos = [...drvIdsEm(agora.dados)].filter(i => !tinha.has(i)); if (!novos.length) return;
+  db.drive = db.drive || {}; const lib = db.drive.liberados = db.drive.liberados || {}, alheios = db.drive.alheios = db.drive.alheios || {};
+  if (u.admin) {
+    // desfazer, duplicar e repetir não são o administrador pondo o link: o que um colaborador tinha colado continua fechado
+    const copia = i => nasceu && ((antes && antes.apagado) || Object.values(db.itens).some(x => x.col === 'missoes' && x.id !== agora.id && !x.privado && x.dados && x.dados.titulo === agora.dados.titulo && drvIdsEm(x.dados).has(i)));
+    for (const i of novos) if (!alheios[i] || !copia(i)) { lib[i] = 1; delete alheios[i]; }
+    return;
+  }
+  const abertos = new Set();
+  for (const k in db.itens) { const x = db.itens[k]; if (x.col === 'missoes' && x.id !== agora.id && !x.apagado && !x.privado) for (const i of drvIdsEm(x.dados)) abertos.add(i); }
+  for (const i of novos) if (!lib[i] || !abertos.has(i)) { delete lib[i]; alheios[i] = 1; }
 }
 /* uma vez só: os links das missões que já existiam e foram criadas por um administrador */
 function drvLiberarAntigos() {
@@ -1629,12 +1639,12 @@ app.post('/api/drive/desconectar', exigir, exigirAdmin, rota(async (req, res) =>
   drvAcesso = { token: '', ate: 0 }; drvSobre = { em: 0, dados: null }; gravar();
   res.json({ ok: true });
 }));
-async function drvFilhos(pasta, maximo) {
+async function drvFilhos(pasta) {
   const q = drvQ(pasta) + ' in parents and trashed = false', r = []; let pg = '';
   do {
     const l = await drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&orderBy=' + encodeURIComponent('folder,modifiedTime desc') + '&pageSize=300&fields=' + encodeURIComponent('nextPageToken,files(' + DRV_CAMPOS + ')') + DRV_LISTA_PARAMS + (pg ? '&pageToken=' + encodeURIComponent(pg) : ''));
     r.push(...(l.files || [])); pg = l.nextPageToken || '';
-  } while (pg && r.length < (maximo || 900));
+  } while (pg && r.length < 3000);
   return r;
 }
 /* lista: ?cliente=<id> (cria a pasta do cliente se faltar), ?pasta=<id> (subpasta) ou nada (a pasta geral do Ora) */
@@ -1648,13 +1658,17 @@ app.get('/api/drive/arquivos', exigir, rota(async (req, res) => {
     drvFilhos(pasta), drvSubir(pasta)
   ]);
   if (info.mimeType !== DRV_PASTA) throw new Erro('Esse link é de um arquivo, não de uma pasta.', 409);
-  res.json({ pasta: { id: info.id, nome: info.name, link: info.webViewLink || '' }, cliente: onde ? onde.cliente : null, solto: !onde || !!onde.solto,
+  res.json({ pasta: { id: info.id, nome: info.name, link: info.webViewLink || '' }, cliente: req.query.cliente && !req.query.pasta ? String(req.query.cliente) : onde ? onde.cliente : null, solto: !onde || !!onde.solto,
     caminho: onde ? onde.caminho : [{ id: info.id, nome: info.name }], arquivos: l.map(drvResumo) });
 }));
-async function drvArquivo(fid) { return drvResumo(await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=' + encodeURIComponent(DRV_CAMPOS) + '&supportsAllDrives=true')); }
+async function drvArquivo(fid, u) {
+  const f = drvResumo(await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=' + encodeURIComponent(DRV_CAMPOS) + '&supportsAllDrives=true'));
+  if (f.id !== fid) await drvDentro(f.id, u); // atalho: vale a permissão do arquivo de destino
+  return f;
+}
 app.get('/api/drive/arquivo/:id', exigir, rota(async (req, res) => {
   const fid = drvIdOk(req.params.id); await drvDentro(fid, req.u);
-  res.json({ arquivo: await drvArquivo(fid) });
+  res.json({ arquivo: await drvArquivo(fid, req.u) });
 }));
 /* busca pelo nome, só dentro das pastas do Ora e dos clientes (para todos, inclusive o administrador) */
 app.get('/api/drive/buscar', exigir, rota(async (req, res) => {
@@ -1664,17 +1678,17 @@ app.get('/api/drive/buscar', exigir, rota(async (req, res) => {
   res.json({ arquivos: r.filter(Boolean).slice(0, 40) });
 }));
 /* miniatura: a imagem que o próprio Drive já gerou (?g=1 = grande) */
-const drvMiniCache = new Map();
+const drvMiniCache = new Map(); let drvMiniPeso = 0;
 app.get('/api/drive/mini/:id', exigir, rota(async (req, res) => {
   const fid = drvIdOk(req.params.id), larg = req.query.g ? 1600 : 480, k = fid + larg; await drvDentro(fid, req.u);
   let c = drvMiniCache.get(k);
   if (!c || Date.now() - c.em > 3600e3) {
-    let m = drvMinis.get(fid); if (!m || Date.now() - m.em > 30 * 60e3) { await drvArquivo(fid); m = drvMinis.get(fid); }
+    let m = drvMinis.get(fid); if (!m || Date.now() - m.em > 30 * 60e3) { await drvArquivo(fid, req.u); m = drvMinis.get(fid); }
     if (!m || !(/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com\//.test(m.link) || (DRV_TESTE && m.link.startsWith(DRV_API)))) throw new Erro('Sem miniatura.', 404);
     const r = await fetch(m.link.replace(/=s\d+(-[\w-]+)?$/, '') + '=s' + larg, { headers: { Authorization: 'Bearer ' + await drvToken() } });
     if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) { drvMinis.delete(fid); throw new Erro('Sem miniatura.', 404); }
     c = { em: Date.now(), tipo: r.headers.get('content-type'), corpo: Buffer.from(await r.arrayBuffer()) };
-    drvMiniCache.set(k, c); while (drvMiniCache.size > 250) drvMiniCache.delete(drvMiniCache.keys().next().value);
+    if (!req.query.g) { drvMiniCache.delete(k); drvMiniCache.set(k, c); drvMiniPeso = 0; for (const v of drvMiniCache.values()) drvMiniPeso += v.corpo.length; while (drvMiniPeso > 24 * 1048576) { const [k0, v0] = drvMiniCache.entries().next().value; drvMiniPeso -= v0.corpo.length; drvMiniCache.delete(k0); } }
   }
   res.set('Content-Type', c.tipo); res.set('Content-Security-Policy', "sandbox; default-src 'none'"); res.set('Cache-Control', 'private, max-age=3600'); res.send(c.corpo);
 }));
@@ -1786,8 +1800,8 @@ app.get('/api/drive/missao/:id', exigir, rota(async (req, res) => {
   const ids = [...new Set([...drvIdsEm([anexos, m.descricao, m.comentarios, subs]), ...finais])].filter(i => i !== (db.drive.entregas || {})[m.id]).slice(0, 80);
   const doDrive = await drvEmParalelo(ids, 6, async fid => {
     const a = nomes.get(fid);
-    try { await drvDentro(fid, req.u); const f = await drvArquivo(fid); if (f.pasta && a && a.nome && a.nome !== 'Link') f.nome = a.nome; return Object.assign(f, { final: finais.has(fid) }); }
-    catch (e) { return { id: fid, nome: a ? a.nome : 'Link do Google Drive', mime: '', fora: true, link: a && a.url || 'https://drive.google.com/open?id=' + fid, final: finais.has(fid) }; }
+    try { await drvDentro(fid, req.u); const f = await drvArquivo(fid, req.u); if (f.pasta && a && a.nome && a.nome !== 'Link') f.nome = a.nome; return Object.assign(f, { final: finais.has(fid) }); }
+    catch (e) { return { id: fid, nome: a ? a.nome : 'Link do Google Drive', mime: '', fora: true, link: a && /^https:\/\//i.test(a.url || '') ? a.url : 'https://drive.google.com/open?id=' + fid, final: finais.has(fid) }; }
   });
   const daqui = anexos.filter(a => a.tipo !== 'drive' && db.anexos[a.id]).map(a => ({ id: a.id, ora: true, nome: a.nome, mime: a.tipo, tam: a.tam || db.anexos[a.id].tam, em: db.anexos[a.id].em, final: !!a.entrega }));
   const todos = doDrive.concat(daqui);
@@ -1801,13 +1815,17 @@ function zipCrc(buf, crc) { const z = require('zlib'); if (z.crc32) return z.crc
 function zipData(iso) { const d = iso ? new Date(iso) : new Date(), a = Math.max(1980, d.getFullYear()); return [(d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ((a - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()]; }
 /* os vídeos já vêm comprimidos: o conteúdo entra como está, em blocos "guardados" do deflate */
 async function* zipar(itens) {
-  const indice = []; let pos = 0;
-  for (const it of itens) {
+  const indice = [], falhas = []; let pos = 0;
+  const fila = itens.slice(); let aviso = false;
+  while (fila.length || (falhas.length && !aviso)) {
+    if (!fila.length) { aviso = true; const txt = Buffer.from('Estes arquivos não entraram no download:\n\n' + falhas.join('\n') + '\n', 'utf8'); fila.push({ nome: 'NÃO BAIXADOS.txt', abrir: async () => [txt] }); }
+    const it = fila.shift(); let corpo;
+    try { corpo = await it.abrir(); } catch (e) { falhas.push('- ' + it.nome + ': ' + (e instanceof Erro ? e.message : 'não consegui abrir')); continue; }
     const nome = Buffer.from(it.nome, 'utf8'), [hora, data] = zipData(it.em), inicio = pos, cab = Buffer.alloc(30);
     cab.writeUInt32LE(0x04034b50, 0); cab.writeUInt16LE(20, 4); cab.writeUInt16LE(0x0808, 6); cab.writeUInt16LE(8, 8); cab.writeUInt16LE(hora, 10); cab.writeUInt16LE(data, 12); cab.writeUInt16LE(nome.length, 26);
     yield Buffer.concat([cab, nome]); pos += 30 + nome.length;
     let crc = 0, cru = 0, comp = 0;
-    for await (const parte of await it.abrir()) {
+    for await (const parte of corpo) {
       const b = Buffer.from(parte); crc = zipCrc(b, crc); cru += b.length;
       for (let o = 0; o < b.length; o += 65535) { const p = b.subarray(o, o + 65535), h = Buffer.alloc(5); h.writeUInt16LE(p.length, 1); h.writeUInt16LE(~p.length & 0xffff, 3); yield h; yield p; comp += 5 + p.length; }
     }
@@ -1826,7 +1844,8 @@ async function* zipar(itens) {
 }
 function zipNome(n) { n = nomeArquivoSeguro(n); return /^\.+$/.test(n) ? '_' : n; }
 app.post('/api/drive/pacote', exigir, rota(async (req, res) => {
-  const b = req.body || {}, ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))].slice(0, 500) : [], itens = [], usados = new Set(); let total = 0;
+  const b = req.body || {}, ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))] : [], itens = [], usados = new Set(); let total = 0;
+  if (ids.length > 1000) throw new Erro('São mais de 1.000 arquivos. Baixe uma pasta de cada vez.');
   const por = (dir, nome, x) => {
     const p = /^(.*?)(\.[^.]{1,8})?$/s.exec(zipNome(nome)); let n = dir + p[1] + (p[2] || ''), k = 2;
     while (usados.has(n.toLowerCase())) n = dir + p[1] + ' (' + (k++) + ')' + (p[2] || '');
@@ -1839,9 +1858,13 @@ app.post('/api/drive/pacote', exigir, rota(async (req, res) => {
     if (f.google && !fmt) return; // formulário, site: não têm arquivo para baixar
     por(dir, fmt ? f.nome + '.' + fmt : f.nome, { id: f.id, em: f.em, tam: f.tam, abrir: async () => require('stream').Readable.fromWeb((await drv('/drive/v3/files/' + encodeURIComponent(f.id) + (fmt ? '/export?mimeType=' + encodeURIComponent(DRV_FORMATOS[fmt][0]) : '?alt=media&supportsAllDrives=true'), { cru: true })).body) });
   };
-  for (const i of ids) {
-    if (/^a[\w-]+$/.test(i) && db.anexos[i]) { const a = db.anexos[i], arq = path.join(ANEXOS, i); if (fs.existsSync(arq)) por('', a.nome, { em: a.em, tam: a.tam, abrir: async () => fs.createReadStream(arq) }); continue; }
-    const fid = drvIdOk(i); await drvDentro(fid, req.u); await doDrive(await drvArquivo(fid), '', 0);
+  const achados = await drvEmParalelo(ids, 8, async i => {
+    if (/^a[\w-]+$/.test(i) && db.anexos[i]) return { ora: i };
+    const fid = drvIdOk(i); await drvDentro(fid, req.u); return drvArquivo(fid, req.u);
+  });
+  for (const f of achados) {
+    if (f.ora) { const a = db.anexos[f.ora], arq = path.join(ANEXOS, f.ora); if (fs.existsSync(arq)) por('', a.nome, { em: a.em, tam: a.tam, abrir: async () => fs.createReadStream(arq) }); continue; }
+    await doDrive(f, '', 0);
   }
   if (!itens.length) throw new Erro('Não há nada para baixar aí.');
   for (const [k, v] of drvPacotes) if (Date.now() - v.em > 10 * 60e3) drvPacotes.delete(k);
