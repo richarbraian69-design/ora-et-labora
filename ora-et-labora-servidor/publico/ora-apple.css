@@ -1371,3 +1371,5 @@ html body .fim-lista .fim-mais{padding:8px 16px;color:var(--tx2)}
 html body .nota-vinc{flex:none}
 @media (max-width:860px){html body #app .linha.reuniao .r-acoes:has(a.btn) .btn-ata{display:none}html body #app .linha.reuniao .btn-ata{min-height:34px;margin:-4px 0;font-size:15px}}
 html body .exame-lista li b{font-weight:400}
+html body .rh-mais{display:block;width:100%;min-height:44px;padding:0 16px;border:0;border-top:.5px solid var(--separador);background:transparent;color:var(--ac-tx);font:inherit;font-size:var(--fs-base);text-align:left;cursor:pointer}
+html body .rh-mais:hover{background:var(--sup)}

@@ -5317,7 +5317,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     return h;
   }
   /* ---------- Histórico de reuniões: por data ou por cliente ---------- */
-  var rhModo = lsGet('ora-rh-modo')==='cliente' ? 'cliente' : 'data', rhAberta = null, rhBusca = '';
+  var rhModo = lsGet('ora-rh-modo')==='cliente' ? 'cliente' : 'data', rhAberta = null, rhBusca = '', rhMax = 30, rhTudo = {};   /* por data: as 30 mais recentes; por cliente: 5 de cada; o resto quando pedido */
   function reunioesPassadas(){
     var ag = new Date(), hm = pad(ag.getHours())+':'+pad(ag.getMinutes());
     return reunioesFiltradas().filter(function(r){ return r.ata || r.feita || r.data < hoje || (r.data===hoje && (r.inicio||'') <= hm); })
@@ -5354,20 +5354,27 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     document.getElementById('rh-ia').innerHTML = htmlFaltaIa(iaEstado);
     if (SERVIDOR && !iaEstado) carregarIa().then(function(){ if (vista==='reunioes') document.getElementById('rh-ia').innerHTML = htmlFaltaIa(iaEstado); });
     var q = norm(rhBusca), l = reunioesPassadas().filter(function(r){ return !q || norm(textoReuniao(r)).indexOf(q)>=0; }), grupos = [], porChave = {};
-    var por = function(k, titulo, r){ if (!porChave[k]){ porChave[k] = {t:titulo, l:[]}; grupos.push(porChave[k]); } porChave[k].l.push(r); };
+    var por = function(k, titulo, r){ if (!porChave[k]){ porChave[k] = {k:k, t:titulo, l:[]}; grupos.push(porChave[k]); } porChave[k].l.push(r); };
     l.forEach(function(r){
       if (rhModo==='data'){ var d = paraData(r.data); por(r.data.slice(0,7), nomeMes(d.getMonth())+' <small>'+d.getFullYear()+'</small>', r); }
       else if ((r.tags||[]).length) r.tags.forEach(function(t){ var x = tagPorId(t); por('t'+t, x ? pilula(x) : '?', r); });
       else por('sem', L('Sem cliente','No client','Sin cliente','Sine cliente'), r);
     });
     if (rhModo==='cliente') grupos.sort(function(a,b){ return a.t===L('Sem cliente','No client','Sin cliente','Sine cliente') ? 1 : b.t===L('Sem cliente','No client','Sin cliente','Sine cliente') ? -1 : b.l.length-a.l.length; });
+    var cabe = rhMax, iAb = l.map(function(r){ return r.id; }).indexOf(rhAberta); if (rhModo==='data') cabe = Math.max(cabe, iAb+1);
+    var resto = rhModo==='data' ? Math.max(0, l.length-cabe) : 0;
     document.getElementById('rh-lista').innerHTML = grupos.length ? grupos.map(function(g){
-      return '<div class="reu-grupo"><h4 class="reu-grupo-tit">'+g.t+'<small>'+plural(g.l.length,'reunião','reuniões')+'</small></h4><div class="painel">'+g.l.map(itemHistorico).join('')+'</div></div>';
-    }).join('') : '<div class="painel"><p class="vazio">'+(q ? L('Nenhuma reunião encontrada.','No meetings found.','Ninguna reunión encontrada.','Nullus.') : L('Nenhuma reunião feita ainda. As reuniões da agenda aparecem aqui depois do horário, com a ata quando forem gravadas.','No meetings yet. Calendar meetings show up here after they happen, with minutes when recorded.','Todavía no hay reuniones. Aparecen aquí después del horario, con el acta si se graban.','Nullus adhuc.'))+'</p></div>';
+      var ver = g.l;
+      if (rhModo==='data'){ ver = g.l.slice(0, Math.max(0, cabe)); cabe -= g.l.length; if (!ver.length) return ''; }
+      else if (!rhTudo[g.k]) ver = g.l.filter(function(r, i){ return i<5 || r.id===rhAberta; });
+      return '<div class="reu-grupo"><h4 class="reu-grupo-tit">'+g.t+'<small>'+plural(g.l.length,'reunião','reuniões')+'</small></h4><div class="painel">'+ver.map(itemHistorico).join('')+(rhModo==='cliente' && ver.length<g.l.length ? '<button class="rh-mais" type="button" data-rh-tudo="'+esc(g.k)+'">'+L('Mostrar todas','Show all','Mostrar todas','Omnes')+'</button>' : '')+'</div></div>';
+    }).join('')+(resto ? '<div class="ver-feitas-barra" data-sem-tr><button class="ver-feitas" type="button" data-rh-mais>'+L('Ver mais antigas','Show older','Ver más antiguas','Priora videre')+' <span class="n">'+resto+'</span></button></div>' : '') : '<div class="painel"><p class="vazio">'+(q ? L('Nenhuma reunião encontrada.','No meetings found.','Ninguna reunión encontrada.','Nullus.') : L('Nenhuma reunião feita ainda. As reuniões da agenda aparecem aqui depois do horário, com a ata quando forem gravadas.','No meetings yet. Calendar meetings show up here after they happen, with minutes when recorded.','Todavía no hay reuniones. Aparecen aquí después del horario, con el acta si se graban.','Nullus adhuc.'))+'</p></div>';
   }
   document.getElementById('rh-seg').addEventListener('click', function(e){ var b = e.target.closest('[data-rh]'); if (!b) return; rhModo = b.getAttribute('data-rh'); lsSet('ora-rh-modo', rhModo); renderReunioes(); });
   document.getElementById('rh-busca').addEventListener('input', function(e){ rhBusca = e.target.value; renderReunioes(); });
   document.getElementById('vista-reunioes').addEventListener('click', function(e){
+    if (e.target.closest('[data-rh-mais]')){ rhMax += 60; renderReunioes(); return; }
+    var rt = e.target.closest('[data-rh-tudo]'); if (rt){ rhTudo[rt.getAttribute('data-rh-tudo')] = 1; renderReunioes(); return; }
     var b = e.target.closest('[data-rh-abrir]'); if (b){ var id = b.getAttribute('data-rh-abrir'); rhAberta = rhAberta===id ? null : id; renderReunioes(); return; }
     var er = e.target.closest('[data-editar-reuniao]'); if (er) abrirReuniao(er.getAttribute('data-editar-reuniao'));
   });
