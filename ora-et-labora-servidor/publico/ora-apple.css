@@ -857,6 +857,13 @@ html body .dv-lista{display:grid;overflow:hidden}
 .dv-bx{flex:none;width:44px;height:44px;margin-right:6px}
 html body .dv-bx{color:var(--ac-tx)}
 .dv-bx svg{width:20px;height:20px}
+/* copiar link e baixar, lado a lado */
+.dv-lk{margin-right:-4px}
+/* pasta: a seta continua por último */
+.dv-lista .dv-arq:has(.dv-seta) .dv-lk{position:absolute;right:38px;margin:0}
+.dv-lista .dv-arq:has(.dv-lk):has(.dv-seta) .dv-txt{margin-right:44px}
+.dv-lk.ok svg{width:16px;height:16px}
+html body .dv-lk.ok{color:var(--ok)}
 .dv-capa{position:relative;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:var(--r-sm);background:var(--sup);overflow:hidden}
 .dv-capa.pasta{background:transparent}
 .dv-ico{flex:none;width:22px;height:26px}
@@ -874,15 +881,17 @@ html body .dv-bx{color:var(--ac-tx)}
 
 /* grade, para fotos e vídeos */
 #dv-corpo > .dv-grade,#dv-corpo .dv-sec > .dv-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:20px 14px}
-.dv-grade .dv-arq{display:block}
-.dv-grade .dv-abre{display:grid;gap:8px;width:100%;min-height:0;padding:0;border-radius:var(--r-md)}
+.dv-grade .dv-arq{display:flex}
+.dv-grade .dv-abre{display:grid;grid-template-rows:auto 1fr;align-items:stretch;gap:8px;width:100%;min-height:0;padding:0;border-radius:var(--r-md)}
 .dv-grade .dv-abre:focus-visible{outline-offset:3px!important}
 .dv-grade .dv-capa{width:100%;height:auto;aspect-ratio:1;border-radius:var(--r-md)}
 .dv-grade .dv-capa > .dv-ico{width:44px;height:52px}
 .dv-grade .dv-dur{right:8px;bottom:8px;padding:1px 6px;font-size:12px}
-.dv-grade .dv-txt{padding:0 40px 0 2px}
+.dv-grade .dv-txt{grid-template-rows:1fr auto;padding:0 2px}
+.dv-grade .dv-txt small{display:flex;align-items:center;min-height:44px;padding-right:82px}
 .dv-grade .dv-txt b{font-size:var(--fs-md);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal;overflow-wrap:anywhere}
-.dv-grade .dv-bx{position:absolute;right:-6px;bottom:0;margin:0}
+.dv-grade .dv-bx{position:absolute;right:-8px;bottom:0;margin:0}
+.dv-grade .dv-lk{right:34px}
 .dv-grade .dv-abre:hover .dv-capa{filter:brightness(.94)}
 
 /* escolher vários */

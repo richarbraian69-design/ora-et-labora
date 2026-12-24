@@ -6372,7 +6372,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     mid:null, mat:null, erro:'', fora:'', carregando:false, sel:null, todas:false, busca:'', achados:null, envios:[], enviando:null, itens:[]};
   var DRV_FMT = {pdf:'PDF', docx:'Word (.docx)', odt:'OpenDocument (.odt)', txt:'Texto (.txt)', md:'Markdown (.md)', xlsx:'Excel (.xlsx)', ods:'OpenDocument (.ods)', csv:'CSV (primeira aba)', pptx:'PowerPoint (.pptx)', png:'Imagem PNG', jpg:'Imagem JPG', svg:'SVG', original:'Arquivo original'};
   var DRV_RETORNOS = {ok:'Google Drive conectado.', recusado:'A conexão com o Google foi cancelada.', expirou:'O pedido de conexão expirou. Tente de novo.', semtoken:'O Google não liberou o acesso contínuo. Tente conectar de novo.', escopo:'É preciso marcar a permissão de acesso ao Drive na tela do Google.'};
-  var DV_VOLTA = svgIcone('<path d="M12.5 4.5L7 10l5.5 5.5"/>',1.8), DV_ENVIAR = svgIcone('<path d="M10 13V4M6 8l4-4 4 4M4 16.5h12"/>',1.7), DV_LUPA = svgIcone('<circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/>',1.7), DV_X = svgIcone('<path d="M5 5l10 10M15 5L5 15"/>',1.7);
+  var DV_VOLTA = svgIcone('<path d="M12.5 4.5L7 10l5.5 5.5"/>',1.8), DV_ENVIAR = svgIcone('<path d="M10 13V4M6 8l4-4 4 4M4 16.5h12"/>',1.7), DV_LUPA = svgIcone('<circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4 4"/>',1.7), DV_LINK = svgIcone('<path d="M8.4 11.6a3.3 3.3 0 0 0 4.7 0l2.8-2.8a3.3 3.3 0 0 0-4.7-4.7l-.9.9M11.6 8.4a3.3 3.3 0 0 0-4.7 0l-2.8 2.8a3.3 3.3 0 0 0 4.7 4.7l.9-.9"/>',1.7), DV_X = svgIcone('<path d="M5 5l10 10M15 5L5 15"/>',1.7);
   function formatosDrive(mime){ mime = mime||''; return /folder/.test(mime) ? [] : /document/.test(mime) && !/officedocument/.test(mime) ? ['pdf','docx','odt','txt'] : /spreadsheet/.test(mime) && !/officedocument/.test(mime) ? ['pdf','xlsx','ods','csv'] : /presentation/.test(mime) && !/officedocument/.test(mime) ? ['pdf','pptx'] : /drawing/.test(mime) && !/officedocument/.test(mime) ? ['pdf','png','jpg'] : ['original']; }
   function corDrive(mime){ mime = mime||''; return /spreadsheet|excel|csv/.test(mime) ? '#0F9D58' : /presentation|powerpoint/.test(mime) ? '#E08600' : /document|word|text\//.test(mime) ? '#4285F4' : /pdf/.test(mime) ? '#EA4335' : /image/.test(mime) ? '#AF52DE' : /video|audio/.test(mime) ? '#6155F5' : '#8E8E93'; }
   function icoDrive(mime, cor){
@@ -6392,7 +6392,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function dvMini(f){ return f.pasta || f.fora ? '' : f.ora ? (/^image\/(png|jpe?g|gif|webp|avif)/.test(f.mime) ? dvUrl(f,'ver') : '') : f.mini ? dvUrl(f,'mini') : ''; }
   function dvVideo(f){ return /^video\//.test(f.mime||''); }
   function dvLinkOra(q){ return location.origin+'/#drive/'+q; }
-  function dvLinkDe(f){ return dvLinkOra((f.pasta ? 'p/' : 'a/')+f.id); }
+  function dvLinkDe(f){ return f.ora ? location.origin+dvUrl(f,'ver') : dvLinkOra((f.pasta ? 'p/' : 'a/')+f.id); }
+  function dvLinkGoogle(f){ return f.link || 'https://drive.google.com/'+(f.pasta ? 'drive/folders/'+f.id : 'file/d/'+f.id+'/view'); }
   function dvHash(h){ var q = h ? '#drive'+(h==='/' ? '' : '/'+h) : ''; if (app.hidden || location.hash===q || (!q && !/^#drive/.test(location.hash))) return; try { history.replaceState(null, '', location.pathname+location.search+q); } catch(e){} }
   function dvPuxar(url, nome){ var a = document.createElement('a'); a.href = url; a.download = nome||''; document.body.appendChild(a); a.click(); a.remove(); }
   function dvBaixar(f, fmt){ dvPuxar(dvUrl(f,'baixar')+(fmt && !f.ora ? '?fmt='+fmt : ''), f.nome); avisar('Baixando “'+f.nome+'”.'); }
@@ -6486,7 +6487,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var i = DRV.itens.push(f)-1, s = DRV.sel, on = s && s[f.id], nome = esc(f.nome);
     if (f.fora) return '<div class="dv-arq"><a class="dv-abre" href="'+esc(f.link)+'" target="_blank" rel="noopener" data-dv-fora>'+dvCapa(f)+'<span class="dv-txt"><b>'+nome+'</b><small>Abre no Google Drive</small></span></a></div>';
     return '<div class="dv-arq'+(on?' on':'')+'" data-dv-i="'+i+'"><button class="dv-abre" type="button" data-dv-ver="'+i+'"'+(s ? ' aria-pressed="'+!!on+'"' : '')+' title="'+nome+'">'+(s ? '<span class="dv-ck" aria-hidden="true">'+CHECK+'</span>' : '')+dvCapa(f)+'<span class="dv-txt"><b>'+nome+'</b><small>'+esc(dvSub(f))+'</small></span>'+(f.pasta && !s ? '<span class="dv-seta" aria-hidden="true">'+svgIcone('<path d="M8 5l5 5-5 5"/>',1.8)+'</span>' : '')+'</button>'+
-      (s ? '' : tirar ? '<button class="icone-btn dv-bx" type="button" data-dv-tirar="'+i+'" aria-label="Tirar '+nome+' da entrega" title="Tirar da entrega">'+DV_X+'</button>' : f.pasta ? '' : '<button class="icone-btn dv-bx" type="button" data-dv-baixar="'+i+'" aria-label="Baixar '+nome+'" title="Baixar">'+I_BAIXAR+'</button>')+'</div>';
+      (s ? '' : '<button class="icone-btn dv-bx dv-lk" type="button" data-dv-link-de="'+i+'" aria-label="Copiar link de '+nome+'" title="Copiar link">'+DV_LINK+'</button>')+(s ? '' : tirar ? '<button class="icone-btn dv-bx" type="button" data-dv-tirar="'+i+'" aria-label="Tirar '+nome+' da entrega" title="Tirar da entrega">'+DV_X+'</button>' : f.pasta ? '' : '<button class="icone-btn dv-bx" type="button" data-dv-baixar="'+i+'" aria-label="Baixar '+nome+'" title="Baixar">'+I_BAIXAR+'</button>')+'</div>';
   }
   function dvModo(l){ var m = lsGet('ora-dv-modo'); if (m==='lista' || m==='grade') return m; var a = l.filter(function(f){ return !f.pasta; }); return a.length>2 && a.filter(function(f){ return /^(image|video)\//.test(f.mime||''); }).length>a.length/2 ? 'grade' : 'lista'; }
   function dvLista(l, tirar){
@@ -6586,13 +6587,15 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     Mov.menu(bt, cx, {aoEscolher:function(it, i){ dvForcar(); so[i].f(); }}).abrir();
   }
   function dvCopiar(t, msg){ (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function(){ avisar(msg||'Link copiado.'); }).catch(function(){ Mov.janela({titulo:'Copie o link', valor:t, ok:'Pronto', cancelar:null, maximo:600}); }); }
+  /* o botão vira ✓ por um instante: confirma ali mesmo, onde a pessoa tocou */
+  function dvCopiarDe(f, b){ dvCopiar(dvLinkDe(f), 'Link copiado. Ele abre direto no Ora.'); b.innerHTML = CHECK; b.classList.add('ok'); setTimeout(function(){ b.innerHTML = DV_LINK; b.classList.remove('ok'); }, 1600); }
   function dvOpcoes(f){
     var o = []; if (f.fora) return o;
     o.push({r:f.pasta ? 'Abrir' : 'Ver', f:function(){ f.pasta ? dvPasta({id:f.id, nome:f.nome}) : dvOlhar(f); }});
     if (f.pasta) o.push({r:'Baixar tudo', f:function(){ dvBaixarVarios([f.id], f.nome); }});
     else if (f.ora || !f.google) o.push({r:'Baixar', f:function(){ dvBaixar(f); }});
     else formatosDrive(f.mime).forEach(function(x){ o.push({r:'Baixar em '+DRV_FMT[x], f:function(){ dvBaixar(f, x); }}); });
-    if (!f.ora){ o.push({r:'Copiar link do Ora', f:function(){ dvCopiar(dvLinkDe(f), 'Link copiado. Ele abre direto aqui no Ora.'); }}, {r:'Pôr numa missão…', f:function(){ dvVincular(f); }}); if (f.link) o.push({r:f.google ? 'Editar no Google' : 'Abrir no Google Drive', f:function(){ window.open(f.link,'_blank','noopener'); }}); }
+    if (!f.ora){ o.push({r:'Copiar link do Ora', f:function(){ dvCopiar(dvLinkDe(f), 'Link copiado. Ele abre direto no Ora.'); }}, {r:'Copiar link do Google Drive', f:function(){ dvCopiar(dvLinkGoogle(f), 'Link do Google Drive copiado. Abre para quem tem acesso ao arquivo.'); }}, {r:'Pôr numa missão…', f:function(){ dvVincular(f); }}); if (f.link) o.push({r:f.google ? 'Editar no Google' : 'Abrir no Google Drive', f:function(){ window.open(f.link,'_blank','noopener'); }}); }
     return o;
   }
   function dvMais(bt){
@@ -6603,7 +6606,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var guardar = function(k, v){ return function(){ lsSet(k, v); dvForcar(); }; };
     dvMenu(bt, [l.some(function(f){ return !f.pasta; }) ? {r:'Selecionar arquivos', f:function(){ DRV.sel = {}; dvForcar(); }} : null, {r:'Nova pasta', f:novo('pasta','Nova pasta')}, {r:'Novo documento', f:novo('documento','Novo documento')}, {r:'Nova planilha', f:novo('planilha','Nova planilha')}].filter(Boolean).concat(
       [null, {r:'Ver em lista', v:modo==='lista', f:guardar('ora-dv-modo','lista')}, {r:'Ver em grade', v:modo==='grade', f:guardar('ora-dv-modo','grade')}, {r:nome ? 'Ordenar por data' : 'Ordenar por nome', f:guardar('ora-dv-ordem', nome ? 'data' : 'nome')}, null],
-      DRV.info ? [{r:'Copiar link do Ora', f:function(){ dvCopiar(dvLinkOra('p/'+DRV.info.id), 'Link copiado. Ele abre esta pasta direto no Ora.'); }}] : [], DRV.info && DRV.info.link ? [{r:'Abrir no Google Drive', f:function(){ window.open(DRV.info.link,'_blank','noopener'); }}] : [],
+      DRV.info ? [{r:'Copiar link do Ora', f:function(){ dvCopiar(dvLinkOra('p/'+DRV.info.id), 'Link copiado. Ele abre esta pasta direto no Ora.'); }}] : [], DRV.info && DRV.info.link ? [{r:'Copiar link do Google Drive', f:function(){ dvCopiar(DRV.info.link, 'Link do Google Drive copiado. Abre para quem tem acesso à pasta.'); }}, {r:'Abrir no Google Drive', f:function(){ window.open(DRV.info.link,'_blank','noopener'); }}] : [],
       e.admin && DRV.cli && !DRV.caminho.length ? [{r:'Trocar a pasta deste cliente…', f:dvLigarUma}] : []));
   }
   function dvNovo(tipo, tit){
@@ -6669,7 +6672,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var l = (lista || DRV.itens).filter(function(x){ return !x.pasta && !x.fora; }), i = Math.max(0, l.findIndex(function(x){ return x.id===f.id; })); if (!l.length) l = [f];
     var velho = document.querySelector('dialog.dv-olhar'); if (velho) velho.close();
     var d = document.createElement('dialog'); d.className = 'dv-olhar'; d.setAttribute('aria-label','Ver arquivo');
-    d.innerHTML = '<header><button class="icone-btn" type="button" data-fechar aria-label="Fechar" title="Fechar">'+DV_X+'</button><div class="dv-ol-t"><b></b><small></small></div><button class="btn btn-escuro" type="button" data-baixar>'+I_BAIXAR+'<span>Baixar</span></button></header><div class="dv-ol-c"></div><button class="icone-btn dv-ol-s ant" type="button" data-anda="-1" aria-label="Anterior">'+DV_VOLTA+'</button><button class="icone-btn dv-ol-s seg" type="button" data-anda="1" aria-label="Próximo">'+DV_VOLTA+'</button>';
+    d.innerHTML = '<header><button class="icone-btn" type="button" data-fechar aria-label="Fechar" title="Fechar">'+DV_X+'</button><div class="dv-ol-t"><b></b><small></small></div><button class="icone-btn" type="button" data-link aria-label="Copiar link" title="Copiar link">'+DV_LINK+'</button><button class="btn btn-escuro" type="button" data-baixar>'+I_BAIXAR+'<span>Baixar</span></button></header><div class="dv-ol-c"></div><button class="icone-btn dv-ol-s ant" type="button" data-anda="-1" aria-label="Anterior">'+DV_VOLTA+'</button><button class="icone-btn dv-ol-s seg" type="button" data-anda="1" aria-label="Próximo">'+DV_VOLTA+'</button>';
     var c = d.querySelector('.dv-ol-c'), sem = function(t){ c.innerHTML = '<div class="dv-ol-sem">'+icoDrive(l[i].mime)+'<p>'+t+'</p>'+(l[i].link ? '<a data-dv-fora href="'+esc(l[i].link)+'" target="_blank" rel="noopener">Abrir no Google Drive</a>' : '')+'</div>'; };
     function mostra(){
       var x = l[i], m = x.mime||'', img = /^image\//.test(m), leve = /^image\/(png|jpe?g|gif|webp|avif)/.test(m);
@@ -6685,7 +6688,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     function anda(n){ if (l[i+n]){ i += n; mostra(); } }
     d.addEventListener('click', function(e){ e.stopPropagation(); var b = e.target.closest('button');
       if (!b){ if (e.target===d || e.target===c) d.close(); return; }
-      if (b.hasAttribute('data-fechar')) d.close(); else if (b.hasAttribute('data-anda')) anda(+b.getAttribute('data-anda')); else if (b.hasAttribute('data-baixar')) dvBaixar(l[i]); });
+      if (b.hasAttribute('data-fechar')) d.close(); else if (b.hasAttribute('data-anda')) anda(+b.getAttribute('data-anda')); else if (b.hasAttribute('data-link')) dvCopiarDe(l[i], b); else if (b.hasAttribute('data-baixar')) dvBaixar(l[i]); });
     d.addEventListener('keydown', function(e){ e.stopPropagation(); if (/^(VIDEO|AUDIO)$/.test(e.target.tagName)) return; if (e.key==='ArrowRight') anda(1); else if (e.key==='ArrowLeft') anda(-1); });
     ['pointerdown','mousedown'].forEach(function(t){ d.addEventListener(t, function(e){ e.stopPropagation(); }); });
     d.addEventListener('close', function(){ c.innerHTML = ''; d.remove(); });
@@ -6771,6 +6774,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       if ((b = t.closest('[data-dv-ver]'))){ var f = item(b, 'data-dv-ver'); if (!f) return;
         if (DRV.sel){ if (DRV.sel[f.id]) delete DRV.sel[f.id]; else DRV.sel[f.id] = 1; renderDrive(); var volta = corpo.querySelector('[data-dv-ver="'+DRV.itens.findIndex(function(x){ return x.id===f.id; })+'"]'); if (volta) volta.focus({preventScroll:true}); return; }
         if (f.pasta) dvPasta({id:f.id, nome:f.nome, cli:DRV.cli, missao:DRV.tela==='missao' ? DRV.mid : DRV.tela==='pasta' ? DRV.deMissao : null}); else dvOlhar(f); return; }
+      if ((b = t.closest('[data-dv-link-de]'))) return dvCopiarDe(item(b, 'data-dv-link-de'), b);
       if ((b = t.closest('[data-dv-baixar]'))){ var g = item(b, 'data-dv-baixar'); if (g.google) dvMenu(b, formatosDrive(g.mime).map(function(x){ return {r:DRV_FMT[x], f:function(){ dvBaixar(g, x); }}; })); else dvBaixar(g); return; }
       if ((b = t.closest('[data-dv-tirar]'))){ var q = item(b, 'data-dv-tirar'), m = achar(DRV.mid); if (!m) return;
         var antes = JSON.stringify([m.anexos||[], m.aprov||null]), ent = DRV.mat.entrega.slice(); m.anexos = (m.anexos||[]).filter(function(a){ return a.id!==(q.ora ? q.id : 'g'+q.id); }); if (m.aprov && m.aprov.links) m.aprov.links = m.aprov.links.filter(function(u){ return u.indexOf(q.id)<0; });
