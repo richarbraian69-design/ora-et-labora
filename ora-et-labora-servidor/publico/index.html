@@ -2479,7 +2479,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       <details class="f-mais" id="r-mais">
         <summary>Mais opções</summary>
         <div class="ficha-grupo"><label><span>Repetir</span><select class="campo" id="r-rec"></select></label></div>
-        <div class="ficha-texto"><span>Cliente</span><div id="r-tags"></div></div>
+        <div class="ficha-texto"><div id="r-tags"></div></div>
         <label class="ficha-texto">Local ou link<input class="campo" id="r-local" maxlength="300" placeholder="Ex.: https://meet.google.com/... ou escritório"></label>
         <label class="ficha-texto">Descrição<textarea class="campo" id="r-desc" placeholder="O que será decidido nesta reunião."></textarea></label>
       </details>
@@ -5073,13 +5073,14 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     avisar(L('Anotado.','Noted.','Anotado.','Notatum.'), antes);
   });
   function linhaReuniao(r){
+    var agora = new Date(), passou = r.data<hoje || (r.data===hoje && (r.fim||'24:00') < pad(agora.getHours())+':'+pad(agora.getMinutes()));   /* terminou: não há mais em que entrar */
     var lig = ehLink(r.local||''), rot = L('Reunião feita','Meeting done','Reunión hecha','Conventus habitus')+': '+esc(r.titulo);
     return '<article class="linha reuniao'+(r.feita?' feita':'')+'" data-reuniao="'+r.id+'"><button class="circ chk-r'+(r.feita?' feita':'')+'" type="button" data-reuniao-feita="'+r.id+'" aria-pressed="'+!!r.feita+'" title="'+(r.feita ? L('Reunião feita. Clique para desmarcar','Meeting done. Click to undo','Reunión hecha. Haz clic para desmarcar','Conventus habitus. Preme ut revoces') : L('Marcar reunião como feita','Mark meeting as done','Marcar reunión como hecha','Conventum habitum notare'))+'" aria-label="'+rot+'">'+CHECK+'</button>'+
       '<span class="hora">'+esc(r.inicio)+(r.fim ? '<small>'+esc(r.fim)+'</small>' : '')+'</span>'+
       '<div class="r-cnt"><h4 class="r-titulo" data-editar-reuniao="'+r.id+'" role="button" tabindex="0" title="'+esc(L('Abrir a reunião','Open the meeting','Abrir la reunión','Conventum aperire'))+'">'+esc(r.titulo)+'</h4>'+
         '<div class="reu-meta">'+pilulas(r.tags)+(r.recorrencia ? '<span class="reu-rep" title="'+L('Reunião recorrente','Recurring meeting','Reunión recurrente','Conventus iteratus')+'">'+I_REPETE+esc(nomeRec(r.recorrencia))+'</span>' : '')+(r.pessoas.length>1 || r.pessoas[0]!==eu ? '<span class="avs">'+r.pessoas.map(av).join('')+'</span>' : '')+(r.local && !lig ? '<span>'+esc(r.local)+'</span>' : '')+'</div>'+
         (r.descricao ? '<p class="r-desc">'+esc(r.descricao)+'</p>' : '')+htmlNotasReuniao(r)+'</div>'+
-      '<div class="r-acoes">'+(lig && !r.feita ? '<a class="btn btn-claro btn-p" href="'+esc(r.local)+'" target="_blank" rel="noopener" title="'+tr('Entrar na chamada')+'">'+L('Entrar','Join','Entrar','Intrare')+'</a>' : '')+botoesGravacao(r)+'</div></article>';
+      '<div class="r-acoes">'+(lig && !r.feita && !passou ? '<a class="btn btn-claro btn-p" href="'+esc(r.local)+'" target="_blank" rel="noopener" title="'+tr('Entrar na chamada')+'">'+L('Entrar','Join','Entrar','Intrare')+'</a>' : '')+botoesGravacao(r)+'</div></article>';
   }
   /* ---------- Reuniões gravadas: grava a aba da reunião + o microfone, transcreve no Groq e o Claude separa as demandas ---------- */
   var I_REC = svgIcone('<circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',1.6);

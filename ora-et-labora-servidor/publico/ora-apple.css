@@ -1363,7 +1363,11 @@ html body #pes-areas,html body #pes-areas > *{min-width:0!important;max-width:10
 html body .massa .massa-pop{background:var(--painel)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 @media (max-width:860px){html body .app.selecionando .barra-inf{display:none!important}}
 /* listas só para ler, dentro das folhas: linhas num cartão, sem cara de botão */
-html body .fim-lista{gap:0;border-radius:var(--r-lg);background:var(--folha-campo);overflow:hidden}
-html body .fim-lista li{position:relative;padding:10px 16px;border-radius:0;background:transparent}
-.fim-lista li + li::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--separador)}
+html body :is(.fim-lista,.exame-lista){gap:0;border-radius:var(--r-lg);background:var(--folha-campo);overflow:hidden}
+html body :is(.fim-lista,.exame-lista) li{position:relative;padding:10px 16px;border-radius:0;background:transparent}
+:is(.fim-lista,.exame-lista) li + li::before{content:"";position:absolute;top:0;left:16px;right:0;height:.5px;background:var(--separador)}
 html body .fim-lista .fim-mais{padding:8px 16px;color:var(--tx2)}
+.linha.reuniao > .hora{white-space:nowrap}
+html body .nota-vinc{flex:none}
+@media (max-width:860px){html body #app .linha.reuniao .r-acoes:has(a.btn) .btn-ata{display:none}html body #app .linha.reuniao .btn-ata{min-height:34px;margin:-4px 0;font-size:15px}}
+html body .exame-lista li b{font-weight:400}
