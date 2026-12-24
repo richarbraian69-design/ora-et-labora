@@ -1786,7 +1786,7 @@ app.get('/api/drive/missao/:id', exigir, rota(async (req, res) => {
   const ids = [...new Set([...drvIdsEm([anexos, m.descricao, m.comentarios, subs]), ...finais])].filter(i => i !== (db.drive.entregas || {})[m.id]).slice(0, 80);
   const doDrive = await drvEmParalelo(ids, 6, async fid => {
     const a = nomes.get(fid);
-    try { await drvDentro(fid, req.u); const f = await drvArquivo(fid); return Object.assign(f, { final: finais.has(fid) }); }
+    try { await drvDentro(fid, req.u); const f = await drvArquivo(fid); if (f.pasta && a && a.nome && a.nome !== 'Link') f.nome = a.nome; return Object.assign(f, { final: finais.has(fid) }); }
     catch (e) { return { id: fid, nome: a ? a.nome : 'Link do Google Drive', mime: '', fora: true, link: a && a.url || 'https://drive.google.com/open?id=' + fid, final: finais.has(fid) }; }
   });
   const daqui = anexos.filter(a => a.tipo !== 'drive' && db.anexos[a.id]).map(a => ({ id: a.id, ora: true, nome: a.nome, mime: a.tipo, tam: a.tam || db.anexos[a.id].tam, em: db.anexos[a.id].em, final: !!a.entrega }));
@@ -1795,7 +1795,7 @@ app.get('/api/drive/missao/:id', exigir, rota(async (req, res) => {
 }));
 
 /* ---------- Baixar vários de uma vez: um .zip montado na hora, sem guardar nada no servidor ---------- */
-const DRV_ZIP_MAX = 2 * 1024 ** 3, drvPacotes = new Map();
+const DRV_ZIP_MAX = (DRV_TESTE && Number(process.env.ORA_DRIVE_ZIP)) || 2 * 1024 ** 3, drvPacotes = new Map();
 const ZIP_TABELA = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
 function zipCrc(buf, crc) { const z = require('zlib'); if (z.crc32) return z.crc32(buf, crc); let c = ~crc >>> 0; for (let i = 0; i < buf.length; i++) c = ZIP_TABELA[(c ^ buf[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
 function zipData(iso) { const d = iso ? new Date(iso) : new Date(), a = Math.max(1980, d.getFullYear()); return [(d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ((a - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()]; }
@@ -1832,13 +1832,12 @@ app.post('/api/drive/pacote', exigir, rota(async (req, res) => {
     while (usados.has(n.toLowerCase())) n = dir + p[1] + ' (' + (k++) + ')' + (p[2] || '');
     usados.add(n.toLowerCase()); total += x.tam || 0; itens.push(Object.assign(x, { nome: n }));
     if (itens.length > 1000) throw new Erro('São mais de 1.000 arquivos. Baixe uma pasta de cada vez.');
-    if (total > DRV_ZIP_MAX) throw new Erro('Tudo junto passa de 2 GB. Baixe os arquivos um por um ou escolha menos.', 413);
   };
   const doDrive = async (f, dir, fundo) => {
     if (f.pasta) { if (fundo > 8) return; for (const x of await drvFilhos(f.id)) { const r = drvResumo(x); if (x.shortcutDetails) { try { await drvDentro(r.id, req.u); } catch (e) { continue; } } await doDrive(r, dir + zipNome(f.nome) + '/', fundo + 1); } return; }
     const fmt = f.google ? ({ 'application/vnd.google-apps.document': 'docx', 'application/vnd.google-apps.spreadsheet': 'xlsx', 'application/vnd.google-apps.presentation': 'pptx', 'application/vnd.google-apps.drawing': 'pdf' })[f.mime] : null;
     if (f.google && !fmt) return; // formulário, site: não têm arquivo para baixar
-    por(dir, fmt ? f.nome + '.' + fmt : f.nome, { em: f.em, tam: f.tam, abrir: async () => require('stream').Readable.fromWeb((await drv('/drive/v3/files/' + encodeURIComponent(f.id) + (fmt ? '/export?mimeType=' + encodeURIComponent(DRV_FORMATOS[fmt][0]) : '?alt=media&supportsAllDrives=true'), { cru: true })).body) });
+    por(dir, fmt ? f.nome + '.' + fmt : f.nome, { id: f.id, em: f.em, tam: f.tam, abrir: async () => require('stream').Readable.fromWeb((await drv('/drive/v3/files/' + encodeURIComponent(f.id) + (fmt ? '/export?mimeType=' + encodeURIComponent(DRV_FORMATOS[fmt][0]) : '?alt=media&supportsAllDrives=true'), { cru: true })).body) });
   };
   for (const i of ids) {
     if (/^a[\w-]+$/.test(i) && db.anexos[i]) { const a = db.anexos[i], arq = path.join(ANEXOS, i); if (fs.existsSync(arq)) por('', a.nome, { em: a.em, tam: a.tam, abrir: async () => fs.createReadStream(arq) }); continue; }
@@ -1846,9 +1845,17 @@ app.post('/api/drive/pacote', exigir, rota(async (req, res) => {
   }
   if (!itens.length) throw new Erro('Não há nada para baixar aí.');
   for (const [k, v] of drvPacotes) if (Date.now() - v.em > 10 * 60e3) drvPacotes.delete(k);
-  const t = crypto.randomBytes(18).toString('base64url');
-  drvPacotes.set(t, { uid: req.u.id, nome: zipNome(b.nome || 'Arquivos') + '.zip', itens, em: Date.now() });
-  res.json({ url: '/api/drive/pacote/' + t, arquivos: itens.length, tam: total });
+  /* até 2 GB por .zip; passou disso, vira mais de um. Arquivo sozinho maior que isso vem direto, sem .zip */
+  const partes = [], nome = zipNome(b.nome || 'Arquivos'); let grupo = [], soma = 0;
+  const fechar = () => { if (grupo.length) { const k = crypto.randomBytes(18).toString('base64url'), p = { uid: req.u.id, itens: grupo, em: Date.now() }; drvPacotes.set(k, p); partes.push({ url: '/api/drive/pacote/' + k, p }); } grupo = []; soma = 0; };
+  for (const x of itens) {
+    if (x.id && x.tam > DRV_ZIP_MAX) { partes.push({ url: '/api/drive/baixar/' + encodeURIComponent(x.id), nome: x.nome.split('/').pop() }); continue; }
+    if (soma + (x.tam || 0) > DRV_ZIP_MAX) fechar();
+    grupo.push(x); soma += x.tam || 0;
+  }
+  fechar();
+  const zips = partes.filter(x => x.p); zips.forEach((x, k) => { x.nome = x.p.nome = nome + (zips.length > 1 ? ' ' + (k + 1) + ' de ' + zips.length : '') + '.zip'; });
+  res.json({ partes: partes.map(x => ({ url: x.url, nome: x.nome })), arquivos: itens.length, tam: total });
 }));
 app.get('/api/drive/pacote/:t', exigir, rota((req, res) => {
   const p = drvPacotes.get(req.params.t); if (!p || p.uid !== req.u.id) throw new Erro('Esse download expirou. Peça de novo.', 410);
