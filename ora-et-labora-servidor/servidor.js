@@ -355,7 +355,7 @@ app.post('/api/itens', exigir, rota((req, res) => {
       if ('dono' in dados || op.col === 'missoes') dados.dono = u.id;
     }
     db.itens[k] = { col: op.col, id: op.id, dono: privado ? u.id : (atual && atual.dono) || u.id, privado, apagado: false, dados, seq: ++db.seq };
-    avisos.mudou(atual, db.itens[k], u);
+    avisos.mudou(atual, db.itens[k], u); drvLiberar(atual, db.itens[k], u);
     aceitos++;
   }
   if (aceitos) gravar();
@@ -652,7 +652,7 @@ function missaoItem(mid, u) {
   return i;
 }
 function registrarHist(m, u, t) { m.historico = m.historico || []; m.historico.push({ em: new Date().toISOString(), por: u.id, t: t + ' (pelo JARVIS)' }); if (m.historico.length > 60) m.historico = m.historico.slice(-60); }
-function gravarMissao(m, i, u) { const antes = db.itens['missoes|' + m.id]; db.itens['missoes|' + m.id] = { col: 'missoes', id: m.id, dono: m.privada ? (m.dono || (i ? i.dono : u.id)) : i ? i.dono : u.id, privado: !!m.privada, apagado: false, dados: m, seq: ++db.seq }; gravar(); avisos.mudou(antes, db.itens['missoes|' + m.id], u); }
+function gravarMissao(m, i, u) { const antes = db.itens['missoes|' + m.id]; db.itens['missoes|' + m.id] = { col: 'missoes', id: m.id, dono: m.privada ? (m.dono || (i ? i.dono : u.id)) : i ? i.dono : u.id, privado: !!m.privada, apagado: false, dados: m, seq: ++db.seq }; drvLiberar(antes, db.itens['missoes|' + m.id], u); gravar(); avisos.mudou(antes, db.itens['missoes|' + m.id], u); }
 function resumoMissao(m, cli, hoje, completa) {
   const r = { id: m.id, titulo: m.titulo, resp: nomePessoa(m.resp), data: m.data || null, feita: !!m.feita, atrasada: !m.feita && !!m.data && m.data < hoje,
     peso: m.peso || 'media', tipo: m.tipo || null, clientes: (m.tags || []).map(t => cli[t]).filter(Boolean), privada: !!m.privada,
@@ -1390,6 +1390,20 @@ jarvis.post('/missoes/:id/anexos', rota((req, res) => {
   gravarMissao(m, i, u);
   res.json({ ok: true, anexo: resumoAnexo(m.anexos[m.anexos.length - 1]), anexos: m.anexos.length });
 }));
+/* a pasta do Drive pelo caminho (["Clientes", "…", "Material recebido", "2026-12-23"], a partir de Meu Drive) vira anexo da missão */
+jarvis.post('/missoes/:id/anexos/pasta', rota(async (req, res) => {
+  missaoItem(req.params.id, req.u);
+  const cam = Array.isArray(req.body && req.body.caminho) ? req.body.caminho.map(x => String(x)).filter(Boolean).slice(0, 12) : [];
+  if (!cam.length) throw new Erro('Mande "caminho" com os nomes das pastas.');
+  const f = await drvPorCaminho(cam);
+  const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados)); m.anexos = m.anexos || [];
+  if (m.anexos.some(a => a.id === 'g' + f.id)) return res.json({ ok: true, ja: true, pasta: f.id });
+  const nome = texto(req.body.nome, 200) || f.nome;
+  m.anexos.push({ id: 'g' + f.id, nome, tipo: 'drive', mime: DRV_PASTA, url: 'https://drive.google.com/drive/folders/' + f.id });
+  registrarHist(m, u, 'anexou a pasta "' + nome + '"');
+  gravarMissao(m, i, u);
+  res.json({ ok: true, pasta: f.id });
+}));
 /* subir arquivo: a rota fica registrada lá em cima, junto do /api/anexos, antes do leitor de JSON (aceita qualquer tipo) */
 function anexoArquivoJarvis(req, res) {
   const u = req.u, i = missaoItem(req.params.id, u), m = JSON.parse(JSON.stringify(i.dados));
@@ -1422,7 +1436,7 @@ app.use('/api/jarvis', jarvis);
  * O token de acesso fica guardado no volume, criptografado com uma chave tirada do GOOGLE_CLIENT_SECRET.
  * Quem não é administrador só enxerga a pasta "Ora et Labora" e as pastas ligadas aos clientes.
  */
-const DRV_API = process.env.ORA_DRIVE_API || 'https://www.googleapis.com';
+const DRV_API = process.env.ORA_DRIVE_API || 'https://www.googleapis.com', DRV_TESTE = !NO_RAILWAY && !!process.env.ORA_DRIVE_API;
 const DRV_TOKEN_URL = process.env.ORA_DRIVE_TOKEN_URL || 'https://oauth2.googleapis.com/token';
 const DRV_ESCOPO = 'https://www.googleapis.com/auth/drive';
 const DRV_PASTA = 'application/vnd.google-apps.folder';
@@ -1439,7 +1453,7 @@ const DRV_EXPORTA = {
   'application/vnd.google-apps.drawing': ['pdf', 'png', 'jpg', 'svg']
 };
 const DRV_NOVOS = { documento: 'application/vnd.google-apps.document', planilha: 'application/vnd.google-apps.spreadsheet', apresentacao: 'application/vnd.google-apps.presentation' };
-const DRV_CAMPOS = 'id,name,mimeType,modifiedTime,size,webViewLink,iconLink,thumbnailLink,parents,lastModifyingUser(displayName,me),trashed';
+const DRV_CAMPOS = 'id,name,mimeType,modifiedTime,size,webViewLink,iconLink,thumbnailLink,parents,lastModifyingUser(displayName,me),trashed,shortcutDetails(targetId,targetMimeType),videoMediaMetadata(durationMillis)';
 function driveConfigurado() { return !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET); }
 function drvChave() { return crypto.createHash('sha256').update('ora-drive|' + String(process.env.GOOGLE_CLIENT_SECRET || '')).digest(); }
 function drvCifrar(t) { const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', drvChave(), iv), x = Buffer.concat([c.update(String(t), 'utf8'), c.final()]); return [iv, c.getAuthTag(), x].map(b => b.toString('base64url')).join('.'); }
@@ -1508,27 +1522,71 @@ async function drvPastaCliente(tid, u) {
   drvPastas()[tid] = { id: fid }; gravar();
   return fid;
 }
-/* quem não é administrador só mexe dentro da pasta do Ora ou das pastas dos clientes */
-const drvPermitidos = new Map();
+/* ---------- Quem vê o quê ----------
+ * Administrador vê tudo. Os outros veem a pasta do Ora, as pastas dos clientes e o que um administrador pôs numa missão
+ * da equipe (link na descrição, no comentário ou nos anexos). Link posto por quem não é administrador não abre nada novo. */
+const DRV_LINK = /https:\/\/(?:drive|docs)\.google\.com\/[^\s"'\\<>)]*?(?:\/folders\/|\/d\/|[?&]id=)([\w-]{10,200})/g;
+function drvIdsEm(x) { return new Set([...JSON.stringify(x || '').replace(/\\+_/g, '_').matchAll(DRV_LINK)].map(m => m[1])); }
+function drvLiberar(antes, agora, u) {
+  if (!u.admin || agora.col !== 'missoes' || agora.privado || !agora.dados) return;
+  const tinha = antes && !antes.privado && !antes.apagado && antes.dados ? drvIdsEm(antes.dados) : new Set();
+  db.drive = db.drive || {}; const lib = db.drive.liberados = db.drive.liberados || {};
+  for (const i of drvIdsEm(agora.dados)) if (!tinha.has(i)) lib[i] = 1;
+}
+/* uma vez só: os links das missões que já existiam e foram criadas por um administrador */
+function drvLiberarAntigos() {
+  if (db.drive && db.drive.liberadosEm) return;
+  const adms = new Set(db.usuarios.filter(u => u.admin).map(u => u.id));
+  db.drive = db.drive || {}; const lib = db.drive.liberados = db.drive.liberados || {};
+  for (const k in db.itens) { const i = db.itens[k]; if (i.col === 'missoes' && !i.apagado && !i.privado && i.dados && adms.has(i.dados.criadaPor)) for (const f of drvIdsEm(i.dados)) lib[f] = 1; }
+  db.drive.liberadosEm = new Date().toISOString(); gravar();
+}
+let drvNaEquipe = { seq: -1, ids: new Set() };
+function drvLiberados() {
+  if (drvNaEquipe.seq !== db.seq) {
+    const lib = (db.drive && db.drive.liberados) || {}, ids = new Set();
+    for (const k in db.itens) { const i = db.itens[k]; if (i.col === 'missoes' && !i.apagado && !i.privado) for (const f of drvIdsEm(i.dados)) if (lib[f]) ids.add(f); }
+    drvNaEquipe = { seq: db.seq, ids };
+  }
+  return drvNaEquipe.ids;
+}
+const drvPais = new Map(); // id -> {pai, nome, em}
+async function drvPaiDe(fid) {
+  const c = drvPais.get(fid); if (c && Date.now() - c.em < 10 * 60e3) return c;
+  const f = await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=name,parents&supportsAllDrives=true');
+  if (drvPais.size > 5000) drvPais.clear();
+  const r = { pai: (f.parents || [])[0] || '', nome: f.name, em: Date.now() }; drvPais.set(fid, r); return r;
+}
+/* sobe até a pasta de um cliente ou do Ora. Devolve o caminho do que pode aparecer; null = fora de tudo */
+async function drvSubir(fid) {
+  const donos = new Map(Object.entries(drvPastas()).map(([t, p]) => [p.id, t])), lib = drvLiberados(), caminho = [];
+  let atual = fid, ate = -1;
+  for (let n = 0; n < 20 && atual; n++) {
+    if (donos.has(atual)) return { cliente: donos.get(atual), caminho };
+    if (atual === db.drive.raiz) return { cliente: null, caminho };
+    let p;
+    try { p = await drvPaiDe(atual); } catch (e) { if (n && e.status === 404) break; throw e; }
+    caminho.unshift({ id: atual, nome: p.nome });
+    if (lib.has(atual)) ate = caminho.length;
+    atual = p.pai;
+  }
+  return ate < 0 ? null : { cliente: null, solto: true, caminho: caminho.slice(caminho.length - ate) };
+}
 async function drvDentro(fid, u) {
   if (u.admin) return true;
-  const raizes = new Set([db.drive.raiz].concat(Object.values(drvPastas()).map(p => p.id)).filter(Boolean));
-  let atual = fid;
-  for (let n = 0; n < 15 && atual; n++) {
-    if (raizes.has(atual)) return true;
-    const c = drvPermitidos.get(atual); if (c && Date.now() - c < 10 * 60e3) return true;
-    let f;
-    try { f = await drv('/drive/v3/files/' + encodeURIComponent(atual) + '?fields=parents&supportsAllDrives=true'); } catch (e) { if (n && e.status === 404) break; throw e; }
-    atual = f.parents && f.parents[0];
-    if (atual && raizes.has(atual)) { drvPermitidos.set(fid, Date.now()); return true; }
-  }
-  throw new Erro('Esse arquivo está fora das pastas do Ora no Drive.', 403);
+  if (await drvSubir(fid)) return true;
+  throw new Erro('Esse arquivo não está nas pastas dos clientes nem numa missão da equipe. Peça ao administrador para pôr o link na missão.', 403);
 }
 function drvIdOk(v) { if (!/^[\w-]{10,200}$/.test(String(v || ''))) throw new Erro('Arquivo inválido.'); return String(v); }
+const drvMinis = new Map(); // id -> {link, em}
 function drvResumo(f) {
-  return { id: f.id, nome: f.name, mime: f.mimeType, pasta: f.mimeType === DRV_PASTA, em: f.modifiedTime || null, tam: f.size ? Number(f.size) : null, link: f.webViewLink || '',
-    por: f.lastModifyingUser ? (f.lastModifyingUser.me ? 'Você' : f.lastModifyingUser.displayName || '') : '', formatos: DRV_EXPORTA[f.mimeType] || [], google: /^application\/vnd\.google-apps\./.test(f.mimeType) && f.mimeType !== DRV_PASTA,
-    previa: !!(DRV_EXPORTA[f.mimeType] || /^(application\/pdf|image\/(png|jpe?g|gif|webp)|text\/plain)$/.test(f.mimeType)) };
+  const at = f.shortcutDetails && f.shortcutDetails.targetId ? f.shortcutDetails : null, mime = at ? at.targetMimeType : f.mimeType, fid = at ? at.targetId : f.id;
+  if (f.thumbnailLink) { if (drvMinis.size > 5000) drvMinis.clear(); drvMinis.set(fid, { link: f.thumbnailLink, em: Date.now() }); }
+  if (!at && f.parents) drvPais.set(f.id, { pai: f.parents[0] || '', nome: f.name, em: Date.now() });
+  return { id: fid, nome: f.name, mime, pasta: mime === DRV_PASTA, em: f.modifiedTime || null, tam: f.size ? Number(f.size) : null, link: at ? '' : f.webViewLink || '',
+    por: f.lastModifyingUser ? (f.lastModifyingUser.me ? 'Você' : f.lastModifyingUser.displayName || '') : '', formatos: DRV_EXPORTA[mime] || [], google: /^application\/vnd\.google-apps\./.test(mime) && mime !== DRV_PASTA,
+    mini: !!f.thumbnailLink, dur: f.videoMediaMetadata && Number(f.videoMediaMetadata.durationMillis) || null,
+    previa: !!(DRV_EXPORTA[mime] || /^(application\/pdf|image\/(png|jpe?g|gif|webp)|text\/plain)$/.test(mime)) };
 }
 function nomeArquivoSeguro(n) { return String(n || 'arquivo').replace(/[\/\\:*?"<>|\u0000-\u001f]/g, ' ').trim().slice(0, 180) || 'arquivo'; }
 
@@ -1571,22 +1629,54 @@ app.post('/api/drive/desconectar', exigir, exigirAdmin, rota(async (req, res) =>
   drvAcesso = { token: '', ate: 0 }; drvSobre = { em: 0, dados: null }; gravar();
   res.json({ ok: true });
 }));
+async function drvFilhos(pasta, maximo) {
+  const q = drvQ(pasta) + ' in parents and trashed = false', r = []; let pg = '';
+  do {
+    const l = await drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&orderBy=' + encodeURIComponent('folder,modifiedTime desc') + '&pageSize=300&fields=' + encodeURIComponent('nextPageToken,files(' + DRV_CAMPOS + ')') + DRV_LISTA_PARAMS + (pg ? '&pageToken=' + encodeURIComponent(pg) : ''));
+    r.push(...(l.files || [])); pg = l.nextPageToken || '';
+  } while (pg && r.length < (maximo || 900));
+  return r;
+}
 /* lista: ?cliente=<id> (cria a pasta do cliente se faltar), ?pasta=<id> (subpasta) ou nada (a pasta geral do Ora) */
 app.get('/api/drive/arquivos', exigir, rota(async (req, res) => {
   let pasta;
   if (req.query.pasta) { pasta = drvIdOk(req.query.pasta); await drvDentro(pasta, req.u); }
   else if (req.query.cliente) pasta = await drvPastaCliente(String(req.query.cliente), req.u);
   else pasta = await drvRaiz();
-  const q = drvQ(pasta) + ' in parents and trashed = false';
-  const [info, l] = await Promise.all([
-    drv('/drive/v3/files/' + encodeURIComponent(pasta) + '?fields=id,name,webViewLink,parents&supportsAllDrives=true'),
-    drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&orderBy=' + encodeURIComponent('folder,modifiedTime desc') + '&pageSize=300&fields=' + encodeURIComponent('files(' + DRV_CAMPOS + ')') + DRV_LISTA_PARAMS)
+  const [info, l, onde] = await Promise.all([
+    drv('/drive/v3/files/' + encodeURIComponent(pasta) + '?fields=id,name,webViewLink,mimeType,parents&supportsAllDrives=true'),
+    drvFilhos(pasta), drvSubir(pasta)
   ]);
-  res.json({ pasta: { id: info.id, nome: info.name, link: info.webViewLink || '' }, arquivos: (l.files || []).map(drvResumo) });
+  if (info.mimeType !== DRV_PASTA) throw new Erro('Esse link é de um arquivo, não de uma pasta.', 409);
+  res.json({ pasta: { id: info.id, nome: info.name, link: info.webViewLink || '' }, cliente: onde ? onde.cliente : null, solto: !onde || !!onde.solto,
+    caminho: onde ? onde.caminho : [{ id: info.id, nome: info.name }], arquivos: l.map(drvResumo) });
 }));
+async function drvArquivo(fid) { return drvResumo(await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=' + encodeURIComponent(DRV_CAMPOS) + '&supportsAllDrives=true')); }
 app.get('/api/drive/arquivo/:id', exigir, rota(async (req, res) => {
   const fid = drvIdOk(req.params.id); await drvDentro(fid, req.u);
-  res.json({ arquivo: drvResumo(await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?fields=' + encodeURIComponent(DRV_CAMPOS) + '&supportsAllDrives=true')) });
+  res.json({ arquivo: await drvArquivo(fid) });
+}));
+/* busca pelo nome, só dentro das pastas do Ora e dos clientes (para todos, inclusive o administrador) */
+app.get('/api/drive/buscar', exigir, rota(async (req, res) => {
+  const termo = texto(req.query.q, 100).trim(); if (termo.length < 2) return res.json({ arquivos: [] });
+  const l = await drv('/drive/v3/files?q=' + encodeURIComponent('name contains ' + drvQ(termo) + ' and trashed = false') + '&pageSize=60&fields=' + encodeURIComponent('files(' + DRV_CAMPOS + ')') + DRV_LISTA_PARAMS);
+  const r = await drvEmParalelo(l.files || [], 6, async f => { const x = drvResumo(f); try { const o = await drvSubir(f.id); return o && Object.assign(x, { cliente: o.cliente, onde: o.caminho.slice(0, -1).map(c => c.nome).join(' › ') }); } catch (e) { return null; } });
+  res.json({ arquivos: r.filter(Boolean).slice(0, 40) });
+}));
+/* miniatura: a imagem que o próprio Drive já gerou (?g=1 = grande) */
+const drvMiniCache = new Map();
+app.get('/api/drive/mini/:id', exigir, rota(async (req, res) => {
+  const fid = drvIdOk(req.params.id), larg = req.query.g ? 1600 : 480, k = fid + larg; await drvDentro(fid, req.u);
+  let c = drvMiniCache.get(k);
+  if (!c || Date.now() - c.em > 3600e3) {
+    let m = drvMinis.get(fid); if (!m || Date.now() - m.em > 30 * 60e3) { await drvArquivo(fid); m = drvMinis.get(fid); }
+    if (!m || !(/^https:\/\/([\w-]+\.)*(googleusercontent|google)\.com\//.test(m.link) || (DRV_TESTE && m.link.startsWith(DRV_API)))) throw new Erro('Sem miniatura.', 404);
+    const r = await fetch(m.link.replace(/=s\d+(-[\w-]+)?$/, '') + '=s' + larg, { headers: { Authorization: 'Bearer ' + await drvToken() } });
+    if (!r.ok || !/^image\//.test(r.headers.get('content-type') || '')) { drvMinis.delete(fid); throw new Erro('Sem miniatura.', 404); }
+    c = { em: Date.now(), tipo: r.headers.get('content-type'), corpo: Buffer.from(await r.arrayBuffer()) };
+    drvMiniCache.set(k, c); while (drvMiniCache.size > 250) drvMiniCache.delete(drvMiniCache.keys().next().value);
+  }
+  res.set('Content-Type', c.tipo); res.set('Content-Security-Policy', "sandbox; default-src 'none'"); res.set('Cache-Control', 'private, max-age=3600'); res.send(c.corpo);
 }));
 async function drvEntregar(req, res, inline) {
   const fid = drvIdOk(req.params.id); await drvDentro(fid, req.u);
@@ -1602,27 +1692,181 @@ async function drvEntregar(req, res, inline) {
   } else {
     if (/^application\/vnd\.google-apps\./.test(f.mimeType)) throw new Erro('Esse tipo de arquivo do Google só abre no Drive.');
     tipo = f.mimeType || 'application/octet-stream';
-    r = await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?alt=media&supportsAllDrives=true', { cru: true });
+    const faixa = /^bytes=\d*-\d*$/.test(req.get('Range') || '') ? req.get('Range') : '';
+    r = await drv('/drive/v3/files/' + encodeURIComponent(fid) + '?alt=media&supportsAllDrives=true', { cru: true, headers: faixa ? { Range: faixa } : {} });
+    res.set('Accept-Ranges', 'bytes');
+    if (r.status === 206) { res.status(206); res.set('Content-Range', r.headers.get('content-range') || ''); }
+    if (inline && tipo === 'video/quicktime') tipo = 'video/mp4'; // o .mov do iPhone toca no navegador com este nome
   }
-  const mostrar = inline && /^(application\/pdf|image\/(png|jpe?g|gif|webp)|text\/plain)/.test(tipo);
+  const mostrar = inline && /^(application\/pdf|image\/(png|jpe?g|gif|webp)|video\/|audio\/|text\/plain)/.test(tipo);
   res.set('Content-Type', mostrar ? tipo : (inline ? 'application/octet-stream' : tipo));
   res.set('Content-Disposition', (mostrar ? 'inline' : 'attachment') + "; filename*=UTF-8''" + encodeURIComponent(nome));
   if (tipo !== 'application/pdf') res.set('Content-Security-Policy', "sandbox; default-src 'none'; img-src 'self'; style-src 'unsafe-inline'");
   res.set('Cache-Control', 'private, max-age=120');
   const tam = r.headers.get('content-length'); if (tam) res.set('Content-Length', tam);
-  require('stream').Readable.fromWeb(r.body).on('error', () => res.destroy()).pipe(res);
+  require('stream').pipeline(require('stream').Readable.fromWeb(r.body), res, () => {});
 }
 app.get('/api/drive/baixar/:id', exigir, rota((req, res) => drvEntregar(req, res, false)));
 app.get('/api/drive/ver/:id', exigir, rota((req, res) => drvEntregar(req, res, true)));
 app.post('/api/drive/novo', exigir, rota(async (req, res) => {
-  const b = req.body || {}, mime = DRV_NOVOS[b.tipo];
+  const b = req.body || {}, mime = b.tipo === 'pasta' ? DRV_PASTA : DRV_NOVOS[b.tipo];
   if (!mime) throw new Erro('Tipo inválido.');
   const pasta = b.pasta ? drvIdOk(b.pasta) : b.cliente ? await drvPastaCliente(String(b.cliente), req.u) : await drvRaiz();
   if (b.pasta) await drvDentro(pasta, req.u);
-  const nome = texto(b.nome, 200) || ({ documento: 'Documento sem título', planilha: 'Planilha sem título', apresentacao: 'Apresentação sem título' })[b.tipo];
+  const nome = texto(b.nome, 200) || ({ documento: 'Documento sem título', planilha: 'Planilha sem título', apresentacao: 'Apresentação sem título', pasta: 'Nova pasta' })[b.tipo];
   const f = await drv('/drive/v3/files?supportsAllDrives=true&fields=' + encodeURIComponent(DRV_CAMPOS), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: nome, mimeType: mime, parents: [pasta] }) });
   res.json({ arquivo: drvResumo(f) });
 }));
+/* ---------- Enviar em partes (vídeo de vários GB, com andamento e retomada) ----------
+ * O navegador manda pedaços de 8 MB e o Ora repassa cada um ao Google, sem guardar nada. */
+const DRV_PEDACO = 8 * 1048576, DRV_MAIOR = 20 * 1024 ** 3;
+const drvEnvios = new Map(), drvFila = new Map();
+function drvUmPorVez(chave, fn) { const p = (drvFila.get(chave) || Promise.resolve()).catch(() => {}).then(fn); drvFila.set(chave, p); p.catch(() => {}).then(() => { if (drvFila.get(chave) === p) drvFila.delete(chave); }); return p; }
+function drvMissao(mid, u) {
+  const m = itensVisiveis('missoes', u).find(x => x && x.id === mid);
+  if (!m) throw new Erro('Essa missão não está mais aqui.', 404);
+  if (m.privada) throw new Erro('Missão pessoal não tem material nem entrega no Drive.');
+  return m;
+}
+/* a entrega fica em [pasta do cliente] / Entregas / [data · missão]; a pasta nasce no primeiro envio */
+function drvPastaEntrega(m, u) {
+  return drvUmPorVez('entrega|' + m.id, async () => {
+    db.drive.entregas = db.drive.entregas || {};
+    const ja = db.drive.entregas[m.id];
+    if (ja) { try { const f = await drv('/drive/v3/files/' + encodeURIComponent(ja) + '?fields=id,trashed&supportsAllDrives=true'); if (!f.trashed) return ja; } catch (e) { if (e.status !== 404) throw e; } }
+    const tags = new Set(itensVisiveis('tags', u).map(t => t && t.id)), tid = (m.tags || []).find(t => tags.has(t));
+    const base = tid ? await drvUmPorVez('cliente|' + tid, () => drvPastaCliente(tid, u)) : await drvRaiz();
+    const ent = await drvUmPorVez('entregas|' + base, () => drvAcharOuCriarPasta('Entregas', base));
+    const fid = await drvAcharOuCriarPasta((m.data || agoraNoFuso().data) + ' · ' + nomeArquivoSeguro(m.titulo).slice(0, 100), ent);
+    db.drive.entregas[m.id] = fid; gravar(); return fid;
+  });
+}
+app.post('/api/drive/envio', exigir, rota(async (req, res) => {
+  const b = req.body || {}, tam = Number(b.tam);
+  if (!Number.isInteger(tam) || tam < 1) throw new Erro('Esse arquivo está vazio.');
+  if (tam > DRV_MAIOR) throw new Erro('O arquivo passa de 20 GB. Envie pelo Google Drive.');
+  let pasta;
+  if (b.missao) pasta = await drvPastaEntrega(drvMissao(String(b.missao), req.u), req.u);
+  else if (b.pasta) { pasta = drvIdOk(b.pasta); await drvDentro(pasta, req.u); }
+  else if (b.cliente) pasta = await drvPastaCliente(String(b.cliente), req.u);
+  else pasta = await drvRaiz();
+  const tipo = /^[\w.+-]+\/[\w.+-]+$/.test(b.tipo || '') ? b.tipo : 'application/octet-stream';
+  const r = await drv('/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=' + encodeURIComponent(DRV_CAMPOS), { cru: true, method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': tipo, 'X-Upload-Content-Length': String(tam) }, body: JSON.stringify({ name: nomeArquivoSeguro(b.nome), parents: [pasta] }) });
+  const url = r.headers.get('location'); if (!url) throw new Erro('O Google não abriu o envio. Tente de novo.', 502);
+  for (const [k, v] of drvEnvios) if (Date.now() - v.em > 24 * 3600e3) drvEnvios.delete(k);
+  const eid = crypto.randomBytes(18).toString('base64url');
+  drvEnvios.set(eid, { uid: req.u.id, url, tam, recebido: 0, em: Date.now() });
+  res.json({ envio: eid, pedaco: DRV_PEDACO, pasta });
+}));
+function drvEnvio(req) { const e = drvEnvios.get(req.params.id); if (!e || e.uid !== req.u.id) throw new Erro('O envio expirou. Ele recomeça do início.', 410); return e; }
+async function drvPedaco(e, de, buf) {
+  if (e.arquivo) return;
+  const r = await fetch(e.url, { method: 'PUT', redirect: 'manual', headers: { 'Content-Range': buf ? 'bytes ' + de + '-' + (de + buf.length - 1) + '/' + e.tam : 'bytes */' + e.tam }, body: buf });
+  if (r.status === 308) { const m = /-(\d+)$/.exec(r.headers.get('range') || ''); e.recebido = m ? Number(m[1]) + 1 : 0; await r.arrayBuffer(); return; }
+  if (r.ok) { e.arquivo = drvResumo(await r.json()); e.recebido = e.tam; return; }
+  if (r.status === 404 || r.status === 410) { drvEnvios.forEach((v, k) => { if (v === e) drvEnvios.delete(k); }); throw new Erro('O envio expirou. Ele recomeça do início.', 410); }
+  await drvFalha(r);
+}
+app.put('/api/drive/envio/:id', exigir, express.raw({ type: () => true, limit: DRV_PEDACO + 1024 }), rota(async (req, res) => {
+  const e = drvEnvio(req), de = Number(req.query.de);
+  if (!Buffer.isBuffer(req.body) || !req.body.length || !Number.isInteger(de) || de < 0 || de + req.body.length > e.tam) throw new Erro('Pedaço inválido.');
+  if (e.ocupado) throw new Erro('Esse arquivo já está sendo enviado.', 409);
+  e.ocupado = true; try { await drvPedaco(e, de, req.body); } finally { e.ocupado = false; }
+  res.json({ recebido: e.recebido, arquivo: e.arquivo || null });
+}));
+app.get('/api/drive/envio/:id', exigir, rota(async (req, res) => { const e = drvEnvio(req); if (!e.ocupado) await drvPedaco(e); res.json({ recebido: e.recebido, arquivo: e.arquivo || null }); }));
+app.delete('/api/drive/envio/:id', exigir, rota(async (req, res) => { const e = drvEnvio(req); drvEnvios.delete(req.params.id); if (!e.arquivo) await fetch(e.url, { method: 'DELETE' }).catch(() => {}); res.json({ ok: true }); }));
+
+/* ---------- O material e a entrega de uma missão ---------- */
+app.get('/api/drive/missao/:id', exigir, rota(async (req, res) => {
+  const m = drvMissao(req.params.id, req.u), subs = m.subs || [], anexos = (m.anexos || []).concat(...subs.map(s => s.anexos || []));
+  const finais = new Set([...drvIdsEm([m.aprov && m.aprov.links, m.entrega]), ...anexos.filter(a => a.entrega && a.tipo === 'drive').map(a => String(a.id).slice(1))]);
+  const nomes = new Map(anexos.filter(a => a.tipo === 'drive').map(a => [String(a.id).slice(1), a]));
+  const ids = [...new Set([...drvIdsEm([anexos, m.descricao, m.comentarios, subs]), ...finais])].filter(i => i !== (db.drive.entregas || {})[m.id]).slice(0, 80);
+  const doDrive = await drvEmParalelo(ids, 6, async fid => {
+    const a = nomes.get(fid);
+    try { await drvDentro(fid, req.u); const f = await drvArquivo(fid); return Object.assign(f, { final: finais.has(fid) }); }
+    catch (e) { return { id: fid, nome: a ? a.nome : 'Link do Google Drive', mime: '', fora: true, link: a && a.url || 'https://drive.google.com/open?id=' + fid, final: finais.has(fid) }; }
+  });
+  const daqui = anexos.filter(a => a.tipo !== 'drive' && db.anexos[a.id]).map(a => ({ id: a.id, ora: true, nome: a.nome, mime: a.tipo, tam: a.tam || db.anexos[a.id].tam, em: db.anexos[a.id].em, final: !!a.entrega }));
+  const todos = doDrive.concat(daqui);
+  res.json({ material: todos.filter(x => !x.final), entrega: todos.filter(x => x.final), pastaEntrega: (db.drive.entregas || {})[m.id] || null });
+}));
+
+/* ---------- Baixar vários de uma vez: um .zip montado na hora, sem guardar nada no servidor ---------- */
+const DRV_ZIP_MAX = 2 * 1024 ** 3, drvPacotes = new Map();
+const ZIP_TABELA = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+function zipCrc(buf, crc) { const z = require('zlib'); if (z.crc32) return z.crc32(buf, crc); let c = ~crc >>> 0; for (let i = 0; i < buf.length; i++) c = ZIP_TABELA[(c ^ buf[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
+function zipData(iso) { const d = iso ? new Date(iso) : new Date(), a = Math.max(1980, d.getFullYear()); return [(d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), ((a - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate()]; }
+/* os vídeos já vêm comprimidos: o conteúdo entra como está, em blocos "guardados" do deflate */
+async function* zipar(itens) {
+  const indice = []; let pos = 0;
+  for (const it of itens) {
+    const nome = Buffer.from(it.nome, 'utf8'), [hora, data] = zipData(it.em), inicio = pos, cab = Buffer.alloc(30);
+    cab.writeUInt32LE(0x04034b50, 0); cab.writeUInt16LE(20, 4); cab.writeUInt16LE(0x0808, 6); cab.writeUInt16LE(8, 8); cab.writeUInt16LE(hora, 10); cab.writeUInt16LE(data, 12); cab.writeUInt16LE(nome.length, 26);
+    yield Buffer.concat([cab, nome]); pos += 30 + nome.length;
+    let crc = 0, cru = 0, comp = 0;
+    for await (const parte of await it.abrir()) {
+      const b = Buffer.from(parte); crc = zipCrc(b, crc); cru += b.length;
+      for (let o = 0; o < b.length; o += 65535) { const p = b.subarray(o, o + 65535), h = Buffer.alloc(5); h.writeUInt16LE(p.length, 1); h.writeUInt16LE(~p.length & 0xffff, 3); yield h; yield p; comp += 5 + p.length; }
+    }
+    const fim = Buffer.from([1, 0, 0, 0xff, 0xff]), desc = Buffer.alloc(16); comp += 5;
+    desc.writeUInt32LE(0x08074b50, 0); desc.writeUInt32LE(crc >>> 0, 4); desc.writeUInt32LE(comp, 8); desc.writeUInt32LE(cru, 12);
+    yield Buffer.concat([fim, desc]); pos += comp + 16;
+    if (pos > 0xffffffff) throw new Error('zip maior que 4 GB');
+    const c = Buffer.alloc(46);
+    c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); c.writeUInt16LE(20, 6); c.writeUInt16LE(0x0808, 8); c.writeUInt16LE(8, 10); c.writeUInt16LE(hora, 12); c.writeUInt16LE(data, 14);
+    c.writeUInt32LE(crc >>> 0, 16); c.writeUInt32LE(comp, 20); c.writeUInt32LE(cru, 24); c.writeUInt16LE(nome.length, 28); c.writeUInt32LE(inicio, 42);
+    indice.push(Buffer.concat([c, nome]));
+  }
+  const ind = Buffer.concat(indice), fim = Buffer.alloc(22);
+  fim.writeUInt32LE(0x06054b50, 0); fim.writeUInt16LE(indice.length, 8); fim.writeUInt16LE(indice.length, 10); fim.writeUInt32LE(ind.length, 12); fim.writeUInt32LE(pos, 16);
+  yield ind; yield fim;
+}
+function zipNome(n) { n = nomeArquivoSeguro(n); return /^\.+$/.test(n) ? '_' : n; }
+app.post('/api/drive/pacote', exigir, rota(async (req, res) => {
+  const b = req.body || {}, ids = Array.isArray(b.ids) ? [...new Set(b.ids.map(String))].slice(0, 500) : [], itens = [], usados = new Set(); let total = 0;
+  const por = (dir, nome, x) => {
+    const p = /^(.*?)(\.[^.]{1,8})?$/s.exec(zipNome(nome)); let n = dir + p[1] + (p[2] || ''), k = 2;
+    while (usados.has(n.toLowerCase())) n = dir + p[1] + ' (' + (k++) + ')' + (p[2] || '');
+    usados.add(n.toLowerCase()); total += x.tam || 0; itens.push(Object.assign(x, { nome: n }));
+    if (itens.length > 1000) throw new Erro('São mais de 1.000 arquivos. Baixe uma pasta de cada vez.');
+    if (total > DRV_ZIP_MAX) throw new Erro('Tudo junto passa de 2 GB. Baixe os arquivos um por um ou escolha menos.', 413);
+  };
+  const doDrive = async (f, dir, fundo) => {
+    if (f.pasta) { if (fundo > 8) return; for (const x of await drvFilhos(f.id)) { const r = drvResumo(x); if (x.shortcutDetails) { try { await drvDentro(r.id, req.u); } catch (e) { continue; } } await doDrive(r, dir + zipNome(f.nome) + '/', fundo + 1); } return; }
+    const fmt = f.google ? ({ 'application/vnd.google-apps.document': 'docx', 'application/vnd.google-apps.spreadsheet': 'xlsx', 'application/vnd.google-apps.presentation': 'pptx', 'application/vnd.google-apps.drawing': 'pdf' })[f.mime] : null;
+    if (f.google && !fmt) return; // formulário, site: não têm arquivo para baixar
+    por(dir, fmt ? f.nome + '.' + fmt : f.nome, { em: f.em, tam: f.tam, abrir: async () => require('stream').Readable.fromWeb((await drv('/drive/v3/files/' + encodeURIComponent(f.id) + (fmt ? '/export?mimeType=' + encodeURIComponent(DRV_FORMATOS[fmt][0]) : '?alt=media&supportsAllDrives=true'), { cru: true })).body) });
+  };
+  for (const i of ids) {
+    if (/^a[\w-]+$/.test(i) && db.anexos[i]) { const a = db.anexos[i], arq = path.join(ANEXOS, i); if (fs.existsSync(arq)) por('', a.nome, { em: a.em, tam: a.tam, abrir: async () => fs.createReadStream(arq) }); continue; }
+    const fid = drvIdOk(i); await drvDentro(fid, req.u); await doDrive(await drvArquivo(fid), '', 0);
+  }
+  if (!itens.length) throw new Erro('Não há nada para baixar aí.');
+  for (const [k, v] of drvPacotes) if (Date.now() - v.em > 10 * 60e3) drvPacotes.delete(k);
+  const t = crypto.randomBytes(18).toString('base64url');
+  drvPacotes.set(t, { uid: req.u.id, nome: zipNome(b.nome || 'Arquivos') + '.zip', itens, em: Date.now() });
+  res.json({ url: '/api/drive/pacote/' + t, arquivos: itens.length, tam: total });
+}));
+app.get('/api/drive/pacote/:t', exigir, rota((req, res) => {
+  const p = drvPacotes.get(req.params.t); if (!p || p.uid !== req.u.id) throw new Erro('Esse download expirou. Peça de novo.', 410);
+  res.set('Content-Type', 'application/zip'); res.set('Content-Disposition', "attachment; filename*=UTF-8''" + encodeURIComponent(p.nome)); res.set('Cache-Control', 'no-store');
+  require('stream').pipeline(require('stream').Readable.from(zipar(p.itens)), res, e => { if (e && e.code !== 'ERR_STREAM_PREMATURE_CLOSE') console.error('[drive] zip: ' + e.message); });
+}));
+/* pasta pelo caminho, sem depender de acento, maiúscula ou espaço sobrando */
+async function drvPorCaminho(nomes) {
+  let pai = 'root', f = null;
+  for (const n of nomes) {
+    const q = drvQ(pai) + ' in parents and mimeType = ' + drvQ(DRV_PASTA) + ' and trashed = false';
+    const l = await drv('/drive/v3/files?q=' + encodeURIComponent(q) + '&pageSize=1000&fields=files(id,name)' + DRV_LISTA_PARAMS);
+    f = (l.files || []).find(x => normNome(x.name) === normNome(n));
+    if (!f) throw new Erro('Não achei a pasta "' + n + '" no Drive.', 404);
+    pai = f.id;
+  }
+  return { id: f.id, nome: f.name };
+}
 app.post('/api/drive/ligar-pasta', exigir, exigirAdmin, rota(async (req, res) => {
   const b = req.body || {}, t = itensVisiveis('tags', req.u).find(x => x && x.id === b.cliente);
   if (!t) throw new Erro('Cliente não encontrado.', 404);
@@ -1632,7 +1876,7 @@ app.post('/api/drive/ligar-pasta', exigir, exigirAdmin, rota(async (req, res) =>
   const f = await drv('/drive/v3/files/' + encodeURIComponent(m[1]) + '?fields=id,name,mimeType,trashed&supportsAllDrives=true');
   if (f.mimeType !== DRV_PASTA || f.trashed) throw new Erro('Esse link não é de uma pasta.');
   const antiga = drvPastas()[t.id];
-  drvPastas()[t.id] = { id: f.id, vinculada: true }; drvPermitidos.clear(); gravar();
+  drvPastas()[t.id] = { id: f.id, vinculada: true }; drvPais.clear(); gravar();
   await drvTirarPastaVazia(antiga, f.id);
   res.json({ ok: true, pasta: { id: f.id, nome: f.name } });
 }));
@@ -1702,13 +1946,13 @@ app.post('/api/drive/ligar-varias', exigir, exigirAdmin, rota(async (req, res) =
       ok.push(t.id);
     } catch (e) { falhas.push(t.nome + ' (' + e.message + ')'); }
   });
-  drvPermitidos.clear(); gravar();
+  drvPais.clear(); gravar();
   res.json({ ligadas: ok.length, falhas, pastas: Object.fromEntries(Object.entries(drvPastas()).map(([k, v]) => [k, { id: v.id, vinculada: !!v.vinculada }])) });
 }));
 
 app.use((req, res) => res.status(404).type('text').send('Página não encontrada.'));
 app.listen(PORTA, () => {
-  backupDiario();
+  backupDiario(); drvLiberarAntigos();
   avisos.iniciar().catch(e => console.error('[avisos] desligados: ' + e.message));
   if (!dadosPersistentes()) console.warn('[dados] ATENÇÃO: os dados estão em ' + DADOS + ', fora de um volume. Eles serão apagados na próxima atualização. Crie um Volume no Railway com Mount path /data.');
   console.log('Ora et Labora rodando na porta ' + PORTA + ' · dados em ' + DADOS + ' · WhatsApp: ' + (provedor() || 'não configurado') + ' · transcrição: ' + (process.env.GROQ_API_KEY ? 'Groq' : 'desligada') + ' · demandas: ' + (process.env.ANTHROPIC_API_KEY ? 'Claude' : 'desligado'));
