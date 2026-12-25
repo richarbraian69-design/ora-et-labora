@@ -1397,3 +1397,5 @@ html body .coment-entrega{gap:4px;padding:12px 16px}
 @media (max-width:860px){html body .linha.leve:has(.r-cnt > :nth-child(2)){padding-top:14px;padding-bottom:16px}}
 @media (max-width:860px){html body .linha.leve .r-linha-tit{gap:6px 8px}}
 @media (min-width:861px){html body #lista.mv-densa .linha.leve:has(.r-cnt > :nth-child(2)) > .circ{margin-top:2px}}
+/* contador que troca de número: cada algarismo é um elemento; ficam lado a lado, não um embaixo do outro */
+html body :is(.grupo-rot .n,.nav .qtd).mv-num{grid-auto-flow:column;justify-content:center}

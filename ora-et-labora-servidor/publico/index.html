@@ -6051,9 +6051,9 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     hidratarImagens(); posicionarMenuM();
   }
 
-  /* ---------- Agenda ---------- */
+  /* ---------- Agenda: só reuniões (25/12/2026); as missões ficam em Hoje, Todas e Minha área ---------- */
   var MESES = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  /* ---------- Previsão das repetições: missões e reuniões recorrentes aparecem nas datas futuras ---------- */
+  /* ---------- Previsão das repetições: as reuniões recorrentes aparecem nas datas futuras ---------- */
   /* Regra personalizada: "cada:N:dia" · "cada:N:semana[:1,3,5]" (dias 0=dom..6=sáb) · "cada:N:mes" · "cada:N:ano" */
   function lerRec(r){
     var p = String(r||'').split(':'); if (p[0]!=='cada') return null;
@@ -6093,26 +6093,16 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     }
     return true;
   }
-  function previstas(miss, ate){
+  function previstas(ate){
     var porDia = {}, reais = {};
-    function marca(ds, it){ (porDia[ds] = porDia[ds] || []).push(it); }
-    miss.forEach(function(m){ if (m.data) reais[m.data+'|'+norm(m.titulo)] = 1; });
-    (state.reunioes||[]).forEach(function(r){ reais['r'+r.data+'|'+norm(r.titulo)] = 1; });
-    miss.forEach(function(m){
-      if (!m.recorrencia || m.feita || !m.data) return;
-      var d = paraData(m.data), dd = d.getDate(), g = 0;
-      while (passoRec(d, m.recorrencia, dd) && ++g < 400){
-        var ds = iso(d); if (ds > ate) break;
-        if (ds >= hoje && !reais[ds+'|'+norm(m.titulo)]) marca(ds, {tipo:'m', m:m});
-      }
-    });
+    (state.reunioes||[]).forEach(function(r){ reais[r.data+'|'+norm(r.titulo)] = 1; });
     var series = {};
     reunioesFiltradas().forEach(function(r){ if (!r.serie || !r.recorrencia) return; var u = series[r.serie]; if (!u || r.data > u.data) series[r.serie] = r; });
     Object.keys(series).forEach(function(k){
       var u = series[k], d = paraData(u.data), dd = d.getDate(), g = 0;
       while (passoRec(d, u.recorrencia, dd) && ++g < 400){
         var ds = iso(d); if (ds > ate) break;
-        if (ds >= hoje && !reais['r'+ds+'|'+norm(u.titulo)]) marca(ds, {tipo:'r', r:u});
+        if (ds >= hoje && !reais[ds+'|'+norm(u.titulo)]) (porDia[ds] = porDia[ds] || []).push(u);
       }
     });
     return porDia;
@@ -6121,43 +6111,35 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var ano = mesAgenda.getFullYear(), mes = mesAgenda.getMonth();
     document.getElementById('ag-mes').innerHTML = nomeMes(mes)+' <em>'+ano+'</em>';
     var primeiro = new Date(ano, mes, 1, 12), ini = new Date(primeiro); ini.setDate(1 - ((primeiro.getDay()+6)%7));
-    var miss = doFiltro().concat(filtroTag ? [] : minhasPessoais()), h = diasCurtos().map(function(d){ return '<div class="cal-sem" data-sem-tr>'+d+'</div>'; }).join('');
-    var fimCal = new Date(ini); fimCal.setDate(ini.getDate()+41); var prev = previstas(miss, [iso(fimCal), diaSel].sort()[1]);
+    var h = diasCurtos().map(function(d){ return '<div class="cal-sem" data-sem-tr>'+d+'</div>'; }).join('');
+    var fimCal = new Date(ini); fimCal.setDate(ini.getDate()+41); var prev = previstas([iso(fimCal), diaSel].sort()[1]);
     for (var i=0;i<42;i++){
       var d = new Date(ini); d.setDate(ini.getDate()+i); var ds = iso(d), lt = liturgia(ds);
-      var rs = reunioesDoDia(ds), ms = miss.filter(function(m){ return m.data===ds; });
+      var rs = reunioesDoDia(ds), ps = prev[ds]||[];
       var itens = rs.map(function(r){ return '<span class="ev reu">◷ '+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; })
-        .concat(ms.map(function(m){ return '<span class="ev mis'+(m.privada?' pes':'')+(m.feita?' feita':(ds<hoje?' atrasada':''))+'">'+(m.feita?'✓ ':'□ ')+esc(m.titulo)+'</span>'; }))
-        .concat((prev[ds]||[]).map(function(x){ return x.tipo==='r' ? '<span class="ev reu prevista" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisus · iteratur ')+nomeRec(x.r.recorrencia).toLowerCase())+'">'+esc(x.r.inicio)+' '+esc(x.r.titulo)+'</span>' : '<span class="ev mis prevista'+(x.m.privada?' pes':'')+'" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisa · iteratur ')+nomeRec(x.m.recorrencia).toLowerCase())+'">'+esc(x.m.titulo)+'</span>'; }));
-      var pts = rs.map(function(){ return '<i class="r"></i>'; }).concat(ms.map(function(){ return '<i></i>'; })).concat((prev[ds]||[]).map(function(){ return '<i class="p"></i>'; })).slice(0,5).join('');
+        .concat(ps.map(function(r){ return '<span class="ev reu prevista" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisus · iteratur ')+nomeRec(r.recorrencia).toLowerCase())+'">'+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; }));
+      var pts = rs.map(function(){ return '<i class="r"></i>'; }).concat(ps.map(function(){ return '<i class="p"></i>'; })).slice(0,5).join('');
       /* o santo ou a festa do dia aparece só na faixa colorida do topo, com a dica ao passar o mouse */
       var dicaFes = lt.fes ? tituloFes(lt.fes) : '';
-      h += '<button type="button" class="cal-dia'+(d.getMonth()!==mes?' fora':'')+(ds===hoje?' hoje':'')+(ds===diaSel?' sel':'')+'" data-dia="'+ds+'" aria-pressed="'+(ds===diaSel)+'" style="--lc:'+CORES_LIT[lt.cor]+'"'+(dicaFes ? ' title="'+esc(dicaFes)+'"' : '')+' aria-label="'+esc(dataLonga(ds))+(lt.fes?', '+esc(tr(lt.fes.nome)):'')+', '+plural(rs.length,'reunião','reuniões')+L(' e ',' and ',' y ',' et ')+plural(ms.length,'missão','missões')+'">'+
+      h += '<button type="button" class="cal-dia'+(d.getMonth()!==mes?' fora':'')+(ds===hoje?' hoje':'')+(ds===diaSel?' sel':'')+'" data-dia="'+ds+'" aria-pressed="'+(ds===diaSel)+'" style="--lc:'+CORES_LIT[lt.cor]+'"'+(dicaFes ? ' title="'+esc(dicaFes)+'"' : '')+' aria-label="'+esc(dataLonga(ds))+(lt.fes?', '+esc(tr(lt.fes.nome)):'')+', '+plural(rs.length,'reunião','reuniões')+'">'+
         '<span class="cal-lit'+(lt.fes && lt.fes.grau!=='m' ? ' fes' : '')+'" aria-hidden="true"></span><span class="cal-num">'+d.getDate()+'</span>'+itens.slice(0,3).join('')+(itens.length>3 ? '<span class="ev-mais">+'+(itens.length-3)+' mais</span>' : '')+'<span class="cal-pontos">'+pts+'</span></button>';
     }
     document.getElementById('cal').innerHTML = h;
-    var rs2 = reunioesDoDia(diaSel), ms2 = miss.filter(function(m){ return m.data===diaSel; }), lt2 = liturgia(diaSel);
-    var corpo = rs2.map(linhaReuniao).join('') + ms2.map(function(m){
-      var c = m.feita ? (podeReabrir(m) ? '<button class="circ feita" type="button" data-reabrir="'+m.id+'" aria-label="'+esc(L('Voltar a fazer','Mark as not done','Volver a hacer','Iterum facere'))+': '+esc(m.titulo)+'" title="'+esc(L('Cumprida · clique para voltar a fazer','Done · click to mark as not done','Cumplida · haz clic para volver a hacer','Perfecta · preme ut iterum facias'))+'">'+CHECK+'</button>' : '<span class="circ feita" role="img" aria-label="Cumprida">'+CHECK+'</span>') : '<button class="circ" type="button" data-cumprir="'+m.id+'" aria-label="Cumprir missão: '+esc(m.titulo)+'">'+CHECK+'</button>';
-      return '<div class="dia-item'+(m.feita?' feita':'')+'" data-id="'+m.id+'">'+c+'<div class="t"><b role="button" tabindex="0" data-dia-ver="'+m.id+'">'+esc(m.titulo)+'</b>'+pilulas(m.tags)+(m.privada ? '<span class="st priv">'+I_CADEADO+esc(m.area ? tr(m.area) : L('Pessoal','Personal','Personal','Privata'))+'</span>' : '')+'</div>'+(m.privada || m.resp===eu ? '' : av(m.resp))+'</div>';
-    }).join('') + (prev[diaSel]||[]).map(function(x){
-      var rotulo = '<span class="prev-rot">'+I_REPETE+L('Prevista','Planned','Prevista','Praevisa')+' · '+esc(nomeRec(x.tipo==='r' ? x.r.recorrencia : x.m.recorrencia))+'</span>';
-      var z = x.tipo==='r' ? x.r : x.m;
-      return '<div class="dia-item prevista"><span class="circ" aria-hidden="true"></span><div class="t"><b>'+(x.tipo==='r' ? esc(z.inicio)+' ' : '')+esc(z.titulo)+'</b>'+pilulas(z.tags)+rotulo+'</div></div>';
+    var ps2 = prev[diaSel]||[], lt2 = liturgia(diaSel);
+    var corpo = reunioesDoDia(diaSel).map(linhaReuniao).join('') + ps2.map(function(r){
+      var rotulo = '<span class="prev-rot">'+I_REPETE+L('Prevista','Planned','Prevista','Praevisa')+' · '+esc(nomeRec(r.recorrencia))+'</span>';
+      return '<div class="dia-item prevista"><span class="circ" aria-hidden="true"></span><div class="t"><b>'+esc(r.inicio)+' '+esc(r.titulo)+'</b>'+pilulas(r.tags)+rotulo+'</div></div>';
     }).join('');
-    if ((prev[diaSel]||[]).length) corpo += '<p class="prev-nota">'+L('As previstas são as próximas repetições. Elas viram missões e reuniões de verdade quando a anterior for cumprida.','Planned items are the next repetitions. They become real missions and meetings once the previous one is done.','Las previstas son las próximas repeticiones. Se vuelven misiones y reuniones reales cuando se cumple la anterior.','Praevisa sunt proximae iterationes; verae fiunt cum prior perfecta est.')+'</p>';
+    if (ps2.length) corpo += '<p class="prev-nota">'+L('As previstas são as próximas repetições. Elas viram reuniões de verdade quando a anterior for feita.','Planned items are the next repetitions. They become real meetings once the previous one is done.','Las previstas son las próximas repeticiones. Se vuelven reuniones reales cuando se hace la anterior.','Praevisi sunt proximae iterationes; veri fiunt cum prior habitus est.')+'</p>';
     document.getElementById('dia-painel').innerHTML = '<div class="dia-topo"><div style="display:grid;gap:2px"><h4>'+esc(dataLonga(diaSel).replace(/^./, function(c){ return c.toUpperCase(); }))+'</h4>'+htmlLit(lt2)+'</div><button class="btn btn-claro btn-p dia-marcar" type="button" data-nova-reuniao="'+diaSel+'">Marcar reunião</button></div>'+
-      (corpo || '<p class="drive-msg">Nada marcado para este dia.</p>');
+      (corpo || '<p class="drive-msg" data-sem-tr>'+L('Nenhuma reunião neste dia.','No meetings on this day.','Ninguna reunión en este día.','Nullus conventus hoc die.')+'</p>');
   }
   document.getElementById('vista-agenda').addEventListener('click', function(e){
-    var dv = e.target.closest('[data-dia-ver]'); if (dv && window.oraIrParaMissao){ window.oraIrParaMissao(dv.getAttribute('data-dia-ver'), true); return; }
     var a = e.target.closest('[data-ag]');
     if (a){ var v = +a.getAttribute('data-ag'); if (v===0){ mesAgenda = new Date(); mesAgenda.setDate(1); diaSel = hoje; } else mesAgenda.setMonth(mesAgenda.getMonth()+v); renderAgenda(); return; }
     var d = e.target.closest('[data-dia]'); if (d){ diaSel = d.getAttribute('data-dia'); renderAgenda(); return; }
     var nr = e.target.closest('[data-nova-reuniao]'); if (nr){ abrirReuniao(null, nr.getAttribute('data-nova-reuniao')||diaSel); return; }
     var er = e.target.closest('[data-editar-reuniao]'); if (er){ abrirReuniao(er.getAttribute('data-editar-reuniao')); return; }
-    var c = e.target.closest('[data-cumprir]'); if (c){ cumprir(c.getAttribute('data-cumprir')); return; }
-    var ra = e.target.closest('[data-reabrir]'); if (ra){ reabrir(ra.getAttribute('data-reabrir')); }
   });
 
   function htmlLit(lt){
