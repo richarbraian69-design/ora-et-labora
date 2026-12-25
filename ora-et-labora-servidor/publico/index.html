@@ -2138,6 +2138,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
             <button class="btn btn-escuro btn-p ag-marcar" type="button" data-nova-reuniao>Marcar reunião</button>
           </div>
           <div class="cal" id="cal"></div>
+          <div class="ver-feitas-barra" id="ag-feitas" data-sem-tr></div>
           <div class="painel dia-painel" id="dia-painel"></div>
         </section>
 
@@ -2483,7 +2484,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         <label class="ficha-texto">Local ou link<input class="campo" id="r-local" maxlength="300" placeholder="Ex.: https://meet.google.com/... ou escritório"></label>
         <label class="ficha-texto">Descrição<textarea class="campo" id="r-desc" placeholder="O que será decidido nesta reunião."></textarea></label>
       </details>
-      <button class="ficha-apagar" type="button" id="excluir-reuniao" hidden>Excluir reunião</button>
+      <button class="ficha-apagar" type="button" id="excluir-reuniao" data-sem-tr hidden></button>
+      <button class="ficha-apagar" type="button" id="excluir-serie" data-sem-tr hidden></button>
     </div>
   </form>
 </div>
@@ -4596,7 +4598,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     var ap = aprovacoes(), pes = minhasPessoais().filter(function(m){ return !m.feita && m.data && m.data<=hoje; }).length;
     /* Hoje conta só as missões por fazer de hoje e as atrasadas (como a lista) */
     var qtd = { hoje:s.atras.length+s.hoje.length+((filtro==='todos' || filtro===eu) && !filtroTag ? pes : 0), todas:s.atras.length+s.hoje.length+s.prox.length+s.sem.length, atrasadas:s.atras.length, proximas:s.prox.length+s.sem.length, cumpridas:s.feitas.length,
-      agenda:reunioesFiltradas().filter(function(r){ return r.data>=hoje; }).length, aprovar:ap.minhas.length+ap.ajustes.length, pessoal:pes||null, clientes:state.tags.length||null };
+      agenda:reunioesFiltradas().filter(function(r){ return !r.feita && r.data>=hoje; }).length, aprovar:ap.minhas.length+ap.ajustes.length, pessoal:pes||null, clientes:state.tags.length||null };
     var GRUPO_MISSOES = ['hoje','todas','atrasadas','proximas','cumpridas','aprovar'];
     var itemNav = function(v){
       var q = qtd[v[0]], nome = nomeVista(v);
@@ -4982,26 +4984,47 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     do { if (!passoRec(d, rec, dd)) return null; } while (d < lim && ++g < 3000);
     return iso(d);
   }
-  function manterSeriesReunioes(){
-    var series = {}, criou = false;
+  /* a última vez de cada série; se ela não se repete mais, a série acabou (o servidor faz a mesma conta) */
+  function ultimasDasSeries(){
+    var series = {};
     (state.reunioes||[]).forEach(function(r){ if (!r.serie) return; var u = series[r.serie]; if (!u || r.data > u.data) series[r.serie] = r; });
+    return series;
+  }
+  function vezDaSerie(u, ds){
+    return {id:'r'+u.serie+'@'+ds, serie:u.serie, titulo:u.titulo, data:ds, inicio:u.inicio, fim:u.fim||'', pessoas:(u.pessoas||[]).slice(), local:u.local||'', descricao:u.descricao||'', tags:(u.tags||[]).slice(), recorrencia:u.recorrencia, exemplo:!!u.exemplo, criadaPor:u.criadaPor||eu, feita:false};
+  }
+  function manterSeriesReunioes(){
+    var series = ultimasDasSeries(), criou = false;
     Object.keys(series).forEach(function(k){
       var u = series[k]; if (!u.recorrencia) return;
       if (u.data >= hoje && !u.feita) return;
-      var nd = proximaReuniaoData(u.data, u.recorrencia, u.data < hoje ? hoje : dia(1)); if (!nd) return;
-      var nid = 'r'+k+'@'+nd; if (acharReuniao(nid)) return;
-      state.reunioes.push({id:nid, serie:k, titulo:u.titulo, data:nd, inicio:u.inicio, fim:u.fim||'', pessoas:(u.pessoas||[]).slice(), local:u.local||'', descricao:u.descricao||'', tags:(u.tags||[]).slice(), recorrencia:u.recorrencia, exemplo:!!u.exemplo, criadaPor:u.criadaPor||eu, feita:false});
+      var nd = proximaReuniaoData(u.data, u.recorrencia, u.data < hoje ? hoje : dia(1)); if (!nd || acharReuniao('r'+k+'@'+nd)) return;
+      state.reunioes.push(vezDaSerie(u, nd));
       criou = true;
     });
     return criou;
+  }
+  /* prevista: ainda não existe, só aparece na Agenda. Ao marcar, mudar ou excluir ela vira reunião de verdade,
+     junto com as que vêm antes dela, porque a série continua sempre a partir da última */
+  function acharPrevista(id){
+    var p = /^r(.+)@(\d{4}-\d\d-\d\d)$/.exec(id||''), u = p && ultimasDasSeries()[p[1]];
+    return u && u.recorrencia && p[2] > u.data ? Object.assign(vezDaSerie(u, p[2]), {prevista:true}) : null;
+  }
+  function criarPrevista(id){
+    var r = acharReuniao(id), v = r ? null : acharPrevista(id); if (!v) return r;
+    var u = ultimasDasSeries()[v.serie], d = paraData(u.data), dd = d.getDate(), g = 0;
+    while (passoRec(d, u.recorrencia, dd) && ++g < 3000){
+      var ds = iso(d); if (ds > v.data) break;
+      if (ds >= hoje && !acharReuniao('r'+v.serie+'@'+ds)) state.reunioes.push(vezDaSerie(u, ds));
+    }
+    return acharReuniao(id);
   }
   document.addEventListener('click', function(e){
     var b = e.target.closest('[data-reuniao-feita]'); if (!b) return;
     e.preventDefault(); e.stopPropagation(); marcarReuniaoFeita(b.getAttribute('data-reuniao-feita'));
   }, true);
   function marcarReuniaoFeita(id){
-    var r = acharReuniao(id); if (!r) return;
-    var antesR = JSON.stringify(state.reunioes);
+    var antesR = JSON.stringify(state.reunioes), r = criarPrevista(id); if (!r) return;
     r.feita = !r.feita; r.feitaEm = r.feita ? new Date().toISOString() : null; r.feitaPor = r.feita ? eu : null;
     manterSeriesReunioes(); salvar(); render();
     avisarR(r.feita ? L('Reunião “'+r.titulo+'” marcada como feita.','Meeting “'+r.titulo+'” marked as done.','Reunión “'+r.titulo+'” marcada como hecha.','Conventus “'+r.titulo+'” habitus notatus.')+(r.recorrencia ? ' '+L('A próxima já está na agenda.','The next one is already scheduled.','La próxima ya está en la agenda.','Proximus iam in fastis est.') : '') : L('Reunião desmarcada.','Meeting unmarked.','Reunión desmarcada.','Conventus revocatus.'), antesR);
@@ -5075,12 +5098,12 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function linhaReuniao(r){
     var agora = new Date(), passou = r.data<hoje || (r.data===hoje && (r.fim||'24:00') < pad(agora.getHours())+':'+pad(agora.getMinutes()));   /* terminou: não há mais em que entrar */
     var lig = ehLink(r.local||''), rot = L('Reunião feita','Meeting done','Reunión hecha','Conventus habitus')+': '+esc(r.titulo);
-    return '<article class="linha reuniao'+(r.feita?' feita':'')+'" data-reuniao="'+r.id+'"><button class="circ chk-r'+(r.feita?' feita':'')+'" type="button" data-reuniao-feita="'+r.id+'" aria-pressed="'+!!r.feita+'" title="'+(r.feita ? L('Reunião feita. Clique para desmarcar','Meeting done. Click to undo','Reunión hecha. Haz clic para desmarcar','Conventus habitus. Preme ut revoces') : L('Marcar reunião como feita','Mark meeting as done','Marcar reunión como hecha','Conventum habitum notare'))+'" aria-label="'+rot+'">'+CHECK+'</button>'+
+    return '<article class="linha reuniao'+(r.feita?' feita':'')+(r.prevista?' prevista':'')+'" data-reuniao="'+r.id+'"><button class="circ chk-r'+(r.feita?' feita':'')+'" type="button" data-reuniao-feita="'+r.id+'" aria-pressed="'+!!r.feita+'" title="'+(r.feita ? L('Reunião feita. Clique para desmarcar','Meeting done. Click to undo','Reunión hecha. Haz clic para desmarcar','Conventus habitus. Preme ut revoces') : L('Marcar reunião como feita','Mark meeting as done','Marcar reunión como hecha','Conventum habitum notare'))+'" aria-label="'+rot+'">'+CHECK+'</button>'+
       '<span class="hora">'+esc(r.inicio)+(r.fim ? '<small>'+esc(r.fim)+'</small>' : '')+'</span>'+
       '<div class="r-cnt"><h4 class="r-titulo" data-editar-reuniao="'+r.id+'" role="button" tabindex="0" title="'+esc(L('Abrir a reunião','Open the meeting','Abrir la reunión','Conventum aperire'))+'">'+esc(r.titulo)+'</h4>'+
-        '<div class="reu-meta">'+pilulas(r.tags)+(r.recorrencia ? '<span class="reu-rep" title="'+L('Reunião recorrente','Recurring meeting','Reunión recurrente','Conventus iteratus')+'">'+I_REPETE+esc(nomeRec(r.recorrencia))+'</span>' : '')+(r.pessoas.length>1 || r.pessoas[0]!==eu ? '<span class="avs">'+r.pessoas.map(av).join('')+'</span>' : '')+(r.local && !lig ? '<span>'+esc(r.local)+'</span>' : '')+'</div>'+
-        (r.descricao ? '<p class="r-desc">'+esc(r.descricao)+'</p>' : '')+htmlNotasReuniao(r)+'</div>'+
-      '<div class="r-acoes">'+(lig && !r.feita && !passou ? '<a class="btn btn-claro btn-p" href="'+esc(r.local)+'" target="_blank" rel="noopener" title="'+tr('Entrar na chamada')+'">'+L('Entrar','Join','Entrar','Intrare')+'</a>' : '')+botoesGravacao(r)+'</div></article>';
+        '<div class="reu-meta">'+pilulas(r.tags)+(r.recorrencia ? '<span class="reu-rep" title="'+L('Reunião recorrente','Recurring meeting','Reunión recurrente','Conventus iteratus')+'">'+I_REPETE+(r.prevista ? L('Prevista','Planned','Prevista','Praevisus')+' · ' : '')+esc(nomeRec(r.recorrencia))+'</span>' : '')+(r.pessoas.length>1 || r.pessoas[0]!==eu ? '<span class="avs">'+r.pessoas.map(av).join('')+'</span>' : '')+(r.local && !lig ? '<span>'+esc(r.local)+'</span>' : '')+'</div>'+
+        (r.descricao ? '<p class="r-desc">'+esc(r.descricao)+'</p>' : '')+(r.prevista ? '' : htmlNotasReuniao(r))+'</div>'+
+      '<div class="r-acoes">'+(lig && !r.feita && !passou && !r.prevista ? '<a class="btn btn-claro btn-p" href="'+esc(r.local)+'" target="_blank" rel="noopener" title="'+tr('Entrar na chamada')+'">'+L('Entrar','Join','Entrar','Intrare')+'</a>' : '')+(r.prevista ? '' : botoesGravacao(r))+'</div></article>';
   }
   /* ---------- Reuniões gravadas: grava a aba da reunião + o microfone, transcreve no Groq e o Claude separa as demandas ---------- */
   var I_REC = svgIcone('<circle cx="10" cy="10" r="6.5"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/>',1.6);
@@ -6096,45 +6119,44 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   function previstas(ate){
     var porDia = {}, reais = {};
     (state.reunioes||[]).forEach(function(r){ reais[r.data+'|'+norm(r.titulo)] = 1; });
-    var series = {};
-    reunioesFiltradas().forEach(function(r){ if (!r.serie || !r.recorrencia) return; var u = series[r.serie]; if (!u || r.data > u.data) series[r.serie] = r; });
+    var series = ultimasDasSeries(), filtradas = reunioesFiltradas();
     Object.keys(series).forEach(function(k){
-      var u = series[k], d = paraData(u.data), dd = d.getDate(), g = 0;
+      var u = series[k]; if (!u.recorrencia || filtradas.indexOf(u)<0) return;
+      var d = paraData(u.data), dd = d.getDate(), g = 0;
       while (passoRec(d, u.recorrencia, dd) && ++g < 400){
         var ds = iso(d); if (ds > ate) break;
-        if (ds >= hoje && !reais[ds+'|'+norm(u.titulo)]) (porDia[ds] = porDia[ds] || []).push(u);
+        if (ds >= hoje && !reais[ds+'|'+norm(u.titulo)]) (porDia[ds] = porDia[ds] || []).push(Object.assign(vezDaSerie(u, ds), {prevista:true}));
       }
     });
     return porDia;
   }
+  var verAgFeitas = lsGet('ora-ag-feitas')==='1';   /* as feitas saem da Agenda; o botão embaixo do mês mostra */
   function renderAgenda(){
     var ano = mesAgenda.getFullYear(), mes = mesAgenda.getMonth();
     document.getElementById('ag-mes').innerHTML = nomeMes(mes)+' <em>'+ano+'</em>';
     var primeiro = new Date(ano, mes, 1, 12), ini = new Date(primeiro); ini.setDate(1 - ((primeiro.getDay()+6)%7));
     var h = diasCurtos().map(function(d){ return '<div class="cal-sem" data-sem-tr>'+d+'</div>'; }).join('');
-    var fimCal = new Date(ini); fimCal.setDate(ini.getDate()+41); var prev = previstas([iso(fimCal), diaSel].sort()[1]);
+    var fimCal = new Date(ini); fimCal.setDate(ini.getDate()+41); var prev = previstas([iso(fimCal), diaSel].sort()[1]), nFeitas = 0;
+    var doDia = function(ds){ return reunioesDoDia(ds).filter(function(r){ return !r.feita || verAgFeitas; }).concat(prev[ds]||[]).sort(function(a,b){ return a.inicio<b.inicio?-1:1; }); };
     for (var i=0;i<42;i++){
       var d = new Date(ini); d.setDate(ini.getDate()+i); var ds = iso(d), lt = liturgia(ds);
-      var rs = reunioesDoDia(ds), ps = prev[ds]||[];
-      var itens = rs.map(function(r){ return '<span class="ev reu">◷ '+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; })
-        .concat(ps.map(function(r){ return '<span class="ev reu prevista" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisus · iteratur ')+nomeRec(r.recorrencia).toLowerCase())+'">'+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; }));
-      var pts = rs.map(function(){ return '<i class="r"></i>'; }).concat(ps.map(function(){ return '<i class="p"></i>'; })).slice(0,5).join('');
+      var rs = doDia(ds); nFeitas += reunioesDoDia(ds).filter(function(r){ return r.feita; }).length;
+      var itens = rs.map(function(r){ return r.prevista ? '<span class="ev reu prevista" title="'+esc(L('Prevista · repete ','Planned · repeats ','Prevista · se repite ','Praevisus · iteratur ')+nomeRec(r.recorrencia).toLowerCase())+'">'+esc(r.inicio)+' '+esc(r.titulo)+'</span>' : '<span class="ev reu'+(r.feita ? ' feita' : '')+'">'+(r.feita ? '✓ ' : '◷ ')+esc(r.inicio)+' '+esc(r.titulo)+'</span>'; });
+      var pts = rs.map(function(r){ return '<i class="'+(r.prevista ? 'p' : 'r')+'"></i>'; }).slice(0,5).join('');
       /* o santo ou a festa do dia aparece só na faixa colorida do topo, com a dica ao passar o mouse */
       var dicaFes = lt.fes ? tituloFes(lt.fes) : '';
       h += '<button type="button" class="cal-dia'+(d.getMonth()!==mes?' fora':'')+(ds===hoje?' hoje':'')+(ds===diaSel?' sel':'')+'" data-dia="'+ds+'" aria-pressed="'+(ds===diaSel)+'" style="--lc:'+CORES_LIT[lt.cor]+'"'+(dicaFes ? ' title="'+esc(dicaFes)+'"' : '')+' aria-label="'+esc(dataLonga(ds))+(lt.fes?', '+esc(tr(lt.fes.nome)):'')+', '+plural(rs.length,'reunião','reuniões')+'">'+
         '<span class="cal-lit'+(lt.fes && lt.fes.grau!=='m' ? ' fes' : '')+'" aria-hidden="true"></span><span class="cal-num">'+d.getDate()+'</span>'+itens.slice(0,3).join('')+(itens.length>3 ? '<span class="ev-mais">+'+(itens.length-3)+' mais</span>' : '')+'<span class="cal-pontos">'+pts+'</span></button>';
     }
     document.getElementById('cal').innerHTML = h;
-    var ps2 = prev[diaSel]||[], lt2 = liturgia(diaSel);
-    var corpo = reunioesDoDia(diaSel).map(linhaReuniao).join('') + ps2.map(function(r){
-      var rotulo = '<span class="prev-rot">'+I_REPETE+L('Prevista','Planned','Prevista','Praevisa')+' · '+esc(nomeRec(r.recorrencia))+'</span>';
-      return '<div class="dia-item prevista"><span class="circ" aria-hidden="true"></span><div class="t"><b>'+esc(r.inicio)+' '+esc(r.titulo)+'</b>'+pilulas(r.tags)+rotulo+'</div></div>';
-    }).join('');
-    if (ps2.length) corpo += '<p class="prev-nota">'+L('As previstas são as próximas repetições. Elas viram reuniões de verdade quando a anterior for feita.','Planned items are the next repetitions. They become real meetings once the previous one is done.','Las previstas son las próximas repeticiones. Se vuelven reuniones reales cuando se hace la anterior.','Praevisi sunt proximae iterationes; veri fiunt cum prior habitus est.')+'</p>';
+    document.getElementById('ag-feitas').innerHTML = nFeitas ? '<button class="ver-feitas" type="button" data-ag-feitas>'+(verAgFeitas ? L('Ocultar reuniões feitas','Hide finished meetings','Ocultar reuniones hechas','Conventus habitos celare') : L('Ver reuniões feitas','Show finished meetings','Ver reuniones hechas','Conventus habitos videre'))+' <span class="n">'+nFeitas+'</span></button>' : '';
+    var lt2 = liturgia(diaSel), corpo = doDia(diaSel).map(linhaReuniao).join('');
+    if ((prev[diaSel]||[]).length) corpo += '<p class="prev-nota" data-sem-tr>'+L('As previstas são as próximas repetições. Você já pode marcar, mudar ou excluir qualquer uma.','Planned items are the next repetitions. You can already check, change or delete any of them.','Las previstas son las próximas repeticiones. Ya puedes marcar, cambiar o eliminar cualquiera.','Praevisi sunt proximae iterationes; iam notari, mutari vel deleri possunt.')+'</p>';
     document.getElementById('dia-painel').innerHTML = '<div class="dia-topo"><div style="display:grid;gap:2px"><h4>'+esc(dataLonga(diaSel).replace(/^./, function(c){ return c.toUpperCase(); }))+'</h4>'+htmlLit(lt2)+'</div><button class="btn btn-claro btn-p dia-marcar" type="button" data-nova-reuniao="'+diaSel+'">Marcar reunião</button></div>'+
       (corpo || '<p class="drive-msg" data-sem-tr>'+L('Nenhuma reunião neste dia.','No meetings on this day.','Ninguna reunión en este día.','Nullus conventus hoc die.')+'</p>');
   }
   document.getElementById('vista-agenda').addEventListener('click', function(e){
+    if (e.target.closest('[data-ag-feitas]')){ verAgFeitas = !verAgFeitas; lsSet('ora-ag-feitas', verAgFeitas ? '1' : ''); renderAgenda(); return; }
     var a = e.target.closest('[data-ag]');
     if (a){ var v = +a.getAttribute('data-ag'); if (v===0){ mesAgenda = new Date(); mesAgenda.setDate(1); diaSel = hoje; } else mesAgenda.setMonth(mesAgenda.getMonth()+v); renderAgenda(); return; }
     var d = e.target.closest('[data-dia]'); if (d){ diaSel = d.getAttribute('data-dia'); renderAgenda(); return; }
@@ -7164,7 +7186,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
   }
   function abrirReuniao(id, data){
     editandoReuniao = id || null;
-    var r = id ? acharReuniao(id) : null;
+    var r = id ? acharReuniao(id) || acharPrevista(id) : null;
     document.getElementById('fr-tit').innerHTML = '<span data-sem-tr>'+(r ? L('Editar <em>reunião</em>','Edit <em>meeting</em>','Editar <em>reunión</em>','Conventum <em>emendare</em>') : L('Nova <em>reunião</em>','New <em>meeting</em>','Nueva <em>reunión</em>','Novus <em>conventus</em>'))+'</span>';
     document.getElementById('r-titulo').value = r ? r.titulo : '';
     document.getElementById('r-data').value = r ? r.data : (data||hoje);
@@ -7175,7 +7197,8 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     document.getElementById('r-rec').innerHTML = opcoesRec(r ? (r.recorrencia||'') : '');
     reuniaoPessoas = r ? r.pessoas.slice() : [eu]; reuniaoTags = r ? (r.tags||[]).slice() : (filtroTag ? [filtroTag] : []);
     renderPessoasReuniao(); document.getElementById('r-tags').innerHTML = seletorTags('reuniao', reuniaoTags);
-    document.getElementById('excluir-reuniao').hidden = !r;
+    var rep = !!(r && r.serie && r.recorrencia); botoesExcluirR(rep);
+    document.getElementById('excluir-reuniao').hidden = !r; document.getElementById('excluir-serie').hidden = !rep;
     document.getElementById('r-ok').textContent = r ? L('Salvar','Save','Guardar','Servare') : L('Criar','Create','Crear','Creare');
     document.getElementById('r-mais').open = !!r;   /* editar mostra tudo */
     folhaAbrir(formR, 'r-titulo');
@@ -7186,15 +7209,36 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if (p){ var id = p.getAttribute('data-part'), i = reuniaoPessoas.indexOf(id); if (i>=0) reuniaoPessoas.splice(i,1); else reuniaoPessoas.push(id); renderPessoasReuniao(); }
   });
   document.getElementById('cancelar-reuniao').addEventListener('click', folhaSair);
-  document.getElementById('excluir-reuniao').addEventListener('click', function(){
-    var b = this;
-    if (!b.classList.contains('confirmar')){ b.classList.add('confirmar'); b.textContent = 'Clique de novo para excluir'; setTimeout(function(){ b.classList.remove('confirmar'); b.textContent = 'Excluir reunião'; }, 3500); return; }
-    excluirReuniao(editandoReuniao);
+  function botoesExcluirR(rep){
+    var a = document.getElementById('excluir-reuniao'), b = document.getElementById('excluir-serie');
+    a.classList.remove('confirmar'); b.classList.remove('confirmar');
+    a.textContent = rep ? L('Excluir só esta','Delete only this one','Eliminar solo esta','Hunc tantum delere') : L('Excluir reunião','Delete meeting','Eliminar reunión','Conventum delere');
+    b.textContent = L('Excluir esta e as próximas','Delete this and the next ones','Eliminar esta y las próximas','Hunc et sequentes delere');
+  }
+  [['excluir-reuniao', false], ['excluir-serie', true]].forEach(function(x){
+    document.getElementById(x[0]).addEventListener('click', function(){
+      var b = this;
+      if (!b.classList.contains('confirmar')){
+        botoesExcluirR(!document.getElementById('excluir-serie').hidden); b.classList.add('confirmar'); b.textContent = L('Clique de novo para excluir','Click again to delete','Haz clic de nuevo para eliminar','Iterum preme ut deleas');
+        setTimeout(function(){ if (b.classList.contains('confirmar')) botoesExcluirR(!document.getElementById('excluir-serie').hidden); }, 3500); return;
+      }
+      excluirReuniao(editandoReuniao, x[1]);
+    });
   });
-  function excluirReuniao(id){
-    var antesR = JSON.stringify(state.reunioes);
-    state.reunioes = state.reunioes.filter(function(r){ return r.id!==id; }); if (editandoReuniao===id) folhaFechar(); salvar(); render();
-    avisarR('Reunião excluída.', antesR);
+  /* numa reunião que se repete: só esta (a série segue na próxima data) ou esta e as próximas (a série acaba; as feitas ficam no histórico) */
+  function excluirReuniao(id, serie){
+    var antesR = JSON.stringify(state.reunioes), r = criarPrevista(id); if (!r) return;
+    var u = r.serie && ultimasDasSeries()[r.serie], repete = !!(u && u.recorrencia);
+    if (serie && r.serie){
+      state.reunioes = state.reunioes.filter(function(x){ return x!==r && !(x.serie===r.serie && x.data>=r.data && !x.feita); });
+      var fim = ultimasDasSeries()[r.serie]; if (fim) fim.recorrencia = '';
+    } else {
+      if (u===r && repete){ var nd = proximaReuniaoData(r.data, r.recorrencia, hoje); if (nd) state.reunioes.push(vezDaSerie(r, nd)); }
+      state.reunioes = state.reunioes.filter(function(x){ return x!==r; });
+      if (u===r && !repete){ var ant = ultimasDasSeries()[r.serie]; if (ant) ant.recorrencia = ''; }   /* a série já tinha acabado: continua acabada */
+    }
+    if (editandoReuniao===id) folhaFechar(); salvar(); render();
+    avisarR(serie ? L('Reunião excluída. Ela não se repete mais.','Meeting deleted. It no longer repeats.','Reunión eliminada. Ya no se repite.','Conventus deletus; non iam iteratur.') : L('Reunião excluída.','Meeting deleted.','Reunión eliminada.','Conventus deletus.')+(repete ? ' '+L('As próximas continuam.','The next ones remain.','Las próximas continúan.','Sequentes manent.') : ''), antesR);
   }
   formR.addEventListener('submit', function(e){
     e.preventDefault();
@@ -7204,7 +7248,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if (fim && fim<=ini){ document.getElementById('r-fim').focus(); avisar('O fim precisa ser depois do início.'); return; }
     if (!reuniaoPessoas.length) reuniaoPessoas = [eu];
     var dados = {titulo:t, data:d, inicio:ini, fim:fim, pessoas:reuniaoPessoas.slice(), local:document.getElementById('r-local').value.trim(), descricao:document.getElementById('r-desc').value.trim(), tags:reuniaoTags.slice(), recorrencia:valorRec(document.getElementById('r-rec'))};
-    if (editandoReuniao){ var re0 = acharReuniao(editandoReuniao); Object.assign(re0, dados); if (dados.recorrencia && !re0.serie) re0.serie = re0.id; }
+    if (editandoReuniao){ var re0 = criarPrevista(editandoReuniao); Object.assign(re0, dados); if (dados.recorrencia && !re0.serie) re0.serie = re0.id; }
     else { var nr = Object.assign({id:uid(), exemplo:false, criadaPor:eu, feita:false}, dados); if (nr.recorrencia) nr.serie = nr.id; state.reunioes.push(nr); }
     manterSeriesReunioes();
     var editou = !!editandoReuniao; folhaFechar(); salvar();
@@ -9651,12 +9695,16 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
       return l;
     }
     function itensReuniao(ctx, row){
-      var r = acharReuniao(row.getAttribute('data-reuniao') || row.getAttribute('data-rh-it')); if (!r) return [];
+      var idR = row.getAttribute('data-reuniao') || row.getAttribute('data-rh-it'), r = acharReuniao(idR) || acharPrevista(idR); if (!r) return [];
       var l = [{ rotulo: r.feita ? L('Desmarcar como feita','Mark as not done','Desmarcar como hecha','Revocare') : L('Marcar como feita','Mark as done','Marcar como hecha','Habitum notare'), fazer: function(){ marcarReuniaoFeita(r.id); } }];
       if (!r.feita && ehLink(r.local||'')) l.push({ rotulo: L('Entrar na chamada','Join the call','Entrar en la llamada','Intrare'), fazer: function(){ window.open(r.local, '_blank', 'noopener'); } });
       l.push({ rotulo: L('Editar','Edit','Editar','Emendare'), fazer: function(){ abrirReuniao(r.id); } });
       if (r.ata && vista!=='reunioes') l.push({ rotulo: L('Ver a ata','See the minutes','Ver el acta','Acta videre'), fazer: function(){ rhAberta = r.id; vista = 'reunioes'; render(); var it = document.querySelector('[data-rh-it="'+r.id+'"]'); if (it) it.scrollIntoView({ block: 'center' }); } });
-      l.push(pedirApagar(ctx, function(){ excluirReuniao(r.id); }));
+      if (r.serie && r.recorrencia) l.push({ rotulo: L('Apagar…','Delete…','Borrar…','Delere…'), perigo: true, fazer: outraEtapa(ctx, [
+        { rotulo: L('Cancelar','Cancel','Cancelar','Omittere'), fazer: function(){} },
+        { rotulo: L('Só esta','Only this one','Solo esta','Hunc tantum'), perigo: true, fazer: function(){ excluirReuniao(r.id); } },
+        { rotulo: L('Esta e as próximas','This and the next ones','Esta y las próximas','Hunc et sequentes'), perigo: true, fazer: function(){ excluirReuniao(r.id, true); } }]) });
+      else l.push(pedirApagar(ctx, function(){ excluirReuniao(r.id); }));
       return l;
     }
     window.oraItensCliente = itensCliente;
