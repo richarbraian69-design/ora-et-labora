@@ -6309,7 +6309,7 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
           (souAdmin && p.id!==eu ? '<button class="icone-btn" type="button" data-membro-mais="'+p.id+'" aria-label="'+L('Opções de ','Options for ','Opciones de ','Optiones: ')+esc(p.nome)+'" title="'+L('Mais opções','More options','Más opciones','Plura')+'">'+I_MAIS+'</button>' : '')+'</div></div>';
       }).join('')+(souAdmin ? '<details class="aj-novo"><summary>'+L('Adicionar pessoa','Add person','Añadir persona','Addere')+'</summary><form class="form-linha" id="membro-form" autocomplete="off"><input class="campo" id="mb-nome" maxlength="40" placeholder="Nome do novo membro" required><input class="campo" id="mb-senha" type="text" minlength="4" maxlength="100" placeholder="Senha inicial" required><button class="btn btn-escuro btn-p" type="submit">Adicionar</button></form></details>' : '<p class="nota">Só o administrador adiciona ou remove pessoas.</p>');
       var conta = document.getElementById('aj-conta'); conta.hidden = false;
-      conta.innerHTML = '<p class="det-tit">Sua conta</p><form class="form-linha" id="conta-form" autocomplete="off"><input class="campo" id="ct-nome" maxlength="40" value="'+esc(pessoa(eu).nome)+'" aria-label="Seu nome"><input class="campo" id="ct-senha" type="password" minlength="4" maxlength="100" placeholder="Nova senha (opcional)" aria-label="Nova senha" autocomplete="new-password"><button class="btn btn-escuro btn-p" type="submit">Salvar</button></form>';
+      conta.innerHTML = '<p class="det-tit">Sua conta</p><form class="form-linha" id="conta-form" autocomplete="off"><input class="campo" id="ct-nome" maxlength="40" value="'+esc(pessoa(eu).nome)+'" aria-label="Seu nome"><input class="campo" id="ct-atual" type="password" maxlength="100" placeholder="Senha atual" aria-label="Senha atual" autocomplete="current-password"><input class="campo" id="ct-senha" type="password" minlength="4" maxlength="100" placeholder="Nova senha (opcional)" aria-label="Nova senha" autocomplete="new-password"><button class="btn btn-escuro btn-p" type="submit">Salvar</button></form>';
     } else
     document.getElementById('campos-eq').innerHTML = state.equipe.map(function(p,i){ return '<label>Membro '+(i+1)+'<input class="campo" id="eq-'+p.id+'" data-eq="'+p.id+'" value="'+esc(p.nome)+'" maxlength="30"></label>'; }).join('');
     var amd = document.getElementById('aj-modelos'), amdF = amd.contains(document.activeElement);
@@ -9051,24 +9051,26 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
     if(SERVIDOR&&logado&&(SYNC.pendente||SYNC.incompleto||SYNC.timer||SYNC.enviando)){e.preventDefault();e.returnValue='';}
   });
   function sessaoExpirou(){ if (!logado) return; logado = false; clearInterval(SYNC.laco); mostrarLogin('Sua sessão terminou. Entre de novo.'); }
-  var lgPrimeiro = false;
-  function mostrarLogin(msg, primeiro){
-    lgPrimeiro = !!primeiro; app.hidden = true; abertura.hidden = false; abertura.classList.remove('direta'); pararCitacoes();
+  var lgPrimeiro = false, lgTrocar = '';   /* lgTrocar: a senha temporária com que a pessoa acabou de entrar */
+  function mostrarLogin(msg, primeiro, temporaria){
+    lgPrimeiro = !!primeiro; lgTrocar = temporaria || ''; app.hidden = true; abertura.hidden = false; abertura.classList.remove('direta'); pararCitacoes();
     abertura.querySelector('.ab-acoes').hidden = true; document.getElementById('ab-info').hidden = true;
     document.getElementById('ab-login').hidden = false; abertura.classList.add('com-login');
-    document.getElementById('lg-tit').innerHTML = primeiro ? 'Primeiro acesso. Crie a conta do <b>administrador</b>; depois você adiciona a equipe em Configurações.' : 'Entre com seu nome e sua senha.';
-    document.getElementById('lg-conf-rot').hidden = !primeiro;
-    document.getElementById('lg-senha').setAttribute('autocomplete', primeiro ? 'new-password' : 'current-password');
-    document.getElementById('lg-btn').textContent = primeiro ? 'Criar conta e entrar' : 'Entrar';
+    document.getElementById('lg-tit').innerHTML = primeiro ? 'Primeiro acesso. Crie a conta do <b>administrador</b>; depois você adiciona a equipe em Configurações.' : lgTrocar ? 'Você entrou com uma senha temporária. Agora <b>crie a sua</b>.' : 'Entre com seu nome e sua senha.';
+    document.getElementById('lg-conf-rot').hidden = !primeiro && !lgTrocar;
+    document.getElementById('lg-nome').readOnly = !!lgTrocar; if (lgTrocar) document.getElementById('lg-senha').value = document.getElementById('lg-conf').value = '';
+    document.getElementById('lg-senha').setAttribute('autocomplete', primeiro || lgTrocar ? 'new-password' : 'current-password');
+    document.getElementById('lg-btn').textContent = primeiro ? 'Criar conta e entrar' : lgTrocar ? 'Salvar e entrar' : 'Entrar';
     var er = document.getElementById('lg-erro'); er.hidden = !msg; er.textContent = msg || '';
-    document.getElementById('lg-nome').focus();
+    document.getElementById(lgTrocar ? 'lg-senha' : 'lg-nome').focus();
   }
   document.getElementById('ab-login').addEventListener('submit', function(e){
     e.preventDefault();
     var nome = document.getElementById('lg-nome').value.trim(), senha = document.getElementById('lg-senha').value, er = document.getElementById('lg-erro');
-    if (lgPrimeiro && senha!==document.getElementById('lg-conf').value){ er.hidden = false; er.textContent = 'As senhas não conferem.'; return; }
+    if ((lgPrimeiro || lgTrocar) && senha!==document.getElementById('lg-conf').value){ er.hidden = false; er.textContent = 'As senhas não conferem.'; return; }
     document.getElementById('lg-btn').disabled = true;
-    api('POST', lgPrimeiro ? '/api/primeiro-acesso' : '/api/entrar', {nome:nome, senha:senha}).then(carregar)
+    (lgTrocar ? api('PATCH','/api/eu',{senha:senha, atual:lgTrocar}) : api('POST', lgPrimeiro ? '/api/primeiro-acesso' : '/api/entrar', {nome:nome, senha:senha}))
+      .then(function(r){ if (r.trocarSenha){ mostrarLogin('', false, senha); return; } lgTrocar = ''; return carregar(); })
       .catch(function(err){ er.hidden = false; er.textContent = err.message; })
       .then(function(){ document.getElementById('lg-btn').disabled = false; });
   });
@@ -9108,14 +9110,19 @@ body:has(#grav-barra:not([hidden]),.qd-veu,.veu:not([hidden])) .pilha-oracao{dis
         .then(function(){ atualizarEquipe('Pessoa adicionada. Passe para ela o endereço, o nome e a senha.'); }).catch(function(err){ avisar(err.message); });
     } else if (e.target.id==='conta-form'){
       e.preventDefault();
-      var d = {nome:document.getElementById('ct-nome').value.trim()}, s = document.getElementById('ct-senha').value; if (s) d.senha = s;
-      api('PATCH','/api/eu',d).then(function(r){ meuPerfil = r.eu || meuPerfil; document.getElementById('ct-senha').value = ''; atualizarEquipe(s ? 'Nome e senha atualizados.' : 'Nome atualizado.'); }).catch(function(err){ avisar(err.message); });
+      var d = {nome:document.getElementById('ct-nome').value.trim()}, s = document.getElementById('ct-senha').value, at = document.getElementById('ct-atual');
+      if (s){ if (!at.value){ avisar('Digite a senha atual para criar a nova.'); at.focus(); return; } d.senha = s; d.atual = at.value; }
+      api('PATCH','/api/eu',d).then(function(r){ meuPerfil = r.eu || meuPerfil; document.getElementById('ct-senha').value = at.value = ''; atualizarEquipe(s ? 'Nome e senha atualizados.' : 'Nome atualizado.'); }).catch(function(err){ avisar(err.message); });
     }
   });
   ajustesEl().addEventListener('click', function(e){
     var b = e.target.closest('[data-membro-mais]'); if (!b) return;
     var p = pessoa(b.getAttribute('data-membro-mais')), url = '/api/equipe/'+encodeURIComponent(p.id);
-    menuDe(b, [{r:L('Trocar a senha…','Change password…','Cambiar la contraseña…','Tesseram mutare…'), f:function(){ Mov.janela({titulo:L('Nova senha de ','New password for ','Nueva contraseña de ','Nova tessera: ')+p.nome, texto:L('Com pelo menos 4 caracteres. A pessoa sai dos aparelhos onde estava.','At least 4 characters. The person is signed out everywhere.','Al menos 4 caracteres. La persona sale de sus dispositivos.','Saltem IV litterae.'), valor:'', rotulo:L('Nova senha','New password','Nueva contraseña','Nova tessera'), ok:L('Trocar','Change','Cambiar','Mutare'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere'), maximo:100}).then(function(s){
+    menuDe(b, [{r:L('Criar senha temporária…','Create temporary password…','Crear contraseña temporal…','Tesseram temporariam creare…'), f:function(){ Mov.janela({titulo:L('Senha temporária para ','Temporary password for ','Contraseña temporal para ','Tessera temporaria: ')+p.nome+'?', texto:L('A senha de agora deixa de valer e a pessoa sai dos aparelhos. Com a temporária, ela entra e cria a própria senha.','The current password stops working and the person is signed out. They sign in with the temporary one and create their own.','La contraseña actual deja de valer y la persona sale de sus dispositivos. Con la temporal entra y crea la suya.','Tessera prior deletur.'), ok:L('Criar','Create','Crear','Creare'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere')}).then(function(sim){
+      if (!sim) return;
+      api('POST', url+'/senha-temporaria', {}).then(function(r){ Mov.janela({titulo:L('Senha temporária de ','Temporary password of ','Contraseña temporal de ','Tessera temporaria: ')+p.nome, texto:L('Copie agora: ela não aparece de novo. Vale por '+r.horas+' horas.','Copy it now: it will not be shown again. Valid for '+r.horas+' hours.','Cópiala ahora: no vuelve a aparecer. Vale '+r.horas+' horas.','Nunc describe: '+r.horas+' horas valet.'), valor:r.senha, rotulo:L('Senha temporária','Temporary password','Contraseña temporal','Tessera temporaria'), ok:L('Copiar','Copy','Copiar','Describere'), cancelar:L('Fechar','Close','Cerrar','Claudere')}).then(function(s){
+        if (s!==false && navigator.clipboard) navigator.clipboard.writeText(r.senha).then(function(){ avisar(L('Senha copiada.','Password copied.','Contraseña copiada.','Descripta.')); }, function(){ avisar(r.senha); }); }); }).catch(function(err){ avisar(err.message); }); }); }},
+    {r:L('Trocar a senha…','Change password…','Cambiar la contraseña…','Tesseram mutare…'), f:function(){ Mov.janela({titulo:L('Nova senha de ','New password for ','Nueva contraseña de ','Nova tessera: ')+p.nome, texto:L('Com pelo menos 4 caracteres. A pessoa sai dos aparelhos onde estava.','At least 4 characters. The person is signed out everywhere.','Al menos 4 caracteres. La persona sale de sus dispositivos.','Saltem IV litterae.'), valor:'', rotulo:L('Nova senha','New password','Nueva contraseña','Nova tessera'), ok:L('Trocar','Change','Cambiar','Mutare'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere'), maximo:100}).then(function(s){
       if (s===false) return; if (s.length<4){ avisar(L('A senha precisa ter pelo menos 4 caracteres.','The password needs at least 4 characters.','La contraseña necesita al menos 4 caracteres.','Saltem IV litterae.')); return; }
       api('PATCH', url, {senha:s}).then(function(){ atualizarEquipe('Senha trocada.'); }).catch(function(err){ avisar(err.message); }); }); }},
     {r:L('Remover da equipe…','Remove from team…','Quitar del equipo…','Removere…'), perigo:true, f:function(){ Mov.janela({titulo:L('Remover '+p.nome+' da equipe?','Remove '+p.nome+' from the team?','¿Quitar a '+p.nome+' del equipo?','Removere '+p.nome+'?'), texto:L('As missões da equipe continuam. O que é pessoal dessa pessoa é apagado, sem volta.','Team missions stay. That person’s private items are deleted for good.','Las misiones del equipo quedan. Lo personal de esa persona se borra para siempre.','Missiones manent; privata delentur.'), ok:L('Remover','Remove','Quitar','Removere'), cancelar:L('Cancelar','Cancel','Cancelar','Omittere'), perigo:true}).then(function(sim){

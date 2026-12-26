@@ -89,6 +89,13 @@ function cookies(req) {
 function perfil(u) { return { id: u.id, nome: u.nome, admin: !!u.admin, whatsapp: u.whatsapp || '', resumoHora: u.resumoHora || '07:30', resumoAtivo: !!u.resumoAtivo, avisos: avisosLiberados(u) }; }
 function equipePublica() { return db.usuarios.map(u => ({ id: u.id, nome: u.nome, admin: !!u.admin })); }
 function validarNome(n) { n = String(n || '').trim(); if (n.length < 1 || n.length > 40) throw new Erro('O nome precisa ter entre 1 e 40 letras.'); return n; }
+/* Senha temporária: o administrador gera, vale 48 horas e só serve para entrar e criar uma nova */
+const HORAS_TEMPORARIA = 48, LETRAS_SENHA = 'abcdefghjkmnpqrstuvwxyz23456789';
+function senhaSorteada() { const g = () => Array.from({ length: 4 }, () => LETRAS_SENHA[crypto.randomInt(LETRAS_SENHA.length)]).join(''); return 'ora-' + g() + '-' + g(); }
+function porSenha(u, senha, temporaria) {
+  u.senha = hashSenha(validarSenha(senha));
+  if (temporaria) { u.trocarSenha = true; u.senhaAte = Date.now() + HORAS_TEMPORARIA * 3600e3; } else { delete u.trocarSenha; delete u.senhaAte; }
+}
 function validarSenha(s) { s = String(s || ''); if (s.length < 4 || s.length > 100) throw new Erro('A senha precisa ter pelo menos 4 caracteres.'); return s; }
 /* Avisos no aparelho: nesta fase, só o dono (primeiro administrador). Para liberar à equipe inteira, troque por `return true;`. */
 function avisosLiberados(u) { const dono = db.usuarios.find(x => x.admin); return !!dono && dono.id === u.id; }
@@ -206,7 +213,7 @@ app.get('/diagnostico', (req, res) => {
 
 /* Proteção simples contra requisições de outros sites: toda chamada que altera algo precisa do cabeçalho X-Ora. */
 app.use('/api', (req, res, next) => { if (req.method !== 'GET' && req.get('X-Ora') !== '1') return res.status(403).json({ erro: 'Requisição recusada.' }); next(); });
-function exigir(req, res, next) { const u = usuarioDe(req); if (!u) return res.status(401).json({ erro: 'Sua sessão terminou. Entre de novo.' }); req.u = u; next(); }
+function exigir(req, res, next) { const u = usuarioDe(req); if (!u) return res.status(401).json({ erro: 'Sua sessão terminou. Entre de novo.' }); if (u.trocarSenha && !(req.method === 'PATCH' && req.path === '/api/eu')) return res.status(401).json({ erro: 'Entre com a senha temporária e crie a sua senha.' }); req.u = u; next(); }
 function exigirAdmin(req, res, next) { if (!req.u.admin) return res.status(403).json({ erro: 'Só o administrador pode fazer isso.' }); next(); }
 const rota = fn => (req, res) => Promise.resolve().then(() => fn(req, res)).catch(e => { if (!(e instanceof Erro)) console.error(e); res.status(e.status || 500).json({ erro: e instanceof Erro ? e.message : 'Erro no servidor.' }); });
 
@@ -305,7 +312,7 @@ function limitar(req) {
   if (l.length >= 12) throw new Erro('Muitas tentativas. Espere alguns minutos.', 429);
   l.push(agora); tentativas.set(ip, l);
 }
-app.get('/api/estado', (req, res) => res.json({ primeiroAcesso: db.usuarios.length === 0, logado: !!usuarioDe(req), semDisco: !dadosPersistentes() }));
+app.get('/api/estado', (req, res) => res.json({ primeiroAcesso: db.usuarios.length === 0, logado: !!(usuarioDe(req) && !usuarioDe(req).trocarSenha), semDisco: !dadosPersistentes() }));
 app.post('/api/primeiro-acesso', rota((req, res) => {
   if (db.usuarios.length) throw new Erro('O administrador já foi criado. Entre com seu nome e senha.', 403);
   const u = { id: id('u'), nome: validarNome(req.body.nome), senha: hashSenha(validarSenha(req.body.senha)), admin: true, whatsapp: '', resumoHora: '07:30', resumoAtivo: false, criado: new Date().toISOString() };
@@ -315,7 +322,8 @@ app.post('/api/entrar', rota((req, res) => {
   limitar(req);
   const u = db.usuarios.find(x => normNome(x.nome) === normNome(req.body.nome));
   if (!u || !senhaConfere(req.body.senha, u.senha)) throw new Erro('Nome ou senha incorretos.', 401);
-  abrirSessao(req, res, u); res.json({ eu: perfil(u) });
+  if (u.senhaAte && Date.now() > u.senhaAte) throw new Erro('Essa senha temporária venceu. Peça outra ao administrador.', 401);
+  abrirSessao(req, res, u); res.json({ eu: perfil(u), trocarSenha: !!u.trocarSenha });
 }));
 app.post('/api/sair', (req, res) => {
   const t = cookies(req).ora_sessao; if (t && db.sessoes[t]) { delete db.sessoes[t]; gravar(); avisos.sairDaSessao(sessaoHash(req)); }
@@ -374,9 +382,16 @@ app.post('/api/equipe', exigir, exigirAdmin, rota((req, res) => {
 app.patch('/api/equipe/:id', exigir, exigirAdmin, rota((req, res) => {
   const u = db.usuarios.find(x => x.id === req.params.id); if (!u) throw new Erro('Pessoa não encontrada.', 404);
   if (req.body.nome !== undefined) u.nome = validarNome(req.body.nome);
-  if (req.body.senha) { u.senha = hashSenha(validarSenha(req.body.senha)); for (const t in db.sessoes) if (db.sessoes[t].uid === u.id) delete db.sessoes[t]; avisos.removerPessoa(u.id); }
+  if (req.body.senha) { porSenha(u, req.body.senha); for (const t in db.sessoes) if (db.sessoes[t].uid === u.id) delete db.sessoes[t]; avisos.removerPessoa(u.id); }
   if (req.body.admin !== undefined && u.id !== req.u.id) u.admin = !!req.body.admin;
   gravar(); res.json({ equipe: equipePublica() });
+}));
+app.post('/api/equipe/:id/senha-temporaria', exigir, exigirAdmin, rota((req, res) => {
+  const u = db.usuarios.find(x => x.id === req.params.id); if (!u) throw new Erro('Pessoa não encontrada.', 404);
+  if (u.id === req.u.id) throw new Erro('A sua senha você troca em "Sua conta".');
+  const senha = senhaSorteada(); porSenha(u, senha, true);
+  for (const t in db.sessoes) if (db.sessoes[t].uid === u.id) delete db.sessoes[t];
+  avisos.removerPessoa(u.id); gravar(); res.json({ senha, horas: HORAS_TEMPORARIA });
 }));
 app.delete('/api/equipe/:id', exigir, exigirAdmin, rota((req, res) => {
   if (req.params.id === req.u.id) throw new Erro('Você não pode remover a si mesmo.');
@@ -390,7 +405,13 @@ app.delete('/api/equipe/:id', exigir, exigirAdmin, rota((req, res) => {
 app.patch('/api/eu', exigir, rota((req, res) => {
   const u = req.u, b = req.body;
   if (b.nome !== undefined) { const n = validarNome(b.nome); if (db.usuarios.some(x => x.id !== u.id && normNome(x.nome) === normNome(n))) throw new Erro('Já existe alguém com esse nome.'); u.nome = n; }
-  if (b.senha) u.senha = hashSenha(validarSenha(b.senha));
+  if (b.senha) {
+    limitar(req);
+    if (!senhaConfere(b.atual, u.senha)) throw new Erro('A senha atual não confere.', 403);
+    porSenha(u, b.senha);
+    const atual = cookies(req).ora_sessao;
+    for (const t in db.sessoes) if (db.sessoes[t].uid === u.id && t !== atual) delete db.sessoes[t];
+  }
   if (b.whatsapp !== undefined) u.whatsapp = String(b.whatsapp).replace(/[^\d+() -]/g, '').slice(0, 20);
   if (b.resumoHora !== undefined && /^\d{2}:\d{2}$/.test(b.resumoHora)) u.resumoHora = b.resumoHora;
   if (b.resumoAtivo !== undefined) u.resumoAtivo = !!b.resumoAtivo;
@@ -1981,6 +2002,18 @@ app.post('/api/drive/ligar-varias', exigir, exigirAdmin, rota(async (req, res) =
 }));
 
 app.use((req, res) => res.status(404).type('text').send('Página não encontrada.'));
+/* Senha esquecida do administrador: com ORA_SENHA_TEMPORARIA no Railway, ele entra com ela uma vez e cria a nova.
+   Cada valor só é aplicado uma vez; depois de entrar, apague a variável. */
+(function senhaTemporaria() {
+  const t = process.env.ORA_SENHA_TEMPORARIA; if (!t) return;
+  const marca = crypto.createHash('sha256').update(t).digest('hex');
+  if (db.senhaTemporariaAplicada === marca) { console.log('Senha temporária já usada antes; apague ORA_SENHA_TEMPORARIA do Railway.'); return; }
+  const adm = db.usuarios.find(u => u.admin); if (!adm) return;
+  try { porSenha(adm, t, true); } catch (e) { console.error('ORA_SENHA_TEMPORARIA inválida:', e.message); return; }
+  for (const s in db.sessoes) if (db.sessoes[s].uid === adm.id) delete db.sessoes[s];
+  db.senhaTemporariaAplicada = marca; gravarAgora();
+  console.log('Senha temporária aplicada à conta do administrador "' + adm.nome + '".');
+})();
 app.listen(PORTA, () => {
   backupDiario(); drvLiberarAntigos();
   avisos.iniciar().catch(e => console.error('[avisos] desligados: ' + e.message));
